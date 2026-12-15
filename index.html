@@ -23,9 +23,9 @@ nav a{color:var(--ink);text-decoration:none;padding:10px 0}nav a:hover{color:var
 nav b{font-weight:400;font-size:26px;letter-spacing:-.03em;margin-right:auto}
 
 .hero{background:radial-gradient(60% 55% at 50% 42%,#5b3716 0,#23190f 45%,var(--bg) 100%);transition:background .5s}
-.tubes{position:relative;padding-top:clamp(8px,3vw,36px)}
-.tubes img{display:block;width:100%;height:auto}
-.tubes .on{position:absolute;inset:auto 0 0;transition:opacity .6s}
+.show{height:clamp(196px,54vw,380px);display:grid;place-items:center;padding-top:4px;padding-bottom:26px}
+.show img{grid-area:1/1;display:block;max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;border-radius:10px;box-shadow:0 12px 40px #000a}
+.off .show img{filter:brightness(.22)}
 .face{position:relative;background:linear-gradient(#40434b,#25272b);border-top:2px solid #7b7f88}
 .face .in{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,56px);padding:clamp(28px,4vw,48px) 0 clamp(36px,5vw,60px);align-items:start}
 .lede{max-width:40em;margin:16px 0 28px;font-size:19px;color:#dfe0e2}
@@ -36,7 +36,7 @@ nav b{font-weight:400;font-size:26px;letter-spacing:-.03em;margin-right:auto}
 .sw{width:62px;height:108px;padding:7px;border:2px solid #050506;border-radius:13px;background:#0b0b0c;cursor:pointer;box-shadow:0 0 44px #ff4a2c88;transition:box-shadow .4s;margin-top:6px}
 .sw i{display:grid;grid-template-rows:1fr 1fr;place-items:center;height:100%;border-radius:7px;background:linear-gradient(#8e1f15,#f2614a);color:#fff;font:500 21px/1 "Helvetica Neue",Arial,sans-serif}
 .off .sw{box-shadow:none}.off .sw i{background:linear-gradient(#6b241c,#34100c);color:#c9a6a0}
-.off .on{opacity:0}.off .hero,.off.hero{background:var(--bg)}.off h1{color:#7e8188}
+.off .hero,.off.hero{background:var(--bg)}.off h1{color:#7e8188}
 
 section{padding:clamp(56px,8vw,104px) 0}
 .who{background:#16171a;padding:clamp(40px,6vw,72px) 0}
@@ -73,7 +73,7 @@ code{display:block;width:fit-content;max-width:100%;margin:8px 0;padding:9px 14p
 footer{padding:36px 0 48px;color:var(--soft);font-size:15px}
 footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 @media(max-width:1000px){.who ul{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.who ul{grid-template-columns:1fr;gap:0}.who li{padding-bottom:12px}.rig,.two,.warn .in{grid-template-columns:1fr}.rig>.txt{position:static;order:-1}.face .in{grid-template-columns:1fr}.sw{position:absolute;right:20px;top:28px;margin:0;width:50px;height:88px}.face h1{padding-right:78px}nav{gap:20px}nav .x{display:none}.btn{width:100%;text-align:center}.tubes{overflow:hidden;width:100%}.tubes img{width:135%;margin-left:-17.5%;max-width:none}.tubes .on{inset:auto auto 0 0}}
+@media(max-width:760px){.who ul{grid-template-columns:1fr;gap:0}.who li{padding-bottom:12px}.rig,.two,.warn .in{grid-template-columns:1fr}.rig>.txt{position:static;order:-1}.face .in{grid-template-columns:1fr}.sw{position:absolute;right:20px;top:28px;margin:0;width:50px;height:88px}.face h1{padding-right:78px}nav{gap:20px}nav .x{display:none}.btn{width:100%;text-align:center}}
 .vnl{background:#000;text-align:center}.vnl h2{color:#e8d6bd;margin:0}
 .vn{display:grid;justify-items:center;text-align:center;gap:24px}.vn>p{color:var(--soft);max-width:34em}
 .vnapp{--k:#B89E7E;max-width:430px;margin:32px auto 0;padding:26px 22px 24px;background:#000;border:1px solid #2a2622;border-radius:44px;box-shadow:0 30px 80px #000,0 0 0 8px #141210;color:var(--k);font-family:Noteworthy,"Patrick Hand",cursive;text-align:left;user-select:none;-webkit-user-select:none}
@@ -100,7 +100,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <div id="amp">
 <header class="hero">
   <nav class="in"><b>SVA</b><a class="x" href="#rooms">Reverbs</a><a class="x" href="#delays">Delays</a><a class="x" href="#turntable">Turntable</a><a class="x" href="#inside">What's inside</a><a class="x" href="#pedals">Pedals</a><a class="x" href="#iphone">Vinyl Night</a><a href="#install">How to install</a><a href="#download">Download</a></nav>
-  <div class="in tubes"><img src="img/tubes-off.png" width="2160" height="427" alt="Glowing amplifier tubes between two transformers"><img class="on" src="img/tubes-on.png" width="2160" height="427" alt=""></div>
+  <div class="in show"><img src="img/hero/rev2.jpg" alt="The main screen of each effect in turn, one every two seconds: reverbs, delays, modulation, compressors, EQs, tuners, the sequencer, the turntable, pedals, the cab and two amps"></div>
 </header>
 <div class="face"><div class="in">
   <button class="sw" id="power" aria-pressed="true" aria-label="Amp power"><i><span>I</span><span>O</span></i></button>
@@ -279,7 +279,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 const top=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);scrollTo(0,0)};
 top();addEventListener('load',top);addEventListener('pageshow',e=>{if(e.persisted)scrollTo(0,0)})}
 {const b=document.getElementById('power'),a=document.getElementById('amp');
-b.onclick=()=>{const off=a.classList.toggle('off');b.setAttribute('aria-pressed',!off)}}
+b.onclick=()=>{const off=a.classList.toggle('off');b.setAttribute('aria-pressed',!off)};
+// the header: a still of every module's main screen, a new one every 2 seconds; the power switch stops it
+const L='rev2 del4 ampkt cmp3 mod1 turn eq1 rev4 del0 mod4 cmp1 seq rev1 eq2 mod5 del1 cmp4 board rev3 mod2 eq3 del2 cmp0 tune1 rev0 mod6 ampac cmp2 eq0 mod3 rev5 cab del5 cmp5 mod0 tune2 met'.split(' ');
+let cur=document.querySelector('.show img'),n=0,next=null;
+const load=()=>{const im=new Image();im.alt=cur.alt;im.src='img/hero/'+L[(n+1)%L.length]+'.jpg';im.decode().then(()=>{next=im}).catch(()=>{n++;setTimeout(load,1000)})};
+load();
+setInterval(()=>{if(!next||document.hidden||a.classList.contains('off')||cur.getBoundingClientRect().bottom<0)return;cur.replaceWith(next);cur=next;next=null;n++;load()},2000)}
 </script>
 <script src="tt/strips.js"></script>
 <script src="vn/core.js"></script>
