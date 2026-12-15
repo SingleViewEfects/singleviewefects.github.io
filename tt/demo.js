@@ -1,4 +1,4 @@
-// SVA Turntable on the website: a looping sketch of the turntable. The record turns with its warp, the arm swings over, drops, rides the warp up and down, then lifts and goes home.
+// SVE Turntable on the website: a looping sketch of the turntable. The record turns with its warp, the arm swings over, drops, rides the warp up and down, then lifts and goes home.
 {
   const cv = document.querySelector('.ttdemo'); if (cv) {
   const INK = '#2E3A72', SOFT = 'rgba(46,58,114,.45)', PAPER = '#EEF0F5', FILL = '#DDE1EC', RED = '#9E2B22';
