@@ -21,7 +21,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding:16px 0;f
 .btns{display:flex;flex-wrap:wrap;gap:14px}.btn{display:block;background:var(--red);color:#fff;text-decoration:none;font-weight:600;line-height:1.25;padding:16px 26px;border-radius:8px}.btn:hover{background:#97231b}
 .fine{font-size:16px;color:var(--soft);margin-top:16px}
 img{display:block;width:100%;height:auto}.pic{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--sheet)}
-.ttw{position:relative}.ttw canvas{position:absolute;left:8.637%;top:6.401%;width:65.897%;height:33.666%;display:block}
+.ttw{position:relative}.ttw canvas{position:absolute;left:8.637%;top:5.997%;width:65.897%;height:31.542%;display:block}
 section{padding:clamp(44px,6vw,80px) 0;border-top:2px solid var(--line)}
 .say{max-width:40em;margin-top:18px}.say+.say{margin-top:14px}
 figcaption{margin-top:12px;color:var(--soft)}figcaption b{display:block;font:400 26px/1.2 var(--hand);color:var(--ink)}
@@ -46,7 +46,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
   <p class="fine">Free. For Macs with an Apple chip (M1 or later), macOS 13 or later.</p>
 </div>
 <div class="in" style="padding-bottom:clamp(44px,6vw,80px)">
-  <figure><div class="ttw pic"><img src="img/tt-module.jpg?3" width="1200" height="1075" alt="The whole Turntable, hand-drawn in blue ink: the deck with its record, tone arm, cue lever and start-stop button, a cartridge on the right, and five rows of knobs"><canvas class="strip" data-src="img/tt-spin.jpg?2" data-n="30" data-ms="60" aria-hidden="true"></canvas></div><figcaption><b>The whole thing, on one screen</b>The drawing shows what you hear. Warp the record and its edge lifts. Wear it out and it goes grey.</figcaption></figure>
+  <figure><div class="ttw pic"><img src="img/tt-module.jpg?4" width="1200" height="1147" alt="The whole Turntable, hand-drawn in blue ink: the deck with its record, tone arm, cue lever and start-stop button, a cartridge on the right, and five rows of knobs in outlined sections"><canvas class="strip" data-src="img/tt-spin.jpg?2" data-n="30" data-ms="60" aria-hidden="true"></canvas></div><figcaption><b>The whole thing, on one screen</b>The drawing shows what you hear. Warp the record and its edge lifts. Wear it out and it goes grey.</figcaption></figure>
 </div>
 
 <section><div class="in">
@@ -63,10 +63,19 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 <section><div class="in">
   <h2>One knob takes it from new to ancient.</h2>
   <p class="say">Turn <b>Record Age</b> to the left for a clean new pressing. Turn it all the way to the right for an old, used LP full of dust and scratches. Everything in between is in there too.</p>
-  <p class="fine">Record Age is new. It arrives in the next download.</p>
+  <p class="fine">Record Age and Stylus Age are new. They arrive in the next download.</p>
   <div class="six">
     <figure><img class="pic" src="img/tt-new.jpg" width="1112" height="448" loading="lazy" alt="A clean new record with no marks on it"><figcaption><b>All the way left: brand new</b>No scratches, no pops, no dust, and hardly any hiss.</figcaption></figure>
     <figure><img class="pic" src="img/tt-old.jpg" width="1112" height="448" loading="lazy" alt="An old grey record covered in dust specks, hairs and scuffs"><figcaption><b>All the way right: sixty years old</b>Scratches, pops and crackle all the way through, with the top worn off. Dust and scuffs build up on the vinyl as you turn.</figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="in">
+  <h2>The needle gets old too.</h2>
+  <p class="say">Turn <b>Stylus Age</b> up and the diamond tip wears flat. Voices spit on every "s", cymbals shatter and loud parts buzz, more on one side than the other. A magnifying glass beside the deck shows the tip as you turn.</p>
+  <div class="six">
+    <figure><img class="pic" src="img/tt-tip-new.jpg" width="840" height="677" loading="lazy" alt="A new needle tip, smooth and round, sitting in the groove"><figcaption><b>New</b>A smooth, round point that fits the groove.</figcaption></figure>
+    <figure><img class="pic" src="img/tt-tip-old.jpg" width="840" height="677" loading="lazy" alt="A worn needle tip, flat and wide with sharp edges, with specks of vinyl around it"><figcaption><b>3,000 hours</b>Ground flat with sharp edges. A real needle is good for about 1,000.</figcaption></figure>
   </div>
 </div></section>
 
@@ -95,19 +104,50 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 <section id="controls"><div class="in">
   <h2>Every control.</h2>
   <p class="say">Hover over any knob in the app and a pop-up tells you what it does. Click <b>MNL</b> for the full manual. It's a mile long.</p>
-  <figure style="margin-top:30px"><img class="pic" src="img/tt-popup.jpg?2" width="1300" height="750" loading="lazy" alt="A pop-up over the knobs explaining the Random knob, with a warped record above it"></figure>
+  <p class="say">The knobs sit in outlined sections, each with its name in red, so you can see at a glance which ones belong together.</p>
+  <figure style="margin-top:30px"><img class="pic" src="img/tt-popup.jpg?3" width="1300" height="780" loading="lazy" alt="A pop-up over the knobs explaining the Needle Dust knob"></figure>
   <div class="knobs">
-    <div><h3>Speed and the deck</h3><dl>
+    <div><h3>Motor and speed</h3><dl>
       <div><dt>Drive</dt><dd>Belt or direct.</dd></div>
-      <div><dt>Cartridge</dt><dd>Moving magnet, moving coil or moving iron.</dd></div>
-      <div><dt>Stop Time</dt><dd>How long the record takes to run down, and to come back up to speed.</dd></div>
       <div><dt>Pitch</dt><dd>Slower or faster, from -8% to +8%. Watch the strobe dots drift.</dd></div>
       <div><dt>Pitch Comp</dt><dd>Keeps the level steady while the pitch is moving.</dd></div>
+      <div><dt>Stop Time</dt><dd>How long the record takes to run down, and to come back up to speed.</dd></div>
       <div><dt>Instability</dt><dd>Wow and flutter: a slow sway and a quicker tremble. From rock steady to seasick.</dd></div>
       <div><dt>Instability 2</dt><dd>Drift. The record wanders off its speed and back, sometimes slowly, sometimes fast.</dd></div>
-      <div><dt>Low Cut</dt><dd>Takes out the low end below 20 to 500 Hz.</dd></div>
-      <div><dt>Mix</dt><dd>The record against your dry sound.</dd></div>
+      <div><dt>Tilt</dt><dd>Props up one side of the deck, up to 4 degrees.</dd></div>
       <div><dt>Random Start</dt><dd>The deck stops and starts by itself, like a loose switch. It has its own on and off.</dd></div>
+    </dl></div>
+    <div><h3>Needle</h3><dl>
+      <div><dt>Cartridge</dt><dd>Moving magnet, moving coil or moving iron.</dd></div>
+      <div><dt>Stylus Age</dt><dd>How many hours the needle has played, from new to worn flat at 3,000.</dd></div>
+      <div><dt>Needle Dust</dt><dd>Fluff on the stylus. Watch the hairs grow.</dd></div>
+      <div><dt>Inner Groove Distortion</dt><dd>The dull, harsh sound near the end of a side. IGD Comp holds the level steady through it.</dd></div>
+    </dl></div>
+    <div><h3>Pops</h3><dl>
+      <div><dt>Pop Amount</dt><dd>How many pops: dust and static, not scratches.</dd></div>
+      <div><dt>Pop Tone and Pop Mix</dt><dd>A low tock or a tiny high tick, and how loud it is.</dd></div>
+      <div><dt>Pop Random</dt><dd>The same pops every turn, or every one different.</dd></div>
+    </dl></div>
+    <div><h3>Record</h3><dl>
+      <div><dt>Record Age</dt><dd>Clean and new, or old, dusty and scratched, in one knob. It starts at 5 years, where the record is just as the other knobs have it.</dd></div>
+      <div><dt>Wear</dt><dd>How many times the record has been played, up to a million.</dd></div>
+      <div><dt>Scratches</dt><dd>How many, from a clean record to a very old one.</dd></div>
+      <div><dt>Scratch Amount</dt><dd>How loud the scratches and crackle are.</dd></div>
+      <div><dt>Scratch Tone</dt><dd>A dull thud or a sharp tick.</dd></div>
+      <div><dt>Broken Record</dt><dd>A crack that runs in from the edge, all the way to the middle if you want. Its own Mix sets how loud the clack is.</dd></div>
+    </dl></div>
+    <div><h3>Cables</h3><dl>
+      <div><dt>RCAX</dt><dd>Faulty cables. One side or the other drops out, sometimes flickering first.</dd></div>
+    </dl></div>
+    <div><h3>Noise</h3><dl>
+      <div><dt>Surface Noise</dt><dd>The hiss and low rumble of a needle in a groove.</dd></div>
+      <div><dt>Vinyl Swish</dt><dd>A soft "shhh" that comes round once a turn, with its own Rotation, EQ and Pitch.</dd></div>
+      <div><dt>Follow</dt><dd>Noise all the time, or only while your music is playing.</dd></div>
+    </dl></div>
+    <div><h3>Rumble</h3><dl>
+      <div><dt>Motor Rumble</dt><dd>A low hum from the motor, around 30 to 60 Hz.</dd></div>
+      <div><dt>Rumble</dt><dd>The speakers shaking the deck. Push it and it starts to howl by itself.</dd></div>
+      <div><dt>Subsonic</dt><dd>Cuts the deep lows at the very end, so it tames the rumble.</dd></div>
     </dl></div>
     <div><h3>Warps</h3><dl>
       <div><dt>Warp Height</dt><dd>How badly the record is warped, from flat to a needle that loses the groove.</dd></div>
@@ -115,30 +155,11 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
       <div><dt>Warps</dt><dd>How many, from 1 to 8.</dd></div>
       <div><dt>Random</dt><dd>Evenly spaced, or anywhere round the record in different sizes.</dd></div>
       <div><dt>Warp Zone</dt><dd>At the edge, or in toward the label, where the same hump bends the pitch harder.</dd></div>
-      <div><dt>Tilt</dt><dd>Props up one side of the deck, up to 4 degrees.</dd></div>
       <div><dt>Bounce</dt><dd>After a big warp the needle hops, lower and quicker each time. It has its own on and off.</dd></div>
     </dl></div>
-    <div><h3>Damage and wear</h3><dl>
-      <div><dt>Record Age</dt><dd>Clean and new, or old, dusty and scratched, in one knob. It starts at 5 years, where the record is just as the other knobs have it.</dd></div>
-      <div><dt>Scratches</dt><dd>How many, from a clean record to a very old one.</dd></div>
-      <div><dt>Scratch Amount</dt><dd>How loud the scratches and crackle are.</dd></div>
-      <div><dt>Scratch Tone</dt><dd>A dull thud or a sharp tick.</dd></div>
-      <div><dt>Broken Record</dt><dd>A crack that runs in from the edge, all the way to the middle if you want. Its own Mix sets how loud the clack is.</dd></div>
-      <div><dt>Inner Groove Distortion</dt><dd>The dull, harsh sound near the end of a side. IGD Comp holds the level steady through it.</dd></div>
-      <div><dt>Needle Dust</dt><dd>Fluff on the stylus. Watch the hairs grow.</dd></div>
-      <div><dt>Wear</dt><dd>How many times the record has been played, up to a million.</dd></div>
-      <div><dt>RCAX</dt><dd>Faulty cables. One side or the other drops out, sometimes flickering first.</dd></div>
-    </dl></div>
-    <div><h3>Noise and rumble</h3><dl>
-      <div><dt>Surface Noise</dt><dd>The hiss and low rumble of a needle in a groove.</dd></div>
-      <div><dt>Motor Rumble</dt><dd>A low hum from the motor, around 30 to 60 Hz.</dd></div>
-      <div><dt>Vinyl Swish</dt><dd>A soft "shhh" that comes round once a turn, with its own Rotation, EQ and Pitch.</dd></div>
-      <div><dt>Rumble</dt><dd>The speakers shaking the deck. Push it and it starts to howl by itself.</dd></div>
-      <div><dt>Subsonic</dt><dd>Cuts the deep lows at the very end, so it tames the rumble.</dd></div>
-      <div><dt>Follow</dt><dd>Noise all the time, or only while your music is playing.</dd></div>
-      <div><dt>Pop Amount</dt><dd>How many pops: dust and static, not scratches.</dd></div>
-      <div><dt>Pop Tone and Pop Mix</dt><dd>A low tock or a tiny high tick, and how loud it is.</dd></div>
-      <div><dt>Pop Random</dt><dd>The same pops every turn, or every one different.</dd></div>
+    <div><h3>Output</h3><dl>
+      <div><dt>Low Cut</dt><dd>Takes out the low end below 20 to 500 Hz.</dd></div>
+      <div><dt>Mix</dt><dd>The record against your dry sound.</dd></div>
     </dl></div>
   </div>
 </div></section>

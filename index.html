@@ -126,7 +126,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <section class="mod" id="reverb"><div class="in">
   <div class="mh"><h2>Reverb</h2><p>Most reverbs are a knob. These are places you can see, and every change you make shows up in front of you.</p></div>
   <div class="bigs">
-    <figure><canvas class="strip clip" style="aspect-ratio:760/426" data-src="img/hall-strip.jpg?3" data-n="22" data-ms="62" data-seq="0*10 1-9 10*16 11*8 12-20 21*5" role="img" aria-label="The Hall, close up: the Diff fader slides from 0 to 100 percent and the concert hall's worn red seats fill with a crowd; the wood floor turns to tile, then the fader comes back down and the crowd leaves"></canvas><figcaption><strong>Hall.</strong> Push the <b>Diff</b> fader up and the empty seats fill with a crowd. More people break up the echoes, so a full hall sounds smoother and darker. Change the floor and watch it turn from wood to tile.</figcaption></figure>
+    <figure><canvas class="strip clip" style="aspect-ratio:760/426" data-src="img/hall-strip.jpg?4" data-n="22" data-ms="62" data-seq="0*10 1-9 10*16 11*8 12-20 21*5" role="img" aria-label="The Hall, close up: the Diff fader slides from 0 to 100 percent and the concert hall's worn red seats fill with a crowd; the wood floor turns to tile, then the fader comes back down and the crowd leaves"></canvas><figcaption><strong>Hall.</strong> Push the <b>Diff</b> fader up and the empty seats fill with a crowd. More people break up the echoes, so a full hall sounds smoother and darker. Change the floor and watch it turn from wood to tile.</figcaption></figure>
     <figure><canvas class="strip clip" style="aspect-ratio:760/426" data-src="img/room-strip.jpg" data-n="32" data-ms="50" data-seq="0*20 1*20 2*8 3-9 10*8 9-3 2*3 11-16 17*3 18-31 2*5" role="img" aria-label="The Room: the floor goes from wood to concrete to tile, two studio microphones slide from the middle of the room right up to the viewer and back, then the Size fader makes the room grow and shrink"></canvas><figcaption><strong>Room.</strong> Pick the floor: <b>wood, concrete, tile, stone or carpet</b>. Slide the two microphones from close to far. Push <b>Size</b> and the room grows around you.</figcaption></figure>
     <figure><canvas class="strip clip" style="aspect-ratio:760/393;width:100%;display:block;border-radius:12px" data-src="img/plate-loop.jpg?2" data-n="50" data-ms="60" role="img" aria-label="The Plate up close: a steel sheet in its frame with a speaker in the middle and two red pickups on the metal. The lower pickup slides up and back, the right one nudges over and back, then the felt damper slides right and returns. Mix and Drive knobs beside it"></canvas><figcaption><strong>Plate.</strong> An original, and the only one like it. A speaker shakes the steel and two pickups listen. Drag all three anywhere on the sheet, and slide the felt across to make the ring shorter and darker.</figcaption></figure>
   </div>
@@ -182,7 +182,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 
 <section class="mod alt" id="turntable"><div class="in">
   <div class="mh"><h2>Turntable</h2><p>Put any sound on vinyl: warps, crackle, wear, and the long slide down when the record stops.</p></div>
-  <div class="bigs"><figure><a href="turntable.html"><img src="img/hero/turn.jpg?3" width="1400" height="517" loading="lazy" alt="The Turntable, drawn in blue ink: a record playing on its deck, with a cartridge on the right"></a></figure></div>
+  <div class="bigs"><figure><a href="turntable.html"><img src="img/hero/turn.jpg?4" width="1400" height="517" loading="lazy" alt="The Turntable, drawn in blue ink: a record playing on its deck, with a cartridge on the right"></a></figure></div>
   <div class="btns"><a class="btn" href="turntable.html">More about the turntable</a></div>
 </div></section>
 
@@ -313,7 +313,7 @@ b.onclick=()=>{const off=a.classList.toggle('off');b.setAttribute('aria-pressed'
 // the header: a still of every module's main screen, a new one every 2 seconds; the power switch stops it
 const L='rev2 del4 ampkt cmp3 mod1 turn eq1 rev4 del0 mod4 cmp1 seq rev1 eq2 mod5 del1 cmp4 board rev3 mod2 eq3 del2 cmp0 tune1 rev0 mod6 ampac cmp2 eq0 mod3 rev5 cab del5 cmp5 mod0 tune2 met'.split(' ');
 let cur=document.querySelector('.show img'),n=0,next=null;
-const load=()=>{const im=new Image();im.alt=cur.alt;im.src='img/hero/'+L[(n+1)%L.length]+'.jpg?3';im.decode().then(()=>{next=im}).catch(()=>{n++;setTimeout(load,1000)})};
+const load=()=>{const im=new Image();im.alt=cur.alt;im.src='img/hero/'+L[(n+1)%L.length]+'.jpg?4';im.decode().then(()=>{next=im}).catch(()=>{n++;setTimeout(load,1000)})};
 load();
 setInterval(()=>{if(!next||document.hidden||a.classList.contains('off')||cur.getBoundingClientRect().bottom<0)return;cur.replaceWith(next);cur=next;next=null;n++;load()},2000)}
 </script>
