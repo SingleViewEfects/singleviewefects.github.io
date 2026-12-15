@@ -35,6 +35,24 @@ code{display:block;width:fit-content;max-width:100%;margin:8px 0;padding:10px 14
 footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color:var(--soft)}footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 @media(max-width:760px){nav .x{display:none}.six,.duo,.trio{grid-template-columns:1fr}.knobs dl{columns:1}.btn,.duo .btn{display:block;width:100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.cmd{width:fit-content;max-width:100%;margin:10px 0;border-radius:8px;background:#15171c;color:#f3f3f0;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.cmd .top{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:6px 6px 6px 14px;background:#272a31;font-size:14px;color:#c9ccd2}
+.cmd code{margin:0;border-radius:0;background:none;color:#f3f3f0;user-select:all}
+.copy{font:600 15px/1 inherit;font-family:inherit;min-height:36px;min-width:84px;padding:0 16px;border:0;border-radius:6px;background:#f3f3f0;color:#15171c;cursor:pointer}
+.copy:hover{background:#fff}.copy:focus-visible{outline:3px solid #5aa2ff;outline-offset:2px}
+.macs,.warn .macs{margin:30px 0 0}
+#blocked h2+p{margin-top:14px}
+.macs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,34px);margin:30px 0 0;padding:0;list-style:none}
+.macs li,.warn .macs li{padding:0;display:flex;flex-direction:column;gap:12px}
+.macs p,.warn .macs p{margin:0;max-width:none}
+.mac{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:196px;padding:20px;border-radius:14px;background:#eceaea;color:#222;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.12);text-align:center}
+.mac b{display:block;font-size:15px;line-height:1.3;margin-bottom:6px;overflow-wrap:anywhere}
+.mac .k{display:block;margin-top:14px;padding:8px 10px;border-radius:7px;background:#d3d1d1;color:#222;font-weight:500}
+.mac .k.yes{background:#1769e0;color:#fff;box-shadow:0 0 0 3px #eceaea,0 0 0 6px #d3261c}
+.mac.set{text-align:left}.mac.set .k{width:fit-content;margin:14px 6px 6px auto;padding:8px 16px}
+.more{margin-top:34px;max-width:46em}.more summary{cursor:pointer;font-weight:600;padding:10px 0}.more p{margin-top:10px}
+@media(max-width:860px){.macs{grid-template-columns:1fr;gap:28px}.mac{min-height:0;max-width:340px;width:100%}}
 </style></head>
 <body>
 <header class="in"><nav><a class="back" href="index.html">&larr; Back to Single View Effects</a><a class="x" href="#controls">Every control</a><a href="#install">How to install</a><a href="#download">Download</a></nav></header>
@@ -175,31 +193,26 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 <section id="install"><div class="in">
   <h2>How to install</h2>
   <div class="duo">
-    <div><h3>The plugin</h3><ol>
-      <li>Quit Logic, then double-click the download to unzip it.</li>
-      <li>In Finder, choose <b>Go &gt; Go to Folder</b>, paste this and press Return:<code>~/Library/Audio/Plug-Ins/Components</code></li>
-      <li>Drag <b>SVE Turntable.component</b> into that folder.</li>
-      <li>Open Logic and choose <b>Audio Units &gt; Single View Effects &gt; SVE Turntable</b> on your track.</li>
-    </ol></div>
-    <div><h3>The desktop app</h3><ol>
-      <li>Double-click the download to unzip it.</li>
-      <li>Drag <b>SVE Turntable</b> into your Applications folder and open it.</li>
-      <li>Click <b>Allow</b> when your Mac asks to use the microphone. That's how it hears what you play into it.</li>
-      <li>Choose your Input and Output, then set <b>Sound</b> to On.</li>
-    </ol></div>
+    <div><h3>The plugin</h3><ol><li>Quit Logic, then double-click the download to unzip it.</li><li>In Finder, choose <b>Go &gt; Go to Folder</b>, paste this and press Return:<div class="cmd"><div class="top"><span>Folder</span><button class="copy" type="button">Copy</button></div><code>~/Library/Audio/Plug-Ins/Components</code></div></li><li>Drag <b>SVE Turntable.component</b> into that folder.</li><li>Open Logic and choose <b>Audio Units &gt; Single View Effects &gt; SVE Turntable</b> on your track.</li></ol></div>
+    <div><h3>The desktop app</h3><ol><li>Double-click the download to unzip it.</li><li>Drag <b>SVE Turntable</b> into your Applications folder.</li><li>Open it and click <b>Allow</b> when your Mac asks to use the microphone. That's how it hears what you play.</li><li>Choose your Input and Output, then set <b>Sound</b> to On.</li></ol></div>
   </div>
   <p class="say" style="margin-top:26px">Had SVA Turntable before? This is its new name. Delete <b>SVA Turntable.component</b> from that folder and the old <b>SVA Turntable</b> app, so you don't have two. Your songs still work.</p>
-  <div class="duo">
-    <div><h3>Did your Mac block it?</h3><p>That's expected. Macs warn you about software that hasn't gone through Apple's review yet. You only have to allow it once.</p><ol>
-      <li>Close the warning. Don't move it to the Trash.</li>
-      <li>Open <b>System Settings &gt; Privacy &amp; Security</b> and scroll down to Security.</li>
-      <li>Click <b>Open Anyway</b> or <b>Allow Anyway</b>, then enter your Mac password.</li>
-      <li>Open the app or Logic again.</li>
-    </ol></div>
-    <div><h3>Plugin missing or empty in Logic?</h3><p>Quit Logic, open <b>Terminal</b> (in Applications &gt; Utilities), paste this and press Return:</p><code>xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/SVE\ Turntable.component</code><p style="margin-top:14px">Then open Logic, go to <b>Logic Pro &gt; Settings &gt; Plug-in Manager</b>, select SVE Turntable and click <b>Reset &amp; Rescan Selection</b>.</p></div>
-  </div>
+  <div id="blocked" style="margin-top:64px"><h2>Did your Mac stop it?</h2><p>That's expected, and you only do this once. Macs warn you about software that hasn't gone through Apple's review yet.</p>
+  <ol class="macs">
+    <li><p><b>1.</b> This comes up. Click <b>Done</b>.</p><div class="mac" role="img" aria-label="A Mac warning: SVE Turntable Not Opened. The button to click is Done."><b>“SVE Turntable” Not Opened</b>Apple could not verify it is free of malware.<span class="k yes">Done</span><span class="k">Move to Trash</span></div></li>
+    <li><p><b>2.</b> Open <b>System Settings &gt; Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</p><div class="mac set" role="img" aria-label="The Security part of System Settings. The button to click is Open Anyway."><b>Security</b>“SVE Turntable” was blocked to protect your Mac.<span class="k yes">Open Anyway</span></div></li>
+    <li><p><b>3.</b> It asks one last time. Click <b>Open Anyway</b> and enter your Mac password.</p><div class="mac" role="img" aria-label="A Mac question: Open SVE Turntable? The button to click is Open Anyway."><b>Open “SVE Turntable”?</b>Your Mac wants to be sure you trust it.<span class="k yes">Open Anyway</span><span class="k">Done</span></div></li>
+  </ol>
+  <p style="margin-top:24px">On macOS 13 or 14 it's quicker: right-click the app, choose <b>Open</b>, then click <b>Open</b>.</p>
+  <details class="more"><summary>Plugin missing or empty in Logic?</summary><p>Quit Logic. Open <b>Terminal</b> (in Applications &gt; Utilities), paste this and press Return:</p><div class="cmd"><div class="top"><span>Terminal</span><button class="copy" type="button">Copy</button></div><code>xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/SVE\ Turntable.component</code></div><p>Then open Logic, go to <b>Logic Pro &gt; Settings &gt; Plug-in Manager</b>, select SVE Turntable and click <b>Reset &amp; Rescan Selection</b>.</p></details></div>
 </div></section>
 </main>
 <footer><div class="in"><span>SVE Turntable, made by Keith Bradshaw in Charleston, South Carolina</span><span>No accounts, no tracking. Sound stays on your Mac.</span><a href="index.html">Single View Effects</a></div></footer>
 <script src="tt/strips.js?3"></script>
+<script>
+// the Copy buttons next to the Terminal commands
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const c=b.closest('.cmd').querySelector('code');let ok=false;
+try{await navigator.clipboard.writeText(c.textContent);ok=true}catch(e){const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(e){}}
+b.textContent=ok?'Copied':'Press Cmd-C';setTimeout(()=>b.textContent='Copy',2500)});
+</script>
 </body></html>

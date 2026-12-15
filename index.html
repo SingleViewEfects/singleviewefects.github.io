@@ -110,6 +110,25 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 .bigs{display:grid;gap:40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:34px 32px;align-items:start}.bigs+.grid,.mod .btns{margin-top:40px}.grid figure:last-child:nth-child(odd){grid-column:1/-1}
 .mod img{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 14px 40px #0009}.mod figcaption{font-size:16px;line-height:1.5;max-width:46em}.mod figcaption strong{color:var(--ink)}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.mods .in{width:100%;padding-inline:14px}}
+
+.cmd{width:fit-content;max-width:100%;margin:10px 0;border-radius:8px;background:#15171c;color:#f3f3f0;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.cmd .top{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:6px 6px 6px 14px;background:#272a31;font-size:14px;color:#c9ccd2}
+.cmd code{margin:0;border-radius:0;background:none;color:#f3f3f0;user-select:all}
+.copy{font:600 15px/1 inherit;font-family:inherit;min-height:36px;min-width:84px;padding:0 16px;border:0;border-radius:6px;background:#f3f3f0;color:#15171c;cursor:pointer}
+.copy:hover{background:#fff}.copy:focus-visible{outline:3px solid #5aa2ff;outline-offset:2px}
+.macs,.warn .macs{margin:30px 0 0}
+#blocked h2+p{margin-top:14px}
+.macs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,34px);margin:30px 0 0;padding:0;list-style:none}
+.macs li,.warn .macs li{padding:0;display:flex;flex-direction:column;gap:12px}
+.macs p,.warn .macs p{margin:0;max-width:none}
+.mac{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:196px;padding:20px;border-radius:14px;background:#eceaea;color:#222;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.12);text-align:center}
+.mac b{display:block;font-size:15px;line-height:1.3;margin-bottom:6px;overflow-wrap:anywhere}
+.mac .k{display:block;margin-top:14px;padding:8px 10px;border-radius:7px;background:#d3d1d1;color:#222;font-weight:500}
+.mac .k.yes{background:#1769e0;color:#fff;box-shadow:0 0 0 3px #eceaea,0 0 0 6px #d3261c}
+.mac.set{text-align:left}.mac.set .k{width:fit-content;margin:14px 6px 6px auto;padding:8px 16px}
+.more{margin-top:34px;max-width:46em}.more summary{cursor:pointer;font-weight:600;padding:10px 0}.more p{margin-top:10px}
+@media(max-width:860px){.macs{grid-template-columns:1fr;gap:28px}.mac{min-height:0;max-width:340px;width:100%}}
+.warn .in.one{display:block}.warn .in.one>p{max-width:38em}.warn .more summary{color:inherit}
 </style></head>
 <body id="top">
 <div id="amp">
@@ -277,31 +296,19 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <section id="install"><div class="in">
   <h2>How to install</h2>
   <div class="two">
-    <div><h3>The plugin</h3><ol>
-      <li>Quit Logic, then double-click the download to unzip it.</li>
-      <li>In Finder, choose <b>Go &gt; Go to Folder</b>, paste this and press Return:<code>~/Library/Audio/Plug-Ins/Components</code></li>
-      <li>Drag <b>KB Amplifier.component</b> into that folder.</li>
-      <li>Open Logic and choose <b>Audio Units &gt; Single View Effects &gt; SVE</b> on your track.</li>
-    </ol></div>
-    <div><h3>The app</h3><ol>
-      <li>Double-click the download to unzip it.</li>
-      <li>Drag <b>Single View Effects</b> into your Applications folder and open it.</li>
-      <li>Click <b>Allow</b> when your Mac asks to use the microphone. That's how it hears what you play into it.</li>
-      <li>Choose your audio interface under Input and Output, then set <b>Sound</b> to On. The app remembers it next time.</li>
-      <li>On a laptop with no interface, pick <b>No Input</b> so the built-in microphone can't feed back through the speakers.</li>
-    </ol></div>
+    <div><h3>The plugin</h3><ol><li>Quit Logic, then double-click the download to unzip it.</li><li>In Finder, choose <b>Go &gt; Go to Folder</b>, paste this and press Return:<div class="cmd"><div class="top"><span>Folder</span><button class="copy" type="button">Copy</button></div><code>~/Library/Audio/Plug-Ins/Components</code></div></li><li>Drag <b>KB Amplifier.component</b> into that folder.</li><li>Open Logic and choose <b>Audio Units &gt; Single View Effects &gt; SVE</b> on your track.</li></ol></div>
+    <div><h3>The app</h3><ol><li>Double-click the download to unzip it.</li><li>Drag <b>Single View Effects</b> into your Applications folder.</li><li>Open it and click <b>Allow</b> when your Mac asks to use the microphone. That's how it hears what you play.</li><li>Choose your Input and Output, then set <b>Sound</b> to On. On a laptop with no audio interface, pick <b>No Input</b> so it doesn't squeal.</li></ol></div>
   </div>
   <p class="say" style="margin-top:26px">Had Single View Amp before? This is its new name. Drag the new plugin in and choose Replace, then delete the old <b>Single View Amp</b> app. Your songs and presets still work.</p>
 </div></section>
-<section class="warn" id="blocked"><div class="in">
-  <div><h2>Did your Mac block it?</h2><p>That's expected. Macs warn you about software that hasn't gone through Apple's review yet. You only have to allow it once.</p></div>
-  <ol>
-    <li>Close the warning. Don't move it to the Trash.</li>
-    <li>Open <b>System Settings &gt; Privacy &amp; Security</b> and scroll down to Security.</li>
-    <li>Click <b>Open Anyway</b> or <b>Allow Anyway</b> next to the name, then enter your Mac password.</li>
-    <li>Open the app or Logic again. If the plugin is still missing, rescan it in <b>Logic Pro &gt; Settings &gt; Plug-in Manager</b>.</li>
+<section class="warn" id="blocked"><div class="in one"><h2>Did your Mac stop it?</h2><p>That's expected, and you only do this once. Macs warn you about software that hasn't gone through Apple's review yet.</p>
+  <ol class="macs">
+    <li><p><b>1.</b> This comes up. Click <b>Done</b>.</p><div class="mac" role="img" aria-label="A Mac warning: Single View Effects Not Opened. The button to click is Done."><b>“Single View Effects” Not Opened</b>Apple could not verify it is free of malware.<span class="k yes">Done</span><span class="k">Move to Trash</span></div></li>
+    <li><p><b>2.</b> Open <b>System Settings &gt; Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</p><div class="mac set" role="img" aria-label="The Security part of System Settings. The button to click is Open Anyway."><b>Security</b>“Single View Effects” was blocked to protect your Mac.<span class="k yes">Open Anyway</span></div></li>
+    <li><p><b>3.</b> It asks one last time. Click <b>Open Anyway</b> and enter your Mac password.</p><div class="mac" role="img" aria-label="A Mac question: Open Single View Effects? The button to click is Open Anyway."><b>Open “Single View Effects”?</b>Your Mac wants to be sure you trust it.<span class="k yes">Open Anyway</span><span class="k">Done</span></div></li>
   </ol>
-  <div><h3>Logic shows an empty window that just says SVE?</h3><p>Logic sometimes blocks a downloaded plugin without showing a warning. Quit Logic, open <b>Terminal</b> (in Applications &gt; Utilities), paste this and press Return:</p><code>xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/KB\ Amplifier.component</code><p>Then open Logic, go to <b>Logic Pro &gt; Settings &gt; Plug-in Manager</b>, select Single View Effects and click <b>Reset &amp; Rescan Selection</b>. Open the plugin again and the whole amp appears.</p></div>
+  <p style="margin-top:24px">On macOS 13 or 14 it's quicker: right-click the app, choose <b>Open</b>, then click <b>Open</b>.</p>
+  <details class="more"><summary>Plugin missing or empty in Logic?</summary><p>Quit Logic. Open <b>Terminal</b> (in Applications &gt; Utilities), paste this and press Return:</p><div class="cmd"><div class="top"><span>Terminal</span><button class="copy" type="button">Copy</button></div><code>xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/KB\ Amplifier.component</code></div><p>Then open Logic, go to <b>Logic Pro &gt; Settings &gt; Plug-in Manager</b>, select Single View Effects and click <b>Reset &amp; Rescan Selection</b>.</p></details>
 </div></section>
 <section id="privacy" class="priv"><div class="in"><p><b>Privacy.</b> Single View Effects, SVE Turntable and Vinyl Night collect no personal data: no accounts, no tracking, no ads. Sound is processed on your device and never recorded or sent anywhere. Updated December 14, 2026.</p></div></section>
 <section class="vnl" id="iphone"><div class="in vn" id="listen">
@@ -331,4 +338,10 @@ addEventListener('scroll',()=>{if(!w)w=requestAnimationFrame(go)},{passive:true}
 <script src="tt/strips.js?3"></script>
 <script src="vn/core.js"></script>
 <script src="vn/player.js"></script>
+<script>
+// the Copy buttons next to the Terminal commands
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const c=b.closest('.cmd').querySelector('code');let ok=false;
+try{await navigator.clipboard.writeText(c.textContent);ok=true}catch(e){const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(e){}}
+b.textContent=ok?'Copied':'Press Cmd-C';setTimeout(()=>b.textContent='Copy',2500)});
+</script>
 </body></html>
