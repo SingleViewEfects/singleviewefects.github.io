@@ -166,11 +166,12 @@
   if (mounts.length) init();
   if (document.fonts) { const fresh = () => mounts.forEach(m => { m.cv._labKey = m.cv._key = null; }); document.fonts.ready.then(fresh); document.fonts.addEventListener('loadingdone', fresh); }
   if (mounts.length && 'IntersectionObserver' in window) {      /* it starts by itself when it scrolls into view; a browser lets the sound in only after a tap, so the first tap anywhere brings it in */
-    let auto = false; const wake = () => { if (v[K.on] && !over && (!ctx || ctx.state !== 'running')) Promise.resolve(audio()).then(() => { if (ctx && ctx.state === 'running') say(''); }); };
+    let auto = false; const wake = () => { if (ctx && ctx.state === 'running') hint(false); if (v[K.on] && !over && (!ctx || ctx.state !== 'running')) Promise.resolve(audio()).then(() => { if (ctx && ctx.state === 'running') { say(''); hint(false); } }); };
+    const hint = on => mounts.forEach(m => { let p = m.app.querySelector('.vnhint'); if (!p && on) { p = document.createElement('div'); p.className = 'vnpop vnhint'; p.setAttribute('role', 'status'); p.innerHTML = '<div><span class="a">' + (matchMedia('(hover: none)').matches ? 'Tap' : 'Click') + ' anywhere to hear it</span></div>'; m.app.appendChild(p); void p.offsetWidth; } if (p) p.classList.toggle('in', on); });      /* the browser holds the sound back until the visitor taps or clicks: say so, big, over the record (Keith, Dec 14) */
     ['pointerdown', 'touchend', 'keydown'].forEach(t => addEventListener(t, wake, { passive: true }));
-    let parked = false; const io = new IntersectionObserver(es => { if ((auto && !parked) || over || !es.some(e => e.isIntersecting)) return; auto = true; parked = false; v[K.on] = 1; push(); audio(); setTimeout(() => { if (v[K.on] && ctx && ctx.state !== 'running') say('Playing. Tap anywhere to hear it.'); }, 700); }, { threshold: 1, rootMargin: '0px 0px -25% 0px' });
+    let parked = false; const io = new IntersectionObserver(es => { if ((auto && !parked) || over || !es.some(e => e.isIntersecting)) return; auto = true; parked = false; v[K.on] = 1; push(); audio(); setTimeout(() => { if (v[K.on] && ctx && ctx.state !== 'running') hint(true); }, 700); }, { threshold: 1, rootMargin: '0px 0px -25% 0px' });
     mounts.forEach(m => io.observe(m.app.querySelector('.vnGo')));
-    const away = new IntersectionObserver(es => { if (over || !v[K.on] || es.some(e => e.intersectionRatio > .15)) return; parked = true; v[K.on] = 0; push(); }, { threshold: [0, .15] });
+    const away = new IntersectionObserver(es => { if (over || !v[K.on] || es.some(e => e.intersectionRatio > .15)) return; parked = true; v[K.on] = 0; push(); hint(false); }, { threshold: [0, .15] });
     mounts.forEach(m => away.observe(m.app));
     mounts.forEach(m => m.app.querySelector('.vnGo').addEventListener('click', () => { parked = false; })); }
   paint(); requestAnimationFrame(tick);
