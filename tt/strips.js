@@ -10,7 +10,7 @@
     img.onload = () => { ready = true; show(seq[0]); };
     const load = () => { if (!img.src) img.src = cv.dataset.src; };
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) load(); }, { rootMargin: '400px 0px' }).observe(cv); else { vis = true; load(); }
-    const tick = t => { if (vis && ready && !reduce && t - last >= ms) { last = t; k = (k + 1) % seq.length; show(seq[k]); } requestAnimationFrame(tick); };
+    const tick = t => { if (vis && ready && !reduce && t - last >= ms) { last = t - last > 3 * ms ? t : last + ms; k = (k + 1) % seq.length; show(seq[k]); } requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   });
 }
