@@ -1,17 +1,29 @@
-// Short looping clips made from the app: one picture holds every frame, stacked top to bottom. Nothing to click; they play while on screen.
-// <canvas class="strip" data-src="img/x.jpg" data-n="24" data-ms="60" data-mode="loop|bounce" data-hold="0">   data-seq="0*20 1-10 10-1": its own order: frame*how many ticks, or a run of frames
+// Short looping clips made from the app; nothing to click, they play while on screen. Each shows a tiny blurred preview (in the page), then a still (data-still), then moves.
+// Desktop: one picture holds every frame, stacked top to bottom. Phones get a small video instead (data-v); if the phone won't play it, they get the stacked picture too.
+// <canvas class="strip" data-src="img/x.jpg" data-n="24" data-ms="60">   data-seq="0*20 1-10 10-1": its own order: frame*how many ticks, or a run of frames
 {
-  const reduce = false;
-  document.querySelectorAll('canvas.strip').forEach(cv => {
-    const N = +cv.dataset.n, ms = +cv.dataset.ms || 60, bounce = cv.dataset.mode === 'bounce', hold = +cv.dataset.hold || 0;
-    const seq = []; if (cv.dataset.seq) cv.dataset.seq.split(' ').forEach(p => { const [r, n] = p.split('*'), [a, b] = r.split('-').map(Number); if (b === undefined) for (let i = 0; i < (+n || 1); i++) seq.push(a); else for (let i = a; a < b ? i <= b : i >= b; i += a < b ? 1 : -1) seq.push(i); }); else for (let i = 0; i < N; i++) seq.push(i); if (bounce) { for (let h = 0; h < hold; h++) seq.push(N - 1); for (let i = N - 2; i > 0; i--) seq.push(i); for (let h = 0; h < hold; h++) seq.push(0); }
+  const phone = matchMedia('(max-width:760px)').matches;
+  const near = (el, margin, fn) => { if ('IntersectionObserver' in window) new IntersectionObserver(es => fn(es[es.length - 1].isIntersecting), { rootMargin: margin + 'px 0px' }).observe(el); else fn(true); };
+  const still = el => { const f = phone ? el.dataset.s : el.dataset.still; if (!f) return; let done = false;
+    near(el, 1200, v => { if (!v || done) return; done = true; const im = new Image(); im.onload = () => { el.style.backgroundImage = 'url(' + f + ')'; }; im.src = f; }); };
+  const frames = cv => {
+    const N = +cv.dataset.n, ms = +cv.dataset.ms || 60;
+    const seq = []; if (cv.dataset.seq) cv.dataset.seq.split(' ').forEach(p => { const [r, n] = p.split('*'), [a, b] = r.split('-').map(Number); if (b === undefined) for (let i = 0; i < (+n || 1); i++) seq.push(a); else for (let i = a; a < b ? i <= b : i >= b; i += a < b ? 1 : -1) seq.push(i); }); else for (let i = 0; i < N; i++) seq.push(i);
     const c = cv.getContext('2d'), img = new Image(); let vis = false, k = 0, last = 0, ready = false;
     const show = f => { if (!ready) return; const fh = img.naturalHeight / N; if (cv.width !== img.naturalWidth) { cv.width = img.naturalWidth; cv.height = Math.round(fh); } c.drawImage(img, 0, f * fh, img.naturalWidth, fh, 0, 0, cv.width, cv.height); };
-    const go = () => { ready = true; show(seq[0]); };      // until now the still behind the canvas (its first frame, img/first/) was showing
+    const go = () => { ready = true; show(seq[0]); };
     img.onload = () => { img.decode ? img.decode().then(go, go) : go(); };
-    const load = () => { if (!img.src) img.src = cv.dataset.src; };
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) load(); }, { rootMargin: '400px 0px' }).observe(cv); else { vis = true; load(); }
-    const tick = t => { if (vis && ready && !reduce && t - last >= ms) { last = t - last > 3 * ms ? t : last + ms; k = (k + 1) % seq.length; show(seq[k]); } requestAnimationFrame(tick); };
+    near(cv, 400, v => { vis = v; if (v && !img.src) img.src = cv.dataset.src; });
+    const tick = t => { if (vis && ready && t - last >= ms) { last = t - last > 3 * ms ? t : last + ms; k = (k + 1) % seq.length; show(seq[k]); } requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
-  });
+  };
+  const video = cv => {
+    const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.disableRemotePlayback = true;
+    v.className = cv.className; v.style.cssText = cv.style.cssText; v.style.objectFit = 'fill'; v.dataset.s = cv.dataset.s; for (const a of ['role', 'aria-label', 'aria-hidden']) if (cv.hasAttribute(a)) v.setAttribute(a, cv.getAttribute(a));
+    let gone = false; const back = () => { if (gone) return; gone = true; cv.style.backgroundImage = v.style.backgroundImage; v.replaceWith(cv); frames(cv); };      // no video here (Low Power Mode, or it can't be played)
+    v.onerror = () => { if (v.error && v.error.code !== 2) back(); };
+    cv.replaceWith(v); still(v);
+    near(v, 300, on => { if (gone) return; if (!on) { v.pause(); return; } if (!v.src) v.src = cv.dataset.v; const p = v.play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError' || e.name === 'NotSupportedError') back(); }); });
+  };
+  document.querySelectorAll('canvas.strip').forEach(cv => { if (phone && cv.dataset.v) video(cv); else { still(cv); frames(cv); } });
 }
