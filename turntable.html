@@ -15,7 +15,7 @@ h1,h2,h3,p,figure,dl,dd{margin:0}
 h1,h2,h3{font-family:var(--hand);font-weight:400;color:var(--ink);text-wrap:balance;line-height:1.05}
 h1{font-size:clamp(56px,11vw,120px);letter-spacing:.01em}h2{font-size:clamp(36px,5vw,54px)}h3{font-size:28px}
 a{color:var(--ink)}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding:16px 0;font-size:16px}nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding:16px 0;font-size:16px}nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}nav .back{margin-right:auto;padding:10px 20px;border:2px solid var(--ink);border-radius:8px;background:var(--sheet);font-weight:600}nav .back:hover{background:var(--ink);color:#fff;text-decoration:none}
 .top{padding:clamp(20px,4vw,48px) 0 clamp(36px,5vw,64px)}
 .lead{font-size:clamp(22px,2.6vw,28px);line-height:1.35;color:var(--ink);max-width:30em;margin:14px 0 26px}
 .btns{display:flex;flex-wrap:wrap;gap:14px}.btn{display:block;background:var(--red);color:#fff;text-decoration:none;font-weight:600;line-height:1.25;padding:16px 26px;border-radius:8px}.btn:hover{background:#97231b}
@@ -37,7 +37,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head>
 <body>
-<header class="in"><nav><a href="index.html">&larr; Single View</a><a class="x" href="#controls">Every control</a><a href="#install">How to install</a><a href="#download">Download</a></nav></header>
+<header class="in"><nav><a class="back" href="index.html">&larr; Back to Single View</a><a class="x" href="#controls">Every control</a><a href="#install">How to install</a><a href="#download">Download</a></nav></header>
 <main>
 <div class="in top">
   <h1>SVA Turntable</h1>
@@ -46,7 +46,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
   <p class="fine">Free. For Macs with an Apple chip (M1 or later), macOS 13 or later.</p>
 </div>
 <div class="in" style="padding-bottom:clamp(44px,6vw,80px)">
-  <figure><div class="ttw pic"><img src="img/tt-module.jpg?2" width="1200" height="1075" alt="The whole Turntable, hand-drawn in blue ink: the deck with its record, tone arm, cue lever and start-stop button, a cartridge on the right, and five rows of knobs"><canvas class="strip" data-src="img/tt-spin.jpg?2" data-n="30" data-ms="60" aria-hidden="true"></canvas></div><figcaption><b>The whole thing, on one screen</b>The drawing shows what you hear. Warp the record and its edge lifts. Wear it out and it goes grey.</figcaption></figure>
+  <figure><div class="ttw pic"><img src="img/tt-module.jpg?3" width="1200" height="1075" alt="The whole Turntable, hand-drawn in blue ink: the deck with its record, tone arm, cue lever and start-stop button, a cartridge on the right, and five rows of knobs"><canvas class="strip" data-src="img/tt-spin.jpg?2" data-n="30" data-ms="60" aria-hidden="true"></canvas></div><figcaption><b>The whole thing, on one screen</b>The drawing shows what you hear. Warp the record and its edge lifts. Wear it out and it goes grey.</figcaption></figure>
 </div>
 
 <section><div class="in">
@@ -57,6 +57,16 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
     <div><h3>DJs</h3><p>Put vinyl on a digital set: the warmth, the wow, the crackle, and the long slide down when the record stops.</p></div>
     <div><h3>Producers</h3><p>Give a vocal, a loop or a whole mix an old record's sound, from barely there to falling apart.</p></div>
     <div><h3>Listeners</h3><p>Hear your albums and vintage music the way they sounded on a record player.</p></div>
+  </div>
+</div></section>
+
+<section><div class="in">
+  <h2>One knob takes it from new to ancient.</h2>
+  <p class="say">Turn <b>Record Age</b> to the left for a clean new pressing. Turn it all the way to the right for an old, used LP full of dust and scratches. Everything in between is in there too.</p>
+  <p class="fine">Record Age is new. It arrives in the next download.</p>
+  <div class="six">
+    <figure><img class="pic" src="img/tt-new.jpg" width="1112" height="448" loading="lazy" alt="A clean new record with no marks on it"><figcaption><b>All the way left: brand new</b>No scratches, no pops, no dust, and hardly any hiss.</figcaption></figure>
+    <figure><img class="pic" src="img/tt-old.jpg" width="1112" height="448" loading="lazy" alt="An old grey record covered in dust specks, hairs and scuffs"><figcaption><b>All the way right: sixty years old</b>Scratches, pops and crackle all the way through, with the top worn off. Dust and scuffs build up on the vinyl as you turn.</figcaption></figure>
   </div>
 </div></section>
 
@@ -109,6 +119,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
       <div><dt>Bounce</dt><dd>After a big warp the needle hops, lower and quicker each time. It has its own on and off.</dd></div>
     </dl></div>
     <div><h3>Damage and wear</h3><dl>
+      <div><dt>Record Age</dt><dd>Clean and new, or old, dusty and scratched, in one knob. It starts at 5 years, where the record is just as the other knobs have it.</dd></div>
       <div><dt>Scratches</dt><dd>How many, from a clean record to a very old one.</dd></div>
       <div><dt>Scratch Amount</dt><dd>How loud the scratches and crackle are.</dd></div>
       <div><dt>Scratch Tone</dt><dd>A dull thud or a sharp tick.</dd></div>
