@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Single View Amp</title>
 <meta name="description" content="Your whole studio rig in a single view, free for Mac. Reverb rooms you can see, a plate reverb like no other, a ping-pong delay you can watch, a turntable that puts any sound on vinyl, amps, and a pedalboard you can open up.">
-<meta property="og:title" content="Single View"><meta property="og:description" content="Studio effects in one easy window: reverb rooms you can see, a plate reverb built by hand, delays, compressors, EQs, modulation, and a turntable that puts any sound on vinyl. Guitar amps and pedals are in there too."><meta property="og:type" content="website"><meta property="og:url" content="https://singleviewefects.github.io/"><meta property="og:image" content="https://singleviewefects.github.io/img/share.jpg?4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Seven effect screens: Chamber reverb, an amp with KT88 tubes, Turntable, Ping-pong delay, flanger, compressor and EQ"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://singleviewefects.github.io/img/share.jpg?4">
+<meta property="og:title" content="Single View"><meta property="og:description" content="Studio effects in one easy window: reverb rooms you can see, a plate reverb built by hand, delays, compressors, EQs, modulation, and a turntable that puts any sound on vinyl. Guitar amps and pedals are in there too."><meta property="og:type" content="website"><meta property="og:url" content="https://singleviewefects.github.io/"><meta property="og:image" content="https://singleviewefects.github.io/img/share.jpg?5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Seven effect screens: Chamber reverb, an amp with KT88 tubes, Turntable, Ping-pong delay, flanger, compressor and EQ"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://singleviewefects.github.io/img/share.jpg?5">
 <meta name="claude:search" content="The website for Single View Amp, a free amp, effects and turntable app and plugin for Mac, with Vinyl Night, an iPhone sleep and rest sound app. Visitors see short looping clips of the reverbs, the ping-pong delay and the turntable, read about each part, download the Mac apps, and can play Vinyl Night live in the browser for five minutes at a time.">
 <link rel="icon" href="img/icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Oswald:wght@700&family=Patrick+Hand&display=swap">
@@ -93,13 +93,22 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 .phone .sb i{display:flex;gap:6px;align-items:center}.phone .sb svg{display:block;fill:#fff}
 .vn .phone .vnapp{width:100%;max-width:none;border:0;box-shadow:none;border-radius:0 0 50px 50px!important;margin:0}
 @media(max-width:480px){.vnapp{padding:20px 14px;border-radius:30px}.vkd{width:72px;height:72px}.vk b{font-size:17px}}
-@media(max-width:760px){html,body{overflow-x:hidden;max-width:100%;touch-action:pan-y pinch-zoom}.vnapp{max-width:100%}}
+@media(max-width:760px){html,body{overflow-x:clip;max-width:100%;touch-action:pan-y pinch-zoom}.vnapp{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* the module sections: one pattern for each, so it is clear where one ends and the next begins */
+.mods{position:sticky;top:0;z-index:5;display:block;padding:0;background:#0c0d0ff2;border-bottom:1px solid var(--line)}
+.mods .in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0}.mods .in::-webkit-scrollbar{display:none}
+.mods a{flex:none;padding:9px 15px;border-radius:20px;font-size:16px;line-height:1.3;color:var(--soft);white-space:nowrap}.mods a.on{background:var(--amber);color:#211405}
+.mod{padding:clamp(48px,6vw,84px) 0;scroll-margin-top:52px}.mod.alt{background:#1b1d21}
+.mh{display:grid;gap:10px;margin-bottom:clamp(24px,3vw,36px)}.mh h2{font-size:clamp(44px,7vw,76px);line-height:1;letter-spacing:-.025em}.mh p{font-size:19px;color:#d3d5d9;max-width:38em}
+.bigs{display:grid;gap:40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:34px 32px;align-items:start}.bigs+.grid,.mod .btns{margin-top:40px}.grid figure:last-child:nth-child(odd){grid-column:1/-1}
+.mod img{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 14px 40px #0009}.mod figcaption{font-size:16px;line-height:1.5;max-width:46em}.mod figcaption strong{color:var(--ink)}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.mods .in{width:100%;padding-inline:14px}}
 </style></head>
 <body id="top">
 <div id="amp">
 <header class="hero">
-  <nav class="in"><b>SVA</b><a class="x" href="#rooms">Reverbs</a><a class="x" href="#delays">Delays</a><a class="x" href="#turntable">Turntable</a><a class="x" href="#inside">What's inside</a><a class="x" href="#pedals">Pedals</a><a class="x" href="#iphone">Vinyl Night</a><a href="#install">How to install</a><a href="#download">Download</a></nav>
+  <nav class="in"><b>SVA</b><a class="x" href="turntable.html">SVA Turntable</a><a class="x" href="#iphone">Vinyl Night</a><a href="#install">How to install</a><a href="#download">Download</a></nav>
   <div class="in show"><img src="img/hero/rev2.jpg" alt="The main screen of each effect in turn, one every two seconds: reverbs, delays, modulation, compressors, EQs, tuners, the sequencer, the turntable, pedals, the cab and two amps"></div>
 </header>
 <div class="face"><div class="in">
@@ -113,68 +122,114 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 </div></div>
 </div>
 <main>
-<section id="show"><div class="in">
-  <div class="eqs big" style="margin-top:0">
-    <figure><canvas class="strip clip" style="aspect-ratio:760/426" data-src="img/hall-strip.jpg?3" data-n="22" data-ms="62" data-seq="0*10 1-9 10*16 11*8 12-20 21*5" role="img" aria-label="The Hall, close up: the Diff fader slides from 0 to 100 percent and the concert hall's worn red seats fill with a crowd; the wood floor turns to tile, then the fader comes back down and the crowd leaves"></canvas><figcaption><strong>Hall: the crowd fills the room</strong></figcaption></figure>
-    <figure><canvas class="strip clip" style="aspect-ratio:760/393;width:100%;display:block;border-radius:12px" data-src="img/plate-loop.jpg?2" data-n="50" data-ms="60" role="img" aria-label="The Plate up close: a steel sheet in its frame with a speaker in the middle and two red pickups on the metal. The lower pickup slides up and back, the right one nudges over and back, then the felt damper slides right and returns. Mix and Drive knobs beside it"></canvas><figcaption><strong>Plate: pickups and felt on the move</strong></figcaption></figure>
-    <figure><canvas class="strip clip" style="aspect-ratio:900/215" data-src="img/ping-big.jpg?3" data-n="24" data-ms="55" role="img" aria-label="The Ping-pong delay: a ping-pong table in an old gym, with a ball bouncing from one end of the table to the other and back, under five faders"></canvas><figcaption><strong>Ping-pong delay</strong></figcaption></figure>
-    <figure><div class="ttw"><img src="img/tt-module.jpg?2" width="1200" height="1075" loading="lazy" alt="The whole Turntable module, hand-drawn in blue ink: the deck with its record, tone arm, cue lever and start-stop button, a cartridge on the right, and five rows of knobs: Drive, Cartridge, Stop Time, Pitch, Warp Height, Warps, Scratches, Pops, Rumble, Wear and more"><canvas class="strip ttspin" data-src="img/tt-spin.jpg?2" data-n="30" data-ms="60" aria-hidden="true"></canvas></div><figcaption style="text-align:left"><strong>The most extensive turntable plugin in the world.</strong> Put one warp or several in the record and shape each one. Set how much dust sits on the stylus. There's no limit to how far you can take it. Run it in sync inside your DAW, or open the standalone desktop app and play an instrument, mix or perform straight through it.</figcaption></figure>
-    <figure><img src="img/tt-popup.jpg?2" width="1300" height="750" loading="lazy" style="border-radius:12px" alt="The Turntable with a warped record, and a pop-up over the knobs explaining the Random knob: evenly spaced warps at the left, warps of different sizes anywhere round the record as you turn it right"><figcaption style="text-align:left"><strong>Every knob explains itself.</strong> Hover over any parameter and a pop-up tells you what it does. Every module in the suite comes with a built-in pop-up manual if you want it. This one is a mile long.</figcaption></figure>
-    <h2 id="turntable">SVA Turntable: bend time while you play.</h2>
-    <p class="intro"><strong>Build the exact warp you want, how deep, how fast and where it lands, and change the speed while you play or mix.</strong> It may be the most interesting effect ever made. Every conceivable thing that can happen while you listen to a turntable is in here. The manual is a mile long.</p>
-    <p class="cap"><strong>Your audio, pressed to vinyl.</strong> Pick belt or direct drive, a moving magnet, moving coil or moving iron cartridge, and 33, 45 or 78. Then add wow and flutter, warps that lift the needle, scratches, pops, hiss, motor hum and rumble, dust on the needle, a cracked record, faulty cables, or a record that's been played a million times. Grab the record with your mouse and turn it by hand, raise the arm with the cue lever, and listen to it run down when you stop it. It has its own module in Single View Amp's rack, and it also comes on its own as <b>SVA Turntable</b>, an app and a Logic plugin.</p>
-    <p class="intro" style="margin-top:0">For DJs who want vinyl on a digital set, for producers chasing an old record's warmth, and for anyone who wants to hear their albums and vintage music the way they sounded on a record player.</p>
-    <div class="btns"><a class="btn" href="https://github.com/SingleViewEfects/single-view-amp/releases/latest/download/SVA-Turntable-Plugin.zip" target="_blank" rel="noopener">Download the Turntable - DAW</a><a class="btn" href="https://github.com/SingleViewEfects/single-view-amp/releases/latest/download/SVA-Turntable-App.zip" target="_blank" rel="noopener">Download the Turntable Desktop App</a></div>
+<nav class="mods" aria-label="Modules"><div class="in"><a href="#reverb">Reverb</a><a href="#delay">Delay</a><a href="#modulation">Modulation</a><a href="#compressor">Compressors</a><a href="#eq">EQ</a><a href="#turntable">Turntable</a><a href="#sequencer">Sequencer</a><a href="#amps">Amps and cab</a><a href="#pedals">Pedals</a><a href="#tuner">Tuner</a></div></nav>
+<section class="mod" id="reverb"><div class="in">
+  <div class="mh"><h2>Reverb</h2><p>Most reverbs are a knob. These are places you can see, and every change you make shows up in front of you.</p></div>
+  <div class="bigs">
+    <figure><canvas class="strip clip" style="aspect-ratio:760/426" data-src="img/hall-strip.jpg?3" data-n="22" data-ms="62" data-seq="0*10 1-9 10*16 11*8 12-20 21*5" role="img" aria-label="The Hall, close up: the Diff fader slides from 0 to 100 percent and the concert hall's worn red seats fill with a crowd; the wood floor turns to tile, then the fader comes back down and the crowd leaves"></canvas><figcaption><strong>Hall.</strong> Push the <b>Diff</b> fader up and the empty seats fill with a crowd. More people break up the echoes, so a full hall sounds smoother and darker. Change the floor and watch it turn from wood to tile.</figcaption></figure>
+    <figure><canvas class="strip clip" style="aspect-ratio:760/426" data-src="img/room-strip.jpg" data-n="32" data-ms="50" data-seq="0*20 1*20 2*8 3-9 10*8 9-3 2*3 11-16 17*3 18-31 2*5" role="img" aria-label="The Room: the floor goes from wood to concrete to tile, two studio microphones slide from the middle of the room right up to the viewer and back, then the Size fader makes the room grow and shrink"></canvas><figcaption><strong>Room.</strong> Pick the floor: <b>wood, concrete, tile, stone or carpet</b>. Slide the two microphones from close to far. Push <b>Size</b> and the room grows around you.</figcaption></figure>
+    <figure><canvas class="strip clip" style="aspect-ratio:760/393;width:100%;display:block;border-radius:12px" data-src="img/plate-loop.jpg?2" data-n="50" data-ms="60" role="img" aria-label="The Plate up close: a steel sheet in its frame with a speaker in the middle and two red pickups on the metal. The lower pickup slides up and back, the right one nudges over and back, then the felt damper slides right and returns. Mix and Drive knobs beside it"></canvas><figcaption><strong>Plate.</strong> An original, and the only one like it. A speaker shakes the steel and two pickups listen. Drag all three anywhere on the sheet, and slide the felt across to make the ring shorter and darker.</figcaption></figure>
+  </div>
+  <div class="grid">
+    <figure><img src="img/hero/rev2.jpg" width="1400" height="790" loading="lazy" alt="The Chamber reverb: a wood-lined chamber music hall with teal seats, a small crowd and a row of faders"><figcaption><strong>Chamber.</strong> A small music hall with its own size and its own sound.</figcaption></figure>
+    <figure><img src="img/hero/rev5.jpg" width="1400" height="568" loading="lazy" alt="The Reverse reverb: a dark panel with a blue shape that rises to the right, and eight faders"><figcaption><strong>Reverse.</strong> The sound swells up instead of dying away.</figcaption></figure>
+    <figure><img src="img/hero/rev0.jpg" width="1400" height="400" loading="lazy" alt="The Spring reverb: a silver panel with spring buttons and faders for a left and a right tank"><figcaption><strong>Spring.</strong> An open tank with 2, 4, 6 or 12 springs and stereo EQ.</figcaption></figure>
   </div>
 </div></section>
 
-<div class="who"><div class="in">
-  <h2>Made for anyone who loves sound.</h2>
-  <ul>
-    <li><b>Guitar players</b><span>Seven amps, a cabinet you can mic, and a full rack of effects. Plug in and play.</span></li>
-    <li><b>Producers and mixers</b><span>Put any track in a real-looking room, on a plate, through tape or a compressor, right inside Logic.</span></li>
-    <li><b>DJs</b><span>Give digital tracks the warmth, wow and crackle of vinyl, cue the needle, and spin the record by hand.</span></li>
-    <li><b>Listeners</b><span>Play your albums and old favourites through a turntable that sounds lived in: warm, a little worn, just right.</span></li>
-  </ul>
-</div></div>
-
-<section id="rooms"><div class="in">
-  <div class="eqs big" style="margin-top:0">
-    <h2>Reverbs you can walk into.</h2>
-    <p class="intro">Most reverbs are a knob. These are places. You see the space you're playing in, and every change you make shows up in front of you.</p>
-    <figure><canvas class="strip clip" style="aspect-ratio:760/426" data-src="img/room-strip.jpg" data-n="32" data-ms="50" data-seq="0*20 1*20 2*8 3-9 10*8 9-3 2*3 11-16 17*3 18-31 2*5" role="img" aria-label="The Room: the floor goes from wood to concrete to tile, two studio microphones slide from the middle of the room right up to the viewer and back, then the Size fader makes the room grow and shrink"></canvas><figcaption><strong>The Room.</strong> Change what's on the floor: <b>wood, concrete, tile, stone or carpet</b>. Hard floors bounce the sound back bright and lively; carpet soaks it up and keeps it close. <b>Mic</b> slides two studio microphones from <b>close</b>, up on the stage by the sound, to <b>far</b>, at the back of the room next to you. Then push <b>Size</b> and the room grows around you, from a small booth to a big live room.</figcaption></figure>
-    <figure><img src="img/reverb-chamber.jpg" width="1500" height="673" loading="lazy" alt="The Reverb set to Chamber: a wood-lined chamber music hall with teal seats, a grand piano on the stage, early evening light in a band of windows along the top, and two studio microphones"><figcaption><strong>Chamber.</strong> A small music hall at the end of the day, with evening light coming in along the top. Its own size, its own sound.</figcaption></figure>
-    <p class="cap"><strong>Hall: Diffusion is people.</strong> Watch the <b>Diff</b> fader go from 0 to 100. The empty seats fill up with a crowd, then the floor changes from wood to tile and they all go home again. More bodies in the room break up the echoes, so the fuller the hall, the smoother and darker the tail.</p>
-    <p class="cap"><strong>The Plate: one of a kind.</strong> An original plate reverb, and the only one like it. A speaker shakes the steel and two pickups listen to it. Drag the speaker and both pickups anywhere on the sheet, and slide the felt damper across it to make the ring shorter and darker or longer and brighter. Mix and Drive on the side.</p>
-    <figure><img src="img/reverb-spring.jpg" width="1500" height="358" loading="lazy" alt="The Reverb set to Spring: an open spring tank behind glass, with 2, 4, 6 and 12 spring buttons and faders for a left and a right tank"><figcaption><strong>Spring.</strong> An open tank behind glass, with a choice of 2, 4, 6 or 12 springs and stereo EQ. The springs move gently as you play.</figcaption></figure>
+<section class="mod alt" id="delay"><div class="in">
+  <div class="mh"><h2>Delay</h2><p>Analog, tape, digital, slapback, ping-pong and reverse. Sync any of them to the song.</p></div>
+  <div class="bigs">
+    <figure><canvas class="strip clip" style="aspect-ratio:960/495" data-src="img/ping-close.jpg" data-n="32" data-ms="41" role="img" aria-label="The Ping-pong delay, close up: a white ball bounces from one side of a blue table to the other and back, in front of a wall painted PING PONG"></canvas><figcaption><strong>Ping-pong.</strong> The ball crosses the table the way the repeats bounce between your left and right speakers. <b>Speed</b> sets how fast it flies, <b>Pan Amt</b> how far it goes.</figcaption></figure>
+  </div>
+  <div class="grid">
+    <figure><img src="img/hero/del0.jpg" width="1400" height="400" loading="lazy" alt="The Analog delay: a worn pink pedal face with four big black knobs"><figcaption><strong>Analog.</strong> Warm, dark repeats that wander a little.</figcaption></figure>
+    <figure><img src="img/hero/del1.jpg" width="1400" height="400" loading="lazy" alt="The Tape delay: a green and black tape echo panel with a big mode selector and six silver knobs"><figcaption><strong>Tape.</strong> A tape echo with a mode selector and its own tone knobs.</figcaption></figure>
+    <figure><img src="img/hero/del2.jpg" width="1400" height="400" loading="lazy" alt="The Digital delay: a black rack unit with red numbers and green meters"><figcaption><strong>Digital.</strong> Clean, exact repeats, set to the millisecond. Tap the tempo in.</figcaption></figure>
+    <figure><img src="img/hero/del5.jpg" width="1400" height="400" loading="lazy" alt="The Reverse delay: five round knobs, Time, Repeats, Tone, Wobble and Mix, and a Tap button"><figcaption><strong>Reverse.</strong> Your repeats, played backwards.</figcaption></figure>
   </div>
 </div></section>
 
-<section class="dark2" id="delays"><div class="in">
-  <div class="eqs big" style="margin-top:0">
-    <h2>Delays you can see.</h2>
-    <p class="intro">Analog, tape, digital, slapback, ping-pong and reverse. Sync any of them to the song's tempo.</p>
-    <p class="cap"><strong>Ping-pong.</strong> The ball crosses the table from one end to the other, the way the repeats bounce between your left and right speakers. Speed sets how fast it flies, Pan Amt how far it goes.</p>
-    <figure><canvas class="strip clip" style="aspect-ratio:960/495" data-src="img/ping-close.jpg" data-n="32" data-ms="41" role="img" aria-label="The Ping-pong delay, close up: a white ball bounces from one side of a blue table to the other and back, in front of a wall painted PING PONG"></canvas></figure>
-    <figure><img src="img/delay-analog.jpg" width="1500" height="358" loading="lazy" alt="The Delay set to Analog: a worn hot pink pedal face with four big glossy black knobs, Speed, Mix, Feedback and Tone"><figcaption><strong>Analog delay.</strong> A worn pink pedal with four big knobs. Warm, dark repeats that wander a little.</figcaption></figure>
-    <figure><img src="img/delay-digital.jpg?2" width="1500" height="358" loading="lazy" alt="The Delay set to Digital: a black rack unit with red LED numbers for Delay, Feedback, Tone and Mix, green input and output meters, and a Tap button"><figcaption><strong>Digital delay.</strong> A black rack unit with red numbers. Clean, exact repeats, set to the millisecond, with input and output meters and tap tempo.</figcaption></figure>
+<section class="mod" id="modulation"><div class="in">
+  <div class="mh"><h2>Modulation</h2><p>Seven ways to make a sound move.</p></div>
+  <div class="grid">
+    <figure><img src="img/hero/mod1.jpg" width="1400" height="400" loading="lazy" alt="The Flanger: a bright blue panel with five black knobs"><figcaption><strong>Flanger</strong></figcaption></figure>
+    <figure><img src="img/hero/mod4.jpg" width="1400" height="400" loading="lazy" alt="The Vibrato: a cream panel with a green scope showing a fast wave"><figcaption><strong>Vibrato</strong></figcaption></figure>
+    <figure><img src="img/hero/mod2.jpg" width="1400" height="400" loading="lazy" alt="The Phaser: a black panel with wood sides and silver knobs"><figcaption><strong>Phaser</strong></figcaption></figure>
+    <figure><img src="img/hero/mod5.jpg" width="1400" height="400" loading="lazy" alt="The Rotary: a wooden speaker cabinet with its horn and drum showing, and knobs below"><figcaption><strong>Rotary</strong></figcaption></figure>
+    <figure><img src="img/hero/mod0.jpg" width="1400" height="400" loading="lazy" alt="The Chorus: a black tape-style panel with four knobs and orange labels"><figcaption><strong>Chorus</strong></figcaption></figure>
+    <figure><img src="img/hero/mod3.jpg" width="1400" height="400" loading="lazy" alt="The Tremolo: a black panel with a green screen showing a slow wave"><figcaption><strong>Tremolo</strong></figcaption></figure>
+    <figure><img src="img/hero/mod6.jpg" width="1400" height="400" loading="lazy" alt="The Granular: a dark blue panel with two rows of ringed knobs and a Freeze button"><figcaption><strong>Granular</strong></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="mod alt" id="compressor"><div class="in">
+  <div class="mh"><h2>Compressors</h2><p>Six of them, from gentle glue to all-out squash.</p></div>
+  <div class="bigs">
+    <figure><canvas class="strip clip" style="aspect-ratio:1100/262" data-src="img/comp-cycle.jpg" data-n="54" data-ms="83" data-seq="0*12 1*12 2*12 3*12 4*12 5*12 6-53" role="img" aria-label="One compressor changing every second: 1176, LA2A, Vari-Mu, VCA, Smooth and Oppressor. Then the Pultec EQ, with its knobs turning and the EQ curve behind them following"></canvas><figcaption><strong>1176, LA2A, Vari-Mu, VCA, Smooth and Oppressor.</strong> Then the Pultec EQ: turn its knobs and watch the curve behind them move.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="mod" id="eq"><div class="in">
+  <div class="mh"><h2>EQ</h2><p>Four EQs in one.</p></div>
+  <div class="grid">
+    <figure><img src="img/hero/eq1.jpg" width="1400" height="400" loading="lazy" alt="The Parametric EQ: a wide curve screen over five bands of cream mixer faders"><figcaption><strong>Parametric.</strong> Five colored bands. Drag a dot on the screen or grab the faders below. A and B compare two settings.</figcaption></figure>
+    <figure><img src="img/hero/eq2.jpg" width="1400" height="400" loading="lazy" alt="The Pultec EQ: a grey-green panel with black and red pointer knobs"><figcaption><strong>Pultec.</strong> A smooth tube studio EQ. Turn up Low Boost and Low Atten together for a fat low end without the mud.</figcaption></figure>
+    <figure><img src="img/hero/eq0.jpg" width="1400" height="400" loading="lazy" alt="The Graphic EQ: a cream panel with ten sliders and an output slider"><figcaption><strong>Graphic.</strong> Ten sliders, from 31 Hz to 16 kHz.</figcaption></figure>
+    <figure><img src="img/hero/eq3.jpg" width="1400" height="400" loading="lazy" alt="The Bliss Bird EQ: a cream panel with a blue bird, seven knobs, switches and a Drive button"><figcaption><strong>Bliss Bird.</strong> A pedal-style EQ with a Drive switch. Inspired from chasing a blissful sound.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="mod alt" id="turntable"><div class="in">
+  <div class="mh"><h2>Turntable</h2><p>Put any sound on vinyl: warps, crackle, wear, and the long slide down when the record stops.</p></div>
+  <div class="bigs"><figure><a href="turntable.html"><img src="img/hero/turn.jpg?3" width="1400" height="517" loading="lazy" alt="The Turntable, drawn in blue ink: a record playing on its deck, with a cartridge on the right"></a></figure></div>
+  <div class="btns"><a class="btn" href="turntable.html">More about the turntable</a></div>
+</div></section>
+
+<section class="mod" id="sequencer"><div class="in">
+  <div class="mh"><h2>Easy Beats Sequencer</h2><p>A beat to play into the effects, at any tempo from 30 to 300. Drag it above any module to hear what that module does to a drum hit.</p></div>
+  <div class="bigs">
+    <figure><canvas class="strip" style="display:block;width:100%;aspect-ratio:1300/442" data-src="img/drum-seq-cycle.jpg?2" data-n="24" data-ms="62.5" data-seq="0*2 1*2 2*2 3*2 4*2 5*2 6*2 7*2 8*2 9*2 10*2 11*2 12*2 13*2 14*2 15*2 0*2 1*2 2*2 3*2 4*2 5*2 6*2 7*2 8*2 9*2 10*2 11*2 12*2 13*2 14*2 15*2 16*3 17*5 18*3 19*5 20*3 21*5 22*3 23*5 16*3 17*5 18*3 19*5" role="img" aria-label="The Easy Beats Sequencer: first the sequencer playing, a lit column moving across 16 steps and lighting up each drum it hits. Then the metronome at 120 BPM, its four beat lights flashing in turn"></canvas><figcaption>Click the squares to build your own beat. Or just use the metronome.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="mod alt" id="amps"><div class="in">
+  <div class="mh"><h2>Amps and cab</h2><p>Seven amps, and a speaker cabinet you can mic.</p></div>
+  <div class="bigs">
+    <figure><canvas class="strip clip" style="aspect-ratio:1200/671" data-src="img/amp-cycle.jpg" data-n="11" data-ms="250" data-seq="0*4 1*4 2*4 3*4 4*4 5*4 6*4 7*4 8*4 9*4 10*4" role="img" aria-label="One amp changing every second: Clean, AC, Brown, Silver, Marsh, Special and NAM, each with its own face and knobs, under a solid state heat sink. Then NAM stays and the top changes to KT88, 6L6, EL34 and EL84 tubes"></canvas><figcaption><strong>7 different amps.</strong> Clean, AC, Brown, Silver, Marsh, Special and NAM, all in one place. Then change what powers them: transistors on a heat sink, or KT88, 6L6, EL34 and EL84 tubes, with more to pick from.</figcaption></figure>
+  </div>
+  <div class="grid">
+    <figure><img src="img/hero/cab.jpg" width="1400" height="418" loading="lazy" alt="The Cab: two speakers seen from the side with a microphone in front, over a frequency curve"><figcaption><strong>The cab.</strong> Pick the speaker and the cabinet, then drag the mic. Or choose <b>My IR</b> and load your own speaker files.</figcaption></figure>
+    <figure><img src="img/hero/ampnam.jpg" width="1400" height="781" loading="lazy" alt="The amp set to NAM, with its own face and knobs"><figcaption><strong>Neural.</strong> Load any Neural Amp Modeler capture (a .nam file) of a real amp, and shape it with the same knobs.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="mod" id="pedals"><div class="in">
+  <div class="mh"><h2>Pedals</h2><p>Stompboxes drawn from the real thing. Open one up, or flip the board over and patch them any way you like.</p></div>
+  <div class="bigs">
+    <figure><img src="img/pedals-board.jpg?2" width="1500" height="926" loading="lazy" alt="The Pedals module: Scream, Fleece, Mouse and Shine in a row joined by patch cables, and below them the blue Dark Speed overdrive and a black Fleece fuzz"><figcaption><strong>The board.</strong> Drag a pedal to move it, and the sound follows the new order. Scream, two Fleeces, Mouse, Shine and Dark Speed are here, with more on the other boards.</figcaption></figure>
+    <figure><img src="img/pedals-guts.jpg" width="1600" height="499" loading="lazy" alt="Inside the Fleece: its circuit board with every resistor, capacitor and transistor, its parts list, and the full schematic, shown over the pedalboard"><figcaption><strong>GUTS.</strong> Hold GUTS on any pedal and it comes apart: the circuit board, the parts list and the full schematic, traced from the real thing. Let go and it closes.</figcaption></figure>
+    <figure><img src="img/pedals-mixer.jpg" width="1600" height="536" loading="lazy" alt="The Pedals module set to Mixer: the guitar on the left and a speaker on the right, with Scream, Klone, Fleece and Dark Speed in a line, and below the Fleece a loop of Mouse, Green Fleece and Shine that splits off before it and joins back after it"><figcaption><strong>Flip it over.</strong> Sound runs left to right, from the guitar to the speaker. Drop a pedal on the line to play it after the others, or under one to run it beside it.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="mod alt" id="tuner"><div class="in">
+  <div class="mh"><h2>Tuner</h2><p>A needle meter or a strobe. Both stop moving when you're in tune.</p></div>
+  <div class="bigs">
+    <figure><canvas class="strip clip" style="aspect-ratio:960/229" data-src="img/tuner-cycle.jpg" data-n="72" data-ms="83" role="img" aria-label="The Tuner: first the needle meter swings from flat to sharp and settles on 0, in tune. Then the strobe: its bars drift left, then right, then stand still, in tune"></canvas><figcaption>A small tuner sits in the top bar too, so you can check your tuning with this one closed.</figcaption></figure>
   </div>
 </div></section>
 
 <section id="inside"><div class="in rig">
   <div class="pics">
-    <figure><div class="ppw"><img src="img/app-all.jpg?5" width="1206" height="2606" loading="lazy" alt="The Single View Amp window with everything open: the amp set to Special, the Smooth compressor, the Parametric EQ, the Granular modulation, the Ping-pong delay with its ball bouncing across the table, the spring reverb and the cabinet"><canvas class="strip ppball" data-src="img/ping-strip.jpg?5" data-n="24" data-ms="55" aria-hidden="true"></canvas></div><figcaption>Everything open</figcaption><p class="ir"><b>Load your own IR files</b>Choose My IR on the cabinet and use the speaker sounds you already love.</p></figure>
+    <figure><div class="ppw"><img src="img/app-all.jpg?5" width="1206" height="2606" loading="lazy" alt="The Single View Amp window with everything open: the amp set to Special, the Smooth compressor, the Parametric EQ, the Granular modulation, the Ping-pong delay with its ball bouncing across the table, the spring reverb and the cabinet"><canvas class="strip ppball" data-src="img/ping-strip.jpg?5" data-n="24" data-ms="55" aria-hidden="true"></canvas></div><figcaption>Everything open</figcaption></figure>
   </div>
   <div class="txt">
-    <h2>Everything is on one page.</h2>
+    <h2>All of it in one window.</h2>
     <dl>
-      <div><dt>Seven amps</dt><dd>Six built in, from sparkling clean to roaring, plus Neural. The built-in amps have full and half power, tube selection, and a speaker that pushes back like a real one.</dd></div>
-      <div><dt>Seven power sections</dt><dd>EL84, 6V6, 5881, EL34, 6L6 and KT88 tubes, plus solid state. The picture changes with them.</dd></div>
-      <div><dt>A turntable in the rack</dt><dd>Run anything through a record player: a guitar, a mix, a whole album. It has its own module, so you can drag it anywhere in the chain.</dd></div>
-      <div><dt>Put the modules in any order</dt><dd>Drag a module up or down and the sound follows. Collapse the ones you aren't using.</dd></div>
-      <div><dt>Modulation</dt><dd>Chorus, flanger, phaser, tremolo, vibrato, rotary and granular.</dd></div>
-      <div><dt>Neural: play captures of real amps</dt><dd>Load any Neural Amp Modeler capture (a .nam file), then shape it with the same knobs.</dd></div>
+      <div><dt>Any order you like</dt><dd>Drag a module up or down and the sound follows. Collapse the ones you aren't using.</dd></div>
       <div><dt>Presets</dt><dd>Built-in sounds to start from. Save your own, and send a sound to a friend as one small file they can open. The app opens with the last preset you used, effects and all.</dd></div>
+      <div><dt>Tubes or transistors</dt><dd>EL84, 6V6, EL34, 5881, 6L6, 6550 and KT88 tubes, plus solid state, at full or half power. The picture changes with them.</dd></div>
     </dl>
   </div>
 </div>
@@ -193,39 +248,17 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
       </ul>
     </div>
   </div>
-  <div class="eqs">
-    <h2>Four EQs in one.</h2>
-    <p class="intro">A parametric with a big curve screen and vintage mixer faders, a Pultec-style tube EQ, a 10-band graphic, and the Bliss Bird, a pedal-style EQ with a Drive switch.</p>
-    <figure><img src="img/eq1.jpg" width="1500" height="358" loading="lazy" alt="The EQ set to Parametric: a wide curve screen across the top, and below it Low cut, five bands of three cream mixer faders each, High cut and Level"><figcaption><strong>Parametric.</strong> Five colored bands. Drag a dot on the screen, or grab the old-school mixer faders below: Freq, Q and Gain for every band. Low and high cut, plus A and B to compare two settings.</figcaption></figure>
-    <figure><img src="img/eq2.jpg" width="1500" height="358" loading="lazy" alt="The EQ set to Pultec: Low, High and High cut knobs, plus Output"><figcaption><strong>Pultec.</strong> A smooth tube studio EQ. Turn up Low Boost and Low Atten together for a fat low end without the mud.</figcaption></figure>
-    <figure><img src="img/eq0.jpg" width="1500" height="358" loading="lazy" alt="The EQ set to Graphic: ten sliders from 31 Hz to 16 kHz, plus Output"><figcaption><strong>Graphic.</strong> Ten sliders, like an EQ pedal.</figcaption></figure>
-    <figure><img src="img/eq3.jpg" width="1500" height="358" loading="lazy" alt="The EQ set to Bliss Bird: a cream pedal faceplate with a blue bird, six black knobs, three small switches and a Drive footswitch"><figcaption><strong>Bliss Bird.</strong> Inspired from chasing a blissful sound.</figcaption></figure>
-  </div>
-  <div class="eqs">
-    <figure><canvas class="strip clip" style="aspect-ratio:1200/671" data-src="img/amp-cycle.jpg" data-n="11" data-ms="250" data-seq="0*4 1*4 2*4 3*4 4*4 5*4 6*4 7*4 8*4 9*4 10*4" role="img" aria-label="One amp changing every second: Clean, AC, Brown, Silver, Marsh, Special and NAM, each with its own face and knobs, under a solid state heat sink. Then NAM stays and the top changes to KT88, 6L6, EL34 and EL84 tubes"></canvas><figcaption><strong>7 different amps.</strong> Clean, AC, Brown, Silver, Marsh, Special and NAM, all in one place. Then change what powers them: transistors on a heat sink, or KT88, 6L6, EL34 and EL84 tubes, with more to pick from.</figcaption></figure>
-    <figure><canvas class="strip clip" style="aspect-ratio:1100/262" data-src="img/comp-cycle.jpg" data-n="54" data-ms="83" data-seq="0*12 1*12 2*12 3*12 4*12 5*12 6-53" role="img" aria-label="One compressor changing every second: 1176, LA2A, Vari-Mu, VCA, Smooth and Oppressor. Then the Pultec EQ, with its knobs turning and the EQ curve behind them following"></canvas><figcaption><strong>6 compressors and a Pultec.</strong> 1176, LA2A, Vari-Mu, VCA, Smooth and Oppressor, from gentle glue to all-out squash. Then the Pultec EQ: turn its knobs and watch the curve behind them move.</figcaption></figure>
-  </div>
-  <div class="eqs">
-    <h2>A tuner, two ways.</h2>
-    <p class="intro">A strobe, or an old needle meter: press STROBE or METER to switch. A small clip-on style tuner sits in the top bar too, so you can check your tuning with the tuner closed.</p>
-    <figure><canvas class="strip clip" style="aspect-ratio:960/229" data-src="img/tuner-cycle.jpg" data-n="72" data-ms="83" role="img" aria-label="The Tuner: first the needle meter swings from flat to sharp and settles on 0, in tune. Then the strobe: its bars drift left, then right, then stand still, in tune"></canvas><figcaption><strong>Meter, then strobe.</strong> Both stop moving when you're in tune.</figcaption></figure>
-  </div>
-  <div class="eqs">
-    <h2>Easy Beats Sequencer</h2>
-    <p class="intro">A step sequencer and a metronome to play into the effects, at any tempo from 30 to 300, with tap tempo. Drag it above any module to hear what that module does to a drum hit.</p>
-    <figure><canvas class="strip" style="display:block;width:100%;aspect-ratio:1300/442" data-src="img/drum-seq-cycle.jpg?2" data-n="24" data-ms="62.5" data-seq="0*2 1*2 2*2 3*2 4*2 5*2 6*2 7*2 8*2 9*2 10*2 11*2 12*2 13*2 14*2 15*2 0*2 1*2 2*2 3*2 4*2 5*2 6*2 7*2 8*2 9*2 10*2 11*2 12*2 13*2 14*2 15*2 16*3 17*5 18*3 19*5 20*3 21*5 22*3 23*5 16*3 17*5 18*3 19*5" role="img" aria-label="The Easy Beats Sequencer: first the sequencer playing, a lit column moving across 16 steps and lighting up each drum it hits. Then the metronome at 120 BPM, its four beat lights flashing in turn"></canvas><figcaption><strong>Easy Beats Sequencer.</strong> Click the squares to build your own beat. Or just use the metronome.</figcaption></figure>
-  </div>
 </div></section>
 
-<section class="board" id="pedals"><div class="in">
-  <div class="eqs" style="margin-top:0">
-    <h2>A pedalboard you can rewire, and open up.</h2>
-    <p class="intro">Stompboxes drawn from the real thing. Open one up to see what's inside, then flip the board over and patch them any way you like.</p>
-    <figure><img src="img/pedals-board.jpg?2" width="1500" height="926" loading="lazy" alt="The Pedals module: Scream, Fleece, Mouse and Shine in a row joined by patch cables, and below them the blue Dark Speed overdrive and a black Fleece fuzz"><figcaption><strong>The board.</strong> The Scream overdrive, the 1973 Fleece fuzz, the Mouse distortion and the Shine fuzz with its Horn switch, and below them the Dark Speed overdrive, with a 9 V / 18 V switch, and the black Fleece. Drag a pedal to move it; the others slide out of the way and the sound follows the new order.</figcaption></figure>
-    <figure><img src="img/pedals-guts.jpg" width="1600" height="499" loading="lazy" alt="Inside the Fleece: its circuit board with every resistor, capacitor and transistor, its parts list, and the full schematic, shown over the pedalboard"><figcaption><strong>GUTS: every pedal, opened up.</strong> Hold GUTS on any pedal and it comes apart: the circuit board with every resistor, capacitor and transistor in place, the parts list, and the full schematic, traced from the real thing. Let go and it closes.</figcaption></figure>
-    <figure><img src="img/pedals-mixer.jpg" width="1600" height="536" loading="lazy" alt="The Pedals module set to Mixer: the guitar on the left and a speaker on the right, with Scream, Klone, Fleece and Dark Speed in a line, and below the Fleece a loop of Mouse, Green Fleece and Shine that splits off before it and joins back after it"><figcaption><strong>Flip it over: series and parallel.</strong> Seven pedals here. The sound runs left to right, from the guitar to the speaker. Drop a pedal on the line and it plays after the others; drop it under one and it runs beside it. Here three pedals, the Mouse, the Green Fleece and the Shine, sit in their own loop in parallel with the Fleece in the middle: the sound splits, goes through both at once, and comes back together.</figcaption></figure>
-  </div>
-</div></section>
+<div class="who"><div class="in">
+  <h2>Made for anyone who loves sound.</h2>
+  <ul>
+    <li><b>Guitar players</b><span>Seven amps, a cabinet you can mic, and a full rack of effects. Plug in and play.</span></li>
+    <li><b>Producers and mixers</b><span>Put any track in a real-looking room, on a plate, through tape or a compressor, right inside Logic.</span></li>
+    <li><b>DJs</b><span>Give digital tracks the warmth, wow and crackle of vinyl, and cue the needle.</span></li>
+    <li><b>Listeners</b><span>Play your albums and old favourites through a turntable that sounds lived in: warm, a little worn, just right.</span></li>
+  </ul>
+</div></div>
 
 <section class="pick" id="download"><div class="in">
   <h2>Which one do you need?</h2>
@@ -233,10 +266,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
     <div><h3>The plugin, for recording</h3><p>It opens inside Logic Pro, or another Mac program that uses Audio Unit plugins.</p><a class="btn" href="https://github.com/SingleViewEfects/single-view-amp/releases/latest/download/Single-View-Amp-Plugin.zip" target="_blank" rel="noopener">Download the plugin - DAW</a></div>
     <div><h3>The app, for playing</h3><p>Plug in and play. No other program needed. A Buffer menu keeps slower computers from crackling, and <b>No Input</b> lets you play the Easy Beats Sequencer through the effects on a laptop without any feedback.</p><a class="btn" href="https://github.com/SingleViewEfects/single-view-amp/releases/latest/download/Single-View-Amp-App.zip" target="_blank" rel="noopener">Download the Desktop App</a></div>
   </div>
-  <div class="two">
-    <div><h3>SVA Turntable plugin</h3><p>Just the Turntable, for Logic. Put it on a track, a bus or your whole mix.</p><a class="btn" href="https://github.com/SingleViewEfects/single-view-amp/releases/latest/download/SVA-Turntable-Plugin.zip" target="_blank" rel="noopener">Download the Turntable - DAW</a></div>
-    <div><h3>SVA Turntable app</h3><p>Just the Turntable, on its own. Play any audio through it.</p><a class="btn" href="https://github.com/SingleViewEfects/single-view-amp/releases/latest/download/SVA-Turntable-App.zip" target="_blank" rel="noopener">Download the Turntable Desktop App</a></div>
-  </div>
+  <p class="cap" style="margin:34px 0 0">Just want the turntable? It comes on its own too, as an app and a plugin. <a href="turntable.html">See SVA Turntable</a></p>
 </div></section>
 <section id="install"><div class="in">
   <h2>How to install</h2>
@@ -244,7 +274,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
     <div><h3>The plugin</h3><ol>
       <li>Quit Logic, then double-click the download to unzip it.</li>
       <li>In Finder, choose <b>Go &gt; Go to Folder</b>, paste this and press Return:<code>~/Library/Audio/Plug-Ins/Components</code></li>
-      <li>Drag <b>KB Amplifier.component</b> into that folder (for the Turntable, <b>SVA Turntable.component</b>).</li>
+      <li>Drag <b>KB Amplifier.component</b> into that folder.</li>
       <li>Open Logic and choose <b>Audio Units &gt; Single View Amp &gt; SVA</b> on your track.</li>
     </ol></div>
     <div><h3>The app</h3><ol>
@@ -283,9 +313,15 @@ b.onclick=()=>{const off=a.classList.toggle('off');b.setAttribute('aria-pressed'
 // the header: a still of every module's main screen, a new one every 2 seconds; the power switch stops it
 const L='rev2 del4 ampkt cmp3 mod1 turn eq1 rev4 del0 mod4 cmp1 seq rev1 eq2 mod5 del1 cmp4 board rev3 mod2 eq3 del2 cmp0 tune1 rev0 mod6 ampac cmp2 eq0 mod3 rev5 cab del5 cmp5 mod0 tune2 met'.split(' ');
 let cur=document.querySelector('.show img'),n=0,next=null;
-const load=()=>{const im=new Image();im.alt=cur.alt;im.src='img/hero/'+L[(n+1)%L.length]+'.jpg?2';im.decode().then(()=>{next=im}).catch(()=>{n++;setTimeout(load,1000)})};
+const load=()=>{const im=new Image();im.alt=cur.alt;im.src='img/hero/'+L[(n+1)%L.length]+'.jpg?3';im.decode().then(()=>{next=im}).catch(()=>{n++;setTimeout(load,1000)})};
 load();
 setInterval(()=>{if(!next||document.hidden||a.classList.contains('off')||cur.getBoundingClientRect().bottom<0)return;cur.replaceWith(next);cur=next;next=null;n++;load()},2000)}
+</script>
+<script>
+// the module bar: lights up the module on screen and keeps its name in view
+{const bar=document.querySelector('.mods .in'),A=[...bar.children],Q=A.map(a=>document.querySelector(a.hash));let was=null,w=0;
+const go=()=>{w=0;const y=innerHeight*.35;let on=null;Q.forEach((q,i)=>{const r=q.getBoundingClientRect();if(r.top<=y&&r.bottom>y)on=A[i]});if(on===was)return;if(was){was.classList.remove('on');was.removeAttribute('aria-current')}was=on;if(on){on.classList.add('on');on.setAttribute('aria-current','true');bar.scrollLeft=on.offsetLeft-bar.offsetLeft-(bar.clientWidth-on.offsetWidth)/2}};
+addEventListener('scroll',()=>{if(!w)w=requestAnimationFrame(go)},{passive:true});addEventListener('resize',go);go()}
 </script>
 <script src="tt/strips.js"></script>
 <script src="vn/core.js"></script>
