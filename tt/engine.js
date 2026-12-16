@@ -10,16 +10,17 @@
     const to = on ? dir : 0, d = to - c, rate = dt / (on && (c === 0 || c * to > 0) ? .9 : on ? .6 : 1.3); return Math.abs(d) <= rate ? to : c + Math.sign(d) * rate; };
   class Deck {
     constructor(sr) {
-      this.sr = sr; this.mus = null; this.on = false; this.dir = 1; this.cue = false; this.speed = 0;
+      this.sr = sr; this.mus = null; this.on = false; this.dir = 1; this.cue = false; this.speed = 0; this.sec = [];
       this.cur = 0; this.vel = 0; this.fast = false; this.mp = 0; this.scr = false; this.pos = 0; this.was = false; this.anchor = 0; this.ts = 0; this.hr = 0;
       this.cg = 1; this.g = 0; this.tick = 0; this.wasCue = false; this.hx = [0, 0]; this.hy = [0, 0]; this.peak = 0;
       this.deck = new (new G.VNPlayer().deck.constructor)(); this.deck.prepare(sr); this.deck.spin = 1; this.deck.fade = 1;
       this.N = 1 << 12; this.ring = [new Float32Array(this.N), new Float32Array(this.N)]; this.head = 0; this.nr = 0; this.a = new Float32Array(64); this.b = new Float32Array(64);
       for (let i = 0; i < 4; i++) this.more(); this.nr = 4;
     }
-    set() { return { speed: this.speed, sn: 2.6, scratch: 2.2, random: 4, scrAmt: 2.2, scrTone: 5.5, clickSoft: 4, mr: .6, subsonic: 20, popAmt: 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
+    // sec: the sections switched off on the page (true = off), in the panel's order
+    set() { const s = this.sec; return { speed: this.speed, sn: s[5] ? 0 : 2.6, scratch: s[3] ? 0 : 2.2, random: 4, scrAmt: s[3] ? 0 : 2.2, scrTone: 5.5, clickSoft: 4, mr: s[6] ? 0 : .6, subsonic: 20, popAmt: s[2] ? 0 : 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
     more() { const M = this.N - 1; this.deck.process(this.a, this.b, 64, this.set()); for (let j = 0; j < 64; j++) { this.ring[0][(this.head + j) & M] = this.a[j]; this.ring[1][(this.head + j) & M] = this.b[j]; } this.head += 64; }
-    msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
+    msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
     render(l, r, n) {
       const sr = this.sr, kT = 1 - Math.exp(-1 / (.012 * sr)), kH = 1 - Math.exp(-1 / (.004 * sr)), M = this.N - 1, mus = this.mus, L = mus ? mus[0].length : 0;
       if (this.scr && !this.was) { this.anchor = this.pos; this.ts = this.hr = 0; }

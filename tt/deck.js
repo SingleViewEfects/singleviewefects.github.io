@@ -17,15 +17,15 @@
   // ---------- the page part: the box, the deck with its buttons, the knobs ----------
   const knob = k => {
     if (k.w) return `<svg viewBox="0 0 100 62" aria-hidden="true">${k.w.map((w, i) => { const n = k.w.length, y = n === 2 ? 18 + i * 28 : 12 + i * 19, h = n === 2 ? 23 : 18, on = i === 0;
-      return (k.red ? `<rect x="18" y="${y - h / 2}" width="64" height="${h}" rx="6" fill="${on ? '#8e3a34' : 'none'}" stroke="${on ? '#6e1612' : `rgba(${INK},.4)`}"/>` : on ? `<ellipse cx="50" cy="${y}" rx="33" ry="${h / 2}" fill="none" stroke="rgb(${INK})" stroke-width="1.4"/>` : '') + `<text x="50" y="${y + 5}" font-size="15" fill="${k.red && on ? '#fff' : `rgba(${INK},${on ? 1 : .6})`}">${w}</text>`; }).join('')}</svg>`;
+      return (k.red ? `<rect x="18" y="${y - h / 2}" width="64" height="${h}" rx="6" fill="${on ? '#8e3a34' : 'none'}" stroke="${on ? '#6e1612' : `rgba(${INK},.4)`}"/>` : on ? `<ellipse class="lit" cx="50" cy="${y}" rx="33" ry="${h / 2}" fill="none" stroke="rgb(${INK})" stroke-width="1.4"/>` : '') + `<text x="50" y="${y + 5}" font-size="15" fill="${k.red && on ? '#fff' : `rgba(${INK},${on ? 1 : .6})`}">${w}</text>`; }).join('')}</svg>`;
     const p = (r, d) => { const a = d * Math.PI / 180; return [50 + r * Math.cos(a), 31 + r * Math.sin(a)]; }, ln = (a, b, w, o) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(${INK},${o})" stroke-width="${w}"/>`;
     let g = ''; if (k.r) k.r.forEach((n, i) => { const q = p(26, 135 + 270 * i / (k.r.length - 1)); g += `<text x="${q[0]}" y="${q[1] + 4}" font-size="11" fill="rgba(${INK},${i ? .6 : 1})">${n}</text>`; }); else for (let i = 0; i < 11; i++) g += ln(p(22, 135 + 27 * i), p(i % 5 ? 25.5 : 28, 135 + 27 * i), 1, .7);
     for (let i = 0; i < 18; i++) g += ln(p(17, i * 20), p(14, i * 20), .8, .45);
-    return `<svg viewBox="0 0 100 62" aria-hidden="true">${g}<circle cx="50" cy="31" r="18.5" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/><circle cx="50" cy="31" r="13" fill="none" stroke="rgba(${INK},.5)"/>${ln(p(4, 135 + 270 * k.v), p(17, 135 + 270 * k.v), 2.4, 1)}</svg>`; };
+    return `<svg viewBox="0 0 100 62" aria-hidden="true">${g}<circle class="lit" cx="50" cy="31" r="18.5" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/><circle cx="50" cy="31" r="13" fill="none" stroke="rgba(${INK},.5)"/>${ln(p(4, 135 + 270 * k.v), p(17, 135 + 270 * k.v), 2.4, 1)}</svg>`; };
   const bt = (id, n, st) => `<button type="button" data-p="${id}" aria-label="${n}" style="${st}"></button>`;
   root.innerHTML = `<div class="ttbox" role="status"><div class="nm">TURNTABLE<small>${touch ? 'Drag the record to scratch it. Tap any knob to see what it does.' : 'Drag the record to scratch it. Point at any knob to see what it does.'}</small></div><div class="tx" hidden></div></div>
     <div class="ttdeck"><canvas role="img" aria-label="A record player drawn in blue ink. Drag the record round to scratch it."></canvas><div class="ttb2"></div></div>
-    <div class="ttknobs">${window.TT_KNOBS.map((s, si) => `<fieldset style="--n:${s.k.length};--s:${s.span}"><legend>${s.s}</legend>${s.k.map((k, i) => `<button type="button" class="k" data-k="${si}.${i}" aria-label="${esc(k.t)}">${knob(k)}<b>${k.n}</b></button>`).join('')}</fieldset>`).join('')}</div>`;
+    <div class="ttknobs">${window.TT_KNOBS.map((s, si) => `<fieldset style="--n:${s.k.length};--s:${s.span}"><legend><button type="button" class="sw" data-o="${si}" role="switch" aria-checked="true" aria-label="${s.s.toLowerCase()} section"><i>off</i><i>on</i></button>${s.s}</legend>${s.k.map((k, i) => `<button type="button" class="k" data-k="${si}.${i}" aria-label="${esc(k.t)}">${knob(k)}<b>${k.n}</b></button>`).join('')}</fieldset>`).join('')}</div>`;
   const box = root.querySelector('.ttbox'), nm = box.querySelector('.nm'), tx = box.querySelector('.tx'), cv = root.querySelector('canvas'), bts = root.querySelector('.ttb2');
 
   let shown = null;
@@ -33,14 +33,14 @@
     if (shown === key) return; shown = key; nm.hidden = !!t; tx.hidden = !t; root.querySelectorAll('.k.at').forEach(e => e.classList.remove('at'));
     if (!t) return; tx.innerHTML = `<b>${esc(t[0])}</b> ${esc(t[1])}`; tx.scrollTop = 0;
     let z = innerWidth < 760 ? 16 : 19; tx.style.fontSize = z + 'px'; while (z > 12 && tx.scrollHeight > tx.clientHeight + 1) tx.style.fontSize = (z -= .5) + 'px'; }
-  const textOf = el => { if (el.dataset.p) return PARTS[el.dataset.p]; const [a, b] = el.dataset.k.split('.'), k = window.TT_KNOBS[a].k[b]; return [k.t, k.d]; };
-  const keyOf = el => el.dataset.p || el.dataset.k, tell = el => { say(keyOf(el), textOf(el)); if (el.dataset.k) el.classList.add('at'); };
+  const textOf = el => { if (el.dataset.p) return PARTS[el.dataset.p]; if (el.dataset.o) { const s = window.TT_KNOBS[el.dataset.o]; return [s.s[0] + s.s.slice(1).toLowerCase() + ': on or off', s.o]; } const [a, b] = el.dataset.k.split('.'), k = window.TT_KNOBS[a].k[b]; return [k.t, k.d]; };
+  const keyOf = el => el.dataset.p || (el.dataset.o ? 'o' + el.dataset.o : el.dataset.k), tell = el => { say(keyOf(el), textOf(el)); if (el.dataset.k) el.classList.add('at'); };
 
   // ---------- the state, and the sound ----------
   let on = !calm, dir = 1, cue = false, sel = 0, cur = on ? 1 : 0, rot = .06, held = false, lift = 0, liftW = 0, heard = false, ctx = null, node = null, snd = null, pos = 0, grabA = 0, hv = 0, ht = 0, fast = false, dots = [0, 0, 0];
-  const RPM = [100 / 3, 45, 78];
+  const RPM = [100 / 3, 45, 78], off = window.TT_KNOBS.map(() => false);      // off: the sections switched off
   const send = m => { if (node) node.port.postMessage(m); else if (snd) snd.msg(m); };
-  const state = () => send({ on, dir, cue, speed: sel });
+  const state = () => send({ on, dir, cue, speed: sel, sec: off });
   function groove(sr) {      // four bars at 88: drums, an electric piano, a bass and a brass stab, all made here from sines and noise
     const beat = 60 / 88, N = Math.round(16 * beat * sr), L = new Float32Array(N), R = new Float32Array(N); let sd = 7; const rn = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 2147483648 - 1;
     const put = (t, len, pan, f) => { const s = Math.round(t * beat * sr), n = Math.round(len * sr), gl = Math.cos((pan + 1) * Math.PI / 4) * 1.2, gr = Math.sin((pan + 1) * Math.PI / 4) * 1.2; for (let i = 0; i < n; i++) { const v = f(i / sr) * Math.min(1, (n - i) / (.01 * sr)), q = (s + i) % N; L[q] += v * gl; R[q] += v * gr; } };
@@ -65,7 +65,7 @@
       try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too, as it does music
       out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running' && !heard) asleep = 0; lively(); };
       ready = (async () => { const mus = groove(ctx.sampleRate);
-        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?1'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
+        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?2'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
         catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); sp.connect(out); root._sp = sp; }
         send({ mus }); state(); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
     if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!quiet) heard = true; asleep = 0; lively(); }
@@ -81,7 +81,8 @@
   const pl = pts => path(pts.map(p => P(...p))), fill = f => { c.fillStyle = f; c.fill(); }, ink = (w = 1, a = .92) => { c.strokeStyle = `rgba(${INK},${a})`; c.lineWidth = w * w1; c.stroke(); };
   const ell = (x, y, z, r) => { const q = P(x, y, z); c.beginPath(); c.ellipse(q[0], q[1], r * k, r * se * k, 0, 0, TAU); }, seg = (a, b, w, o) => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); ink(w, o); };
   const txt = (s, q, size, al = 'center', a = 1, col) => { c.font = `${size * k}px "Patrick Hand",Noteworthy,cursive`; c.textAlign = al; c.textBaseline = 'middle'; if (col === 'halo') { c.strokeStyle = PAPER; c.lineWidth = 4 * w1; c.strokeText(s, q[0], q[1]); col = null; } c.fillStyle = col || `rgba(${INK},${a})`; c.fillText(s, q[0], q[1]); };
-  const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 3.4;
+  let flat = 1;      // 1 warped as drawn, 0 flat: the WARPS section switched off
+  const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 3.4 * flat;
   const radius = () => [6, 3.5, 5][sel] * in1;
   const spot = { rev: [-115, 0], stop: [0, 1], play: [115, 2] }, lit = () => !on ? 1 : dir < 0 ? 0 : 2;
   const marks = [.08, .23, .41, .57, .77, .9];
@@ -156,7 +157,7 @@
   root.addEventListener('pointerout', e => { const b = btn(e); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget) && shown === keyOf(b)) say(null); });
   root.addEventListener('focusin', e => { const b = btn(e); if (b && b.matches(':focus-visible')) tell(b); });
   root.addEventListener('focusout', e => { const b = btn(e); if (b && shown === keyOf(b) && !b.matches(':hover')) setTimeout(() => { if (shown === keyOf(b) && !root.contains(document.activeElement)) say(null); }, 0); });
-  root.addEventListener('click', e => { const b = btn(e); if (!b) { if (!cv.contains(e.target)) say(null); return; } const p = b.dataset.p; if (p) press(p); tell(p ? { dataset: { p } } : b); });
+  root.addEventListener('click', e => { const b = btn(e); if (!b) { if (!cv.contains(e.target)) say(null); return; } const p = b.dataset.p; if (p) press(p); if (b.dataset.o) { const n = +b.dataset.o; off[n] = !off[n]; b.closest('fieldset').classList.toggle('off', off[n]); b.setAttribute('aria-checked', !off[n]); flat = off[7] ? 0 : 1; last = ''; state(); } tell(p ? { dataset: { p } } : b); });
   document.addEventListener('pointerdown', e => { if (!root.contains(e.target)) say(null); });
 
   // ---------- turning ----------
