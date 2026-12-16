@@ -55,16 +55,20 @@
       const C = [[53, 57, 60, 64], [53, 57, 59, 64], [52, 55, 59, 62], [49, 55, 58, 65]][b], B = [38, 43, 36, 33][b]; C.forEach((m, j) => { ep(o + j * .012, 1.6, m, .13, -.4 + j * .27); ep(o + 2.5 + sw / 2, 1.1, m, .085, .4 - j * .27); });
       bass(o, 1.2, B); bass(o + 1.5 + sw, .45, B + 12); bass(o + 2.5 + sw / 2, .9, B); bass(o + 3.5 + sw, .4, B + 7); if (b % 2) stab(o + 1.75, [69, 72, 76]); }
     return [L, R]; }
-  let ready = null;
-  function audio() {      // called straight from a tap: a browser lets the sound in only then
+  let ready = null, asleep = 0;
+  // An iPhone lets a page make sound only once it has seen a quick tap; a drag never counts. So any first tap on the page gets the sound ready (quietly),
+  // and until then the record says so.
+  let out = null; const hint = document.createElement('div'); hint.className = 'tthint'; hint.textContent = touch ? 'Tap for sound' : 'Click for sound'; root.querySelector('.ttdeck').append(hint);
+  const lively = () => { const ok = ctx && ctx.state === 'running' && heard; hint.hidden = !!ok; if (out && heard) out.gain.setTargetAtTime(1, ctx.currentTime, .015); };
+  function audio(quiet) {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; }
       try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too, as it does music
+      out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running' && !heard) asleep = 0; lively(); };
       ready = (async () => { const mus = groove(ctx.sampleRate);
-        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?1'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(ctx.destination); }
-        catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); sp.connect(ctx.destination); root._sp = sp; }
+        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?1'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
+        catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); sp.connect(out); root._sp = sp; }
         send({ mus }); state(); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
-    if (ctx.state !== 'running') ctx.resume(); heard = true; asleep = 0; }
-  let asleep = 0;
+    if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!quiet) heard = true; asleep = 0; lively(); }
   function press(id) {
     if (id === 'rev' || id === 'play') { on = true; dir = id === 'rev' ? -1 : 1; } else if (id === 'stop') on = false; else if (id === 'cue') { cue = !cue; liftW = .25; } else sel = +id[1];
     audio(); state(); place(); }
@@ -144,7 +148,7 @@
     let d = a - grabA; d -= TAU * Math.round(d / TAU); grabA = a; const t = performance.now(), dt = Math.max(2, t - ht) / 1000, turn = -d / TAU; ht = t; rot = (rot + turn + 10) % 1; pos += turn * 60 / RPM[sel]; hv += (turn * 60 / RPM[sel] / dt - hv) * (1 - Math.exp(-dt / .03)); send({ scr: true, pos: pos * ctx.sampleRate }); });
   const up = e => { if (!held) return; held = false; cv.style.cursor = ''; if (performance.now() - ht > 80) hv = 0; cur = Math.max(-4, Math.min(4, hv)); fast = on; send({ scr: false, pos: pos * ctx.sampleRate }); if (e.pointerType !== 'mouse') say(null); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { if (!held && shown === 'rec') say(null); });
-  addEventListener('touchend', () => { if (ctx && ctx.state !== 'running' && heard && !asleep) ctx.resume(); }, { passive: true });
+  for (const ev of ['touchend', 'click']) addEventListener(ev, e => { if (!ctx || (ctx.state !== 'running' && (!asleep || root.contains(e.target)))) audio(!heard && !root.contains(e.target)); }, { passive: true, capture: true });
 
   // ---------- the buttons and the knobs: point, tap or tab to one ----------
   const btn = e => e.target.closest && e.target.closest('button');
