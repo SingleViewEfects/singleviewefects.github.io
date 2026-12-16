@@ -18,7 +18,7 @@
       for (let i = 0; i < 4; i++) this.more(); this.nr = 4;
     }
     // sec: the sections switched off on the page (true = off), in the panel's order
-    set() { const s = this.sec; return { speed: this.speed, sn: s[5] ? 0 : 2.6, scratch: s[3] ? 0 : 2.2, random: 4, scrAmt: s[3] ? 0 : 2.2, scrTone: 5.5, clickSoft: 4, mr: s[6] || this.cue ? 0 : .6, subsonic: 20, popAmt: s[2] ? 0 : 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
+    set() { const s = this.sec; return { speed: this.speed, sn: s[5] ? 0 : 2.6, scratch: s[9] ? 0 : 2.2, random: 4, scrAmt: s[9] ? 0 : 2.2, scrTone: 5.5, clickSoft: 4, mr: s[6] || this.cue ? 0 : .6, subsonic: 20, popAmt: s[2] ? 0 : 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
     more() { const M = this.N - 1; this.deck.process(this.a, this.b, 64, this.set()); for (let j = 0; j < 64; j++) { this.ring[0][(this.head + j) & M] = this.a[j]; this.ring[1][(this.head + j) & M] = this.b[j]; } this.head += 64; }
     msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
     render(l, r, n) {
