@@ -75,14 +75,15 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 .ttrow{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,19%,250px);gap:8px;align-items:center}.ttside{position:relative;border:1.5px solid rgba(30,47,107,.7);border-radius:9px;padding:26px 10px 12px;text-align:center;color:#1e2f6b;font:400 17px/1.35 var(--hand);cursor:help}.ttside .tab{position:absolute;left:10px;top:-12px;padding:0 7px;background:#fcfcf8;color:var(--red);font-weight:400;white-space:nowrap}.ttside .say b{display:block;font-size:21px;font-weight:700}.ttside .crt{margin-top:10px;padding-top:10px;border-top:1px solid rgba(30,47,107,.3)}.ttside svg{display:block;width:100%;max-width:190px;margin:6px auto 0}
 .tthint{position:absolute;left:40.5%;top:35%;transform:translate(-50%,-50%);padding:.5em 1.1em;border-radius:2em;background:#b92f26;color:#fff;font:400 clamp(17px,2vw,26px)/1.1 var(--hand);pointer-events:none;box-shadow:0 2px 10px #0004;white-space:nowrap}.tthint[hidden]{display:none}
 @media(max-width:760px){.ttwide{width:100%}.ttlive{border-width:2px 0;border-radius:0;padding:8px 0 14px}.ttbox{margin:0 8px;top:6px;height:174px}.ttbox .nm{letter-spacing:.14em;text-indent:.14em;font-size:13.5vw}.ttbox small{font-size:15px;padding:0 14px}.ttbox .tx{max-height:170px;padding:6px 14px;line-height:1.3}.ttdeck{margin-top:10px}.ttknobs{grid-template-columns:1fr;gap:14px;margin:18px 8px 0}.ttknobs fieldset{grid-column:auto;grid-template-columns:repeat(5,minmax(0,1fr))}.k b{font-size:min(14px,3.5vw)}.k svg{max-width:124px}.k{padding:8px 0}.ttwide figcaption{padding:0 20px}.ttrow{grid-template-columns:minmax(0,1fr)}.ttside{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;margin:8px 8px 0;padding:14px 10px 8px;font-size:16px}.ttside .say b{font-size:18px}.ttside .crt{margin:0;padding:0 0 0 8px;border:0;border-left:1px solid rgba(30,47,107,.3)}.ttside svg{max-width:110px;margin-top:2px}}/*/live*/
-/*top*/nav i,nav u{font-style:normal;text-decoration:inherit}.hero{position:relative;overflow:clip}.hero::before{content:"";position:absolute;z-index:-1;top:0;top:70px;right:max(-30px,calc(50% - 640px));width:min(720px,58%);aspect-ratio:700/256;background:url(img/tt-light.webp?4) center/contain no-repeat;opacity:.5;pointer-events:none}
+/*top*/nav i,nav u{font-style:normal;text-decoration:inherit}.hero{position:relative;overflow:clip}.hero::before{content:"";position:absolute;z-index:-1;top:0;top:70px;right:max(-30px,calc(50% - 640px));width:min(720px,58%);aspect-ratio:700/256;background:url(img/tt-light.webp?4) center/contain no-repeat;opacity:.16;pointer-events:none}
 .top{padding:clamp(8px,1.6vw,20px) 0 clamp(20px,2.6vw,32px)}h1{font-size:clamp(50px,8vw,92px)}
 .lead{font-size:clamp(17px,1.7vw,21px);line-height:1.42;max-width:28em;margin:8px 0 18px}.lead strong{margin-bottom:6px;font-size:clamp(29px,3.6vw,44px)}
+.lead{max-width:none;margin-bottom:8px}.lead strong{margin:0}.pts{display:grid;grid-template-columns:1fr 1fr;gap:10px 44px;margin:0 0 24px;padding-left:1.15em;font-size:clamp(17px,1.5vw,20px);line-height:1.42;color:var(--ink)}.pts li::marker{color:var(--red)}
 .btns .btn{padding:11px 22px;font-size:17px}.fine{font-size:15px;margin-top:11px}
 @media(max-width:760px){nav{flex-wrap:nowrap;gap:0 13px;padding:8px 0 0;font-size:min(14.5px,3.7vw)}nav a{padding:7px 0;white-space:nowrap}nav .back{padding:5px 9px;border-width:1.5px;font-size:min(14px,3.4vw)}nav i{display:none}nav u{display:inline-block;text-transform:capitalize}
-.hero::before{top:2px;right:-13%;width:112%;opacity:.46}
+.hero::before{top:2px;right:-13%;width:112%;opacity:.16}
 .top{padding:10px 0 14px}h1{font-size:min(50px,13vw)}.lead{font-size:min(15px,3.8vw);line-height:1.36;max-width:none;text-wrap:pretty;margin:2px 0 11px}.lead strong{font-size:28px;margin-bottom:3px}
-.btns{flex-wrap:nowrap;gap:8px}.btn span{display:block}.btns .btn{flex:1;width:auto;padding:7px 4px;font-size:min(14px,3.4vw);line-height:1.2}.fine{font-size:min(13px,3.2vw);margin-top:7px;white-space:nowrap}
+.pts{grid-template-columns:1fr;gap:5px;font-size:min(15px,3.9vw);line-height:1.36;margin-bottom:13px}.btns{flex-wrap:nowrap;gap:8px}.btn span{display:block}.btns .btn{flex:1;width:auto;padding:7px 4px;font-size:min(14px,3.4vw);line-height:1.2}.fine{font-size:min(13px,3.2vw);margin-top:7px;white-space:nowrap}
 .ttbox{height:130px;overflow:visible}.ttbox .nm{font-size:min(12vw,52px)}.ttbox small{margin-top:5px;font-size:min(12.5px,3.1vw);padding:0;white-space:nowrap}
 .ttbox .tx{position:absolute;inset:-2px -2px auto;display:grid;align-content:center;min-height:130px;max-height:230px;background:#fff;border:2px solid var(--ink);border-radius:9px;padding:6px 14px;font-size:17px}.ttbox .tx[hidden]{display:none}}/*/top*/
 /*lens*/.lens{position:absolute;right:4%;top:8px;width:min(262px,23vw);aspect-ratio:1;border-radius:50%;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(43,54,112,.22));animation:lensin .25s cubic-bezier(.3,1.5,.5,1)}.lens svg{position:absolute;inset:0;display:block;width:100%;height:100%}@keyframes lensin{from{scale:.8;opacity:0}}
@@ -94,7 +95,15 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 <div class="hero"><header class="in"><nav><a class="back" href="index.html">&larr; Back to Single View Effects</a><a class="x" href="#controls">Every control</a><a href="#download">Download</a><a href="#install"><i>How to </i><u>install</u></a></nav></header>
 <div class="in top">
   <h1>SVE Turntable</h1>
-  <p class="lead"><strong>Put any sound on vinyl.</strong> Recordings, guitar, keyboards, drums: play them through it <b>live</b>, or put it on your <b>mastering mix bus</b>. Build the exact warp you want, how deep, how fast and where it lands, and bend time while you play or mix.</p>
+  <p class="lead"><strong>Put any sound on vinyl.</strong></p>
+  <ul class="pts">
+    <li><b>Play anything through it, live:</b> recordings, guitar, keyboards, drums, or your whole mix on the <b>mastering mix bus</b>.</li>
+    <li><b>Beat detection:</b> syncs the pops, scratches and warps to your songs, so the record plays along in time.</li>
+    <li><b>Build the exact warp you want:</b> how deep, how fast and where it lands, and bend time while you play or mix.</li>
+    <li><b>Grab the record:</b> scratch it by hand, move the tone arm, or let it run down to a stop.</li>
+    <li><b>Make it new or ancient:</b> dust, wear, scratches, skips, a worn needle, even a broken record.</li>
+    <li><b>In your DAW or on its own:</b> a plugin for your mixes, and a desktop app that plays your songs.</li>
+  </ul>
   <div class="btns"><a class="btn" href="https://github.com/SingleViewEfects/single-view-effects/releases/latest/download/SVE-Turntable-Plugin.zip" target="_blank" rel="noopener">Download the <span>Turntable - DAW</span></a><a class="btn" href="https://github.com/SingleViewEfects/single-view-effects/releases/latest/download/SVE-Turntable-App.zip" target="_blank" rel="noopener">Download the <span>Turntable Desktop App</span></a></div>
   <p class="fine">For Macs with an Apple chip (M1 or later), macOS 13 or later.</p>
 </div>
