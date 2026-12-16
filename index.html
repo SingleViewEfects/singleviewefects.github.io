@@ -27,6 +27,10 @@ a{color:var(--amber)}:focus-visible{outline:3px solid #fff;outline-offset:3px}
 nav{display:flex;align-items:center;gap:28px;padding:20px 0;font-size:16px}
 nav a{color:var(--ink);text-decoration:none;padding:10px 0}nav a:hover{color:var(--amber)}
 nav b{font-weight:400;font-size:26px;letter-spacing:-.03em;margin-right:auto}
+.prod{position:relative;z-index:30}.prod summary{display:flex;align-items:center;gap:8px;padding:10px 0;cursor:pointer;list-style:none;white-space:nowrap}.prod summary::-webkit-details-marker{display:none}.prod summary::after{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.prod[open] summary::after{transform:translateY(2px) rotate(225deg)}.prod summary:hover,.prod[open] summary{color:var(--amber)}
+.prod div{position:absolute;top:calc(100% + 6px);left:-18px;width:min(310px,calc(100vw - 40px));padding:8px;border:1px solid #4a3a28;border-radius:14px;background:#1b1510;box-shadow:0 18px 50px #000c}.prod div a{display:block;padding:12px 14px;border-radius:9px;font-size:19px;line-height:1.25}.prod div a:hover,.prod div a:focus-visible{background:#33261a}.prod small{display:block;margin-top:3px;font-size:14px;color:#cfd1d5}
+.prod~a .i{display:none}
+@media(max-width:760px){.prod~a .i{display:inline}nav.in{position:relative;z-index:30;gap:16px;font-size:15px;white-space:nowrap}nav.in .w{display:none}.prod{position:static}.prod div{left:0;right:0;width:auto;top:calc(100% - 12px)}}
 
 .hero{background:radial-gradient(60% 55% at 50% 42%,#5b3716 0,#23190f 45%,var(--bg) 100%);transition:background .5s}
 .show{height:clamp(196px,54vw,380px);display:grid;place-items:center;padding-top:4px;padding-bottom:26px}
@@ -133,10 +137,10 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <body id="top">
 <div id="amp">
 <header class="hero">
-  <nav class="in"><b>SVE</b><a class="x" href="turntable.html">SVE Turntable</a><a class="x" href="#iphone">Vinyl Night</a><a href="#install">How to install</a><a href="#download">Download</a></nav>
+  <nav class="in"><b>SVE</b><details class="prod"><summary>PRODUCTS</summary><div><a href="#sve">Single View Effects<small>The amp and all the effects, for Mac</small></a><a href="turntable.html">Turntable<small>Any sound, played off a record, for Mac</small></a><a href="#iphone">Vinyl Night<small>A record to fall asleep to, for iPhone</small></a></div></details><a href="#install" aria-label="How to install"><span class="w">How to i</span><span class="i">I</span>nstall</a><a href="#download">Download</a></nav>
   <div class="in show"><picture><source media="(max-width:760px)" srcset="img/s/hero-rev2.jpg"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAOABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwAhlVVyuCe3IpwvFZCQo4PTHPFcqsjfNn14rWaAm081sF8AZ9h04qGrApN9C7czKUBbAJ646VQ86H1rHaWXG3sfejc/tT5PMn2j7H//2Q==) 0 0/100% 100%" fetchpriority="high" width="1400" height="790" src="img/hero/rev2.jpg" alt="The main screen of each effect in turn, one every two seconds: reverbs, delays, modulation, compressors, EQs, tuners, the sequencer, the turntable, pedals, the cab and two amps"></picture></div>
 </header>
-<div class="face"><div class="in">
+<div class="face" id="sve"><div class="in">
   <button class="sw" id="power" aria-pressed="true" aria-label="Amp power"><i><span>I</span><span>O</span></i></button>
   <div>
     <h1 class="sv">Single View Effects</h1>
@@ -343,5 +347,10 @@ addEventListener('scroll',()=>{if(!w)w=requestAnimationFrame(go)},{passive:true}
 document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const c=b.closest('.cmd').querySelector('code');let ok=false;
 try{await navigator.clipboard.writeText(c.textContent);ok=true}catch(e){const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(e){}}
 b.textContent=ok?'Copied':'Press Cmd-C';setTimeout(()=>b.textContent='Copy',2500)});
+</script>
+<script>
+// the PRODUCTS menu closes when you pick something, click elsewhere or press Esc
+{const m=document.querySelector('.prod');document.addEventListener('click',e=>{if(m.open&&(!m.contains(e.target)||e.target.closest('a')))m.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus()}})}
 </script>
 </body></html>
