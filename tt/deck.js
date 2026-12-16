@@ -229,7 +229,7 @@
     draw(); }
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen && heard && on) { on = false; state(); last = ''; } }).observe(root); else seen = true;      // scrolled away: the record runs down
   document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) ctx.suspend(); else if (ctx && heard && on) ctx.resume(); });
-  if ('ResizeObserver' in window) new ResizeObserver(size).observe(root.querySelector('.ttdeck')); else addEventListener('resize', size); size(); requestAnimationFrame(tick);
+  if ('ResizeObserver' in window) new ResizeObserver(size).observe(root.querySelector('.ttdeck')); else addEventListener('resize', size); size(); side(); requestAnimationFrame(tick);
   window.ttDeck = () => ({ on, dir, cue, sel, cur, rot, held, lift, audio: ctx && ctx.state, worklet: !!node });      // for checking
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => { last = ''; });
   }
