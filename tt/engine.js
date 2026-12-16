@@ -18,7 +18,7 @@
       for (let i = 0; i < 4; i++) this.more(); this.nr = 4;
     }
     // sec: the sections switched off on the page (true = off), in the panel's order
-    set() { const s = this.sec; return { speed: this.speed, sn: s[5] ? 0 : 2.6, scratch: s[3] ? 0 : 2.2, random: 4, scrAmt: s[3] ? 0 : 2.2, scrTone: 5.5, clickSoft: 4, mr: s[6] ? 0 : .6, subsonic: 20, popAmt: s[2] ? 0 : 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
+    set() { const s = this.sec; return { speed: this.speed, sn: s[5] ? 0 : 2.6, scratch: s[3] ? 0 : 2.2, random: 4, scrAmt: s[3] ? 0 : 2.2, scrTone: 5.5, clickSoft: 4, mr: s[6] || this.cue ? 0 : .6, subsonic: 20, popAmt: s[2] ? 0 : 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
     more() { const M = this.N - 1; this.deck.process(this.a, this.b, 64, this.set()); for (let j = 0; j < 64; j++) { this.ring[0][(this.head + j) & M] = this.a[j]; this.ring[1][(this.head + j) & M] = this.b[j]; } this.head += 64; }
     msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
     render(l, r, n) {
@@ -35,14 +35,14 @@
         }
         const av = Math.min(6, Math.abs(this.vel)); this.mp += this.vel; this.nr += Math.min(3, av);
         while (Math.floor(this.nr) + 3 >= this.head) this.more();
-        if (this.cue !== this.wasCue) { if (this.wasCue) this.tick = 1; this.wasCue = this.cue; }
-        this.cg += ((this.cue ? 0 : 1) - this.cg) * (1 / ((this.cue ? .12 : .02) * sr)); this.tick *= 1 - 1 / (.004 * sr);
+        if (this.cue !== this.wasCue) { this.tick = this.wasCue ? 1 : .65; this.wasCue = this.cue; }
+        this.cg += ((this.cue ? 0 : 1) - this.cg) * (1 / ((this.cue ? .004 : .02) * sr)); this.tick *= 1 - 1 / (.004 * sr);
         const e = Math.min(1, av * 1.5), ni = Math.floor(this.nr), nt = this.nr - ni;
         let ip = 0, t = 0; if (L) { if (this.mp >= L || this.mp < 0) this.mp -= L * Math.floor(this.mp / L); ip = Math.floor(this.mp); t = this.mp - ip; }
         for (let c = 0; c < 2; c++) {
           let x = 0; if (L) { const R = mus[c], h0 = R[(ip - 1 + L) % L], h1 = R[ip % L], h2 = R[(ip + 1) % L], h3 = R[(ip + 2) % L]; x = h1 + .5 * t * (h2 - h0 + t * (2 * h0 - 5 * h1 + 4 * h2 - h3 + t * (3 * (h1 - h2) + h3 - h0))); }
           const Q = this.ring[c], nz = Q[(ni - 1) & M] * (1 - nt) + Q[ni & M] * nt;
-          x = (x + nz * 1.5) * e * this.cg + (this.tick > .001 ? (Math.random() * 2 - 1) * .12 * this.tick : 0);
+          x = (x + nz * 1.5) * e * this.cg + (this.tick > .001 ? (Math.random() * 2 - 1) * .3 * this.tick : 0);
           const y = x - this.hx[c] + (1 - 2 * Math.PI * 22 / sr) * this.hy[c]; this.hx[c] = x; this.hy[c] = y;      // no slow push on the speaker when the record is held still
           const o = Math.tanh(y * 1.1); (c ? r : l)[i] = o; if (o > this.peak) this.peak = o;
         }

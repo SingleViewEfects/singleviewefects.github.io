@@ -11,13 +11,13 @@
     s0: ['Speed: 33', 'A 12-inch LP, 1.8 seconds a turn. How often the record comes round is how often each warp, scratch and pop comes back.'],
     s1: ['Speed: 45', 'A 7-inch single with the big hole, 1.33 seconds a turn.'],
     s2: ['Speed: 78', 'A 10-inch shellac, 0.77 seconds a turn.'],
-    cue: ['Cue Lever', 'Lifts the tone arm off the record: a short pause, then it rises slowly and the record goes silent. Press it again and it sinks back and sets down with a soft tick.'],
+    cue: ['Cue Lever', 'Lifts the tone arm off the record: a short pause, a small pop as the needle leaves, then no sound at all. Press it again and it sinks back and touches down with another.'],
     rec: ['The Record: scratch it', 'Take hold of the record and drag it back and forth: the sound goes with your hand, backwards and forwards. Hold it still and it goes quiet. Let go and the motor takes it up again.'] };
 
   // ---------- the page part: the box, the deck with its buttons, the knobs ----------
   const knob = k => {
     if (k.w) return `<svg viewBox="0 0 100 62" aria-hidden="true">${k.w.map((w, i) => { const n = k.w.length, y = n === 2 ? 18 + i * 28 : 12 + i * 19, h = n === 2 ? 23 : 18, on = i === 0;
-      return (k.red ? `<rect x="18" y="${y - h / 2}" width="64" height="${h}" rx="6" fill="${on ? '#8e3a34' : 'none'}" stroke="${on ? '#6e1612' : `rgba(${INK},.4)`}"/>` : on ? `<ellipse class="lit" cx="50" cy="${y}" rx="33" ry="${h / 2}" fill="none" stroke="rgb(${INK})" stroke-width="1.4"/>` : '') + `<text x="50" y="${y + 5}" font-size="15" fill="${k.red && on ? '#fff' : `rgba(${INK},${on ? 1 : .6})`}">${w}</text>`; }).join('')}</svg>`;
+      return (k.red ? `<rect x="18" y="${y - h / 2}" width="64" height="${h}" rx="6" fill="${on ? '#8e3a34' : 'none'}" stroke="${on ? '#6e1612' : `rgba(${INK},.4)`}"/>` : on ? `<rect class="lit" x="18" y="${y - h / 2}" width="64" height="${h}" rx="4" fill="none" stroke="rgb(${INK})" stroke-width="1.5"/>` : `<rect x="18" y="${y - h / 2}" width="64" height="${h}" rx="4" fill="none" stroke="rgba(${INK},.4)"/>`) + `<text x="50" y="${y + 5}" font-size="15" fill="${k.red && on ? '#fff' : `rgba(${INK},${on ? 1 : .6})`}">${w}</text>`; }).join('')}</svg>`;
     const p = (r, d) => { const a = d * Math.PI / 180; return [50 + r * Math.cos(a), 31 + r * Math.sin(a)]; }, ln = (a, b, w, o) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(${INK},${o})" stroke-width="${w}"/>`;
     let g = ''; if (k.r) k.r.forEach((n, i) => { const q = p(26, 135 + 270 * i / (k.r.length - 1)); g += `<text x="${q[0]}" y="${q[1] + 4}" font-size="11" fill="rgba(${INK},${i ? .6 : 1})">${n}</text>`; }); else for (let i = 0; i < 11; i++) g += ln(p(22, 135 + 27 * i), p(i % 5 ? 25.5 : 28, 135 + 27 * i), 1, .7);
     for (let i = 0; i < 18; i++) g += ln(p(17, i * 20), p(14, i * 20), .8, .45);
@@ -28,25 +28,25 @@
     <div class="ttknobs">${window.TT_KNOBS.map((s, si) => `<fieldset style="--n:${s.k.length};--s:${s.span}"><legend><button type="button" class="sw" data-o="${si}" role="switch" aria-checked="true" aria-label="${s.s.toLowerCase()} section"><i>off</i><i>on</i></button>${s.s}</legend>${s.k.map((k, i) => `<button type="button" class="k" data-k="${si}.${i}" aria-label="${esc(k.t)}">${knob(k)}<b>${k.n}</b></button>`).join('')}</fieldset>`).join('')}</div>`;
   const box = root.querySelector('.ttbox'), nm = box.querySelector('.nm'), tx = box.querySelector('.tx'), cv = root.querySelector('canvas'), bts = root.querySelector('.ttb2');
 
-  // The round picture beside a knob's text: what that knob really does, over and over. Needle Dust is the page's own close-up of the needle; Stylus Age a new tip wearing flat.
+  // The round picture beside a knob's text: what that knob really does, over and over. Needle Dust is the page's own close-up of the needle; Stylus Age a sharp tip wearing round.
   const pen = (d, f, w, o) => `<path d="${d}" fill="${f || 'none'}" stroke-width="${w}"${o ? ` opacity="${o}"` : ''}/>`, TM = 'values="A;A;B;B;A" keyTimes="0;.22;.5;.72;1" dur="3.6s" repeatCount="indefinite"', anim = (n, a, b) => `<animate attributeName="${n}" ${TM.replace(/A/g, a).replace(/B/g, b)}/>`;
-  const tipNew = 'M170 146L230 146L230 196L218 306C218 316 210 324 200.5 324L199.5 324C190 324 182 316 182 306L170 196z', tipOld = 'M170 146L230 146L230 196L230 305C224.3 311 218.7 317.5 213 324L187 319C181.3 312.5 175.7 306 170 300L170 196z';
-  const bits = () => { let sd = 9, g = ''; const rn = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296; for (let i = 0; i < 26; i++) { const x = 200 + (i % 2 ? 1 : -1) * (40 + 62 * rn()), y = 244 - 34 * rn() * rn(), a = rn() * 6.28, l = 4 + 7 * rn(), c = Math.cos(a) * l, q = Math.sin(a) * l; g += `M${(x - c).toFixed(1)} ${(y - q).toFixed(1)}L${(x + c).toFixed(1)} ${(y + q).toFixed(1)}`; } return g; };
+  const tipNew = 'M170 146L230 146L230 196L215 292C210 305 201.5 326 200 330L200 330C198.5 326 190 305 185 292L170 196z', tipOld = 'M170 146L230 146L230 196L223 284C221 302 215 313 202 313L202 313C187 311 179 298 177 280L170 196z';
+  const scuffs = 'M190 291L196 297M204 286L211 292M197 303L204 305M208 300L212 296';
   const LENS = {
     'Needle Dust': () => { const b = document.querySelector('.bub'); return b ? b.innerHTML : ''; },
-    'Stylus Age': () => `<svg viewBox="0 0 400 400" role="img" aria-label="A close-up of the needle in the groove, going from a new round tip to one worn flat and back"><clipPath id="sl"><circle cx="200" cy="200" r="192"/></clipPath><circle cx="200" cy="200" r="194" fill="#fbfaf7"/><g clip-path="url(#sl)"><path d="M0 250H116L200 338 284 250H400V400H0z" fill="#c6c9da"/><g stroke="#36437a" stroke-linejoin="round" stroke-linecap="round">${pen('M24 284H128M272 284H380M44 318H160M240 318H358M74 354H330', '', 2.5, .35)}${pen('M84 26H316V50H84z', '#fbfaf7', 6)}${pen('M118 50H282V118H118z', '#e4e6ee', 6)}${pen('M118 74H282', '', 3, .5)}${pen('M150 118H250L238 146H162z', '#fbfaf7', 6)}<path d="${tipNew}" fill="#fff" stroke-width="6">${anim('d', tipNew, tipOld)}</path>${pen('M170 196H230M200 196V312', '', 2.5, .35)}${pen('M0 250H116L200 338 284 250H400', '', 6)}<path d="${bits()}" stroke-width="3.4" opacity="0">${anim('opacity', 0, .85)}</path><path d="M256 186L278 172M260 212H287M144 186L122 172M140 212H113" stroke-width="5">${anim('opacity', 1, 0)}</path></g></g><circle cx="200" cy="200" r="193" fill="none" stroke="#36437a" stroke-width="11"/></svg>` };
+    'Stylus Age': () => `<svg viewBox="0 0 400 400" role="img" aria-label="A close-up of the needle in the groove, going from a sharp new point to a round, uneven worn one and back"><clipPath id="sl"><circle cx="200" cy="200" r="192"/></clipPath><circle cx="200" cy="200" r="194" fill="#fbfaf7"/><g clip-path="url(#sl)"><path d="M0 250H116L200 338 284 250H400V400H0z" fill="#c6c9da"/><g stroke="#36437a" stroke-linejoin="round" stroke-linecap="round">${pen('M24 284H128M272 284H380M44 318H160M240 318H358M74 354H330', '', 2.5, .35)}${pen('M84 26H316V50H84z', '#fbfaf7', 6)}${pen('M118 50H282V118H118z', '#e4e6ee', 6)}${pen('M118 74H282', '', 3, .5)}${pen('M150 118H250L238 146H162z', '#fbfaf7', 6)}<path d="${tipNew}" fill="#fff" stroke-width="6">${anim('d', tipNew, tipOld)}</path>${pen('M170 196H230M200 196V298', '', 2.5, .35)}${pen('M0 250H116L200 338 284 250H400', '', 6)}<path d="${scuffs}" stroke-width="2.4" opacity="0">${anim('opacity', 0, .5)}</path></g></g><circle cx="200" cy="200" r="193" fill="none" stroke="#36437a" stroke-width="11"/></svg>` };
 
   let shown = null;
   function say(key, t) {      // the name makes way for the text; nothing pointed at: the name again
     if (shown === key) return; shown = key; nm.hidden = !!t; tx.hidden = !t; root.querySelectorAll('.k.at').forEach(e => e.classList.remove('at'));
     const ln = t && LENS[t[0]] ? LENS[t[0]]() : ''; tx.classList.toggle('ln', !!ln); if (!t) return; tx.innerHTML = `${ln ? `<span class="lens">${ln}</span>` : ''}<b>${esc(t[0])}</b> ${esc(t[1])}`; tx.querySelectorAll('.lens svg').forEach(v => { if (v.setCurrentTime) v.setCurrentTime(0); }); tx.scrollTop = 0;
-    let z = innerWidth < 760 ? 16 : 19; tx.style.fontSize = z + 'px'; while (z > 12 && tx.scrollHeight > tx.clientHeight + 1) tx.style.fontSize = (z -= .5) + 'px'; }
+    let z = innerWidth < 760 ? 18 : 25; tx.style.fontSize = z + 'px'; while (z > 12 && tx.scrollHeight > tx.clientHeight + 1) tx.style.fontSize = (z -= .5) + 'px'; }
   const textOf = el => { if (el.dataset.p) return PARTS[el.dataset.p]; if (el.dataset.o) { const s = window.TT_KNOBS[el.dataset.o]; return [s.s[0] + s.s.slice(1).toLowerCase() + ': on or off', s.o]; } const [a, b] = el.dataset.k.split('.'), k = window.TT_KNOBS[a].k[b]; return [k.t, k.d]; };
   const keyOf = el => el.dataset.p || (el.dataset.o ? 'o' + el.dataset.o : el.dataset.k), tell = el => { say(keyOf(el), textOf(el)); if (el.dataset.k) el.classList.add('at'); };
 
   // ---------- the state, and the sound ----------
   let on = !calm, dir = 1, cue = false, sel = 0, cur = on ? 1 : 0, rot = .06, held = false, lift = 0, liftW = 0, heard = false, ctx = null, node = null, snd = null, pos = 0, grabA = 0, hv = 0, ht = 0, fast = false, dots = [0, 0, 0];
-  const RPM = [100 / 3, 45, 78], off = window.TT_KNOBS.map(() => false);      // off: the sections switched off
+  const RPM = [100 / 3, 45, 78], off = Array(9).fill(false);      // off: the sections switched off
   const send = m => { if (node) node.port.postMessage(m); else if (snd) snd.msg(m); };
   const state = () => send({ on, dir, cue, speed: sel, sec: off });
   function groove(sr) {      // four bars at 88: drums, an electric piano, a bass and a brass stab, all made here from sines and noise
@@ -73,7 +73,7 @@
       try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too, as it does music
       out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running' && !heard) asleep = 0; lively(); };
       ready = (async () => { const mus = groove(ctx.sampleRate);
-        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?2'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
+        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?3'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
         catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); sp.connect(out); root._sp = sp; }
         send({ mus }); state(); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
     if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!quiet) heard = true; asleep = 0; lively(); }
@@ -165,7 +165,7 @@
   root.addEventListener('pointerout', e => { const b = btn(e); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget) && shown === keyOf(b)) say(null); });
   root.addEventListener('focusin', e => { const b = btn(e); if (b && b.matches(':focus-visible')) tell(b); });
   root.addEventListener('focusout', e => { const b = btn(e); if (b && shown === keyOf(b) && !b.matches(':hover')) setTimeout(() => { if (shown === keyOf(b) && !root.contains(document.activeElement)) say(null); }, 0); });
-  root.addEventListener('click', e => { const b = btn(e); if (!b) { if (!cv.contains(e.target)) say(null); return; } const p = b.dataset.p; if (p) press(p); if (b.dataset.o) { const n = +b.dataset.o; off[n] = !off[n]; b.closest('fieldset').classList.toggle('off', off[n]); b.setAttribute('aria-checked', !off[n]); flat = off[7] ? 0 : 1; last = ''; state(); } tell(p ? { dataset: { p } } : b); });
+  root.addEventListener('click', e => { const b = btn(e); if (!b) { if (!cv.contains(e.target)) say(null); return; } const p = b.dataset.p; if (p) press(p); if (b.dataset.o) { const n = window.TT_KNOBS[b.dataset.o].i; off[n] = !off[n]; b.closest('fieldset').classList.toggle('off', off[n]); b.setAttribute('aria-checked', !off[n]); flat = off[7] ? 0 : 1; last = ''; state(); } tell(p ? { dataset: { p } } : b); });
   document.addEventListener('pointerdown', e => { if (!root.contains(e.target)) say(null); });
 
   // ---------- turning ----------
