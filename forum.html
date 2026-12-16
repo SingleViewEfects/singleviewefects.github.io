@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feedback Forum: Single View Effects</title>
+<meta name="description" content="Where people trying Single View Effects and SVE Turntable talk about them: ideas, problems, questions and sounds.">
+<link rel="icon" href="img/icon.png?2">
+<style>
+:root{color-scheme:dark;--bg:#0e0f11;--card:#17181b;--line:#34373d;--text:#f1f1ef;--soft:#b1b4ba;--amber:#ffab4a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.in{width:min(760px,100% - 40px);margin-inline:auto;padding-bottom:80px}h1,h2,p{margin:0}h1{font-size:clamp(34px,6vw,48px);line-height:1.1;margin:22px 0 10px}
+nav{padding:20px 0 0}a{color:var(--amber)}:focus-visible{outline:3px solid var(--amber);outline-offset:2px}.lead{color:var(--soft);max-width:38em}
+form{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:26px 0 0}.row{display:flex;gap:12px;flex-wrap:wrap}.row>label{flex:1 1 200px}
+label{font-size:14px;color:var(--soft)}input,select,textarea{display:block;width:100%;margin-top:5px;font:16px/1.45 inherit;font-family:inherit;color:var(--text);background:#0e0f11;border:1px solid #4a4e56;border-radius:9px;padding:11px 12px}textarea{min-height:110px;resize:vertical}
+button{font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer;border-radius:10px;padding:12px 20px;border:1px solid var(--amber);background:var(--amber);color:#1a1206;min-height:44px}button:disabled{opacity:.55;cursor:default}button.q{background:none;color:var(--amber);border-color:transparent;padding:8px 10px;margin-left:-10px}
+.hp{position:absolute;left:-9999px}.msg{font-size:15px;color:var(--soft)}.msg.bad{color:#ff8b7a}.note{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.post{border-top:1px solid var(--line);padding:22px 0 12px}.post:first-child{border:0}.who{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:15px;color:var(--soft)}.who b{font-size:17px;color:var(--text)}.kind{color:var(--amber)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}.rep{margin:16px 0 0 18px;padding-left:16px;border-left:2px solid var(--line)}#list{margin-top:26px}.foot{color:var(--soft);font-size:15px;margin-top:40px;border-top:1px solid var(--line);padding-top:18px}
+</style></head><body><div class="in">
+<nav><a href="index.html">Single View Effects</a></nav>
+<main><h1>Feedback Forum</h1>
+<p class="lead">For everyone trying the apps. Tell us what you like, what's broken and what you want next, and answer each other. Anyone can read this page.</p>
+<div id="write"></div><div id="list" aria-live="polite"><p class="msg">Loading…</p></div></main>
+<p class="foot">Everything you write here is public, so leave out phone numbers, addresses and passwords. To stop spam, the forum keeps a scrambled code made from your internet address for one day. It never shows it.</p>
+</div><script>
+const API = 'https://sve-forum.keithbradshaw2.workers.dev', $ = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e }
+const mem = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } }
+let key = mem.get('sveKey'), admin = mem.get('sveAdmin')
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) { if (k === 'app') mem.set('sveKey', key = v); if (k === 'admin') mem.set('sveAdmin', admin = v) }
+if (/(app|admin)=/.test(location.hash)) history.replaceState(null, '', location.pathname)
+const call = async (path, o = {}) => { let r, j; try { r = await fetch(API + path, o); j = await r.json() } catch { throw Error("Can't reach the forum. Check that you're online.") } if (!r.ok) throw Error(j.error || 'Something went wrong.'); return j }
+const when = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+function form(parent) {
+  const name = $('input', { name: 'name', maxLength: 40, autocomplete: 'nickname', placeholder: 'Any name you like', value: mem.get('sveName') || '' }), text = $('textarea', { name: 'text', maxLength: 2000, required: true }), site = $('input', { name: 'site', tabIndex: -1, autocomplete: 'off' })
+  const kind = $('select', { name: 'kind' }, ...['Idea', 'Problem', 'Question', 'Sound'].map(x => $('option', {}, x))), b = $('button', {}, parent ? 'Post Reply' : 'Post'), m = $('p', { className: 'msg' }); m.setAttribute('role', 'status'); const hp = $('div', { className: 'hp' }, site); hp.setAttribute('aria-hidden', 'true')
+  const row = $('div', { className: 'row' }, $('label', {}, 'Name', name)); if (!parent) row.append($('label', {}, 'About', kind))
+  const f = $('form', {}, row, $('label', {}, parent ? 'Your reply' : 'Your message', text), hp, $('div', {}, b), m)
+  f.onsubmit = async e => { e.preventDefault(); b.disabled = true; m.className = 'msg'; m.textContent = 'Posting…'; mem.set('sveName', name.value)
+    try { await call('/posts', { method: 'POST', headers: { 'content-type': 'application/json', 'x-key': key }, body: JSON.stringify({ name: name.value, text: text.value, kind: kind.value, parent, site: site.value }) }); text.value = ''; m.textContent = 'Posted.'; await load() } catch (x) { m.className = 'msg bad'; m.textContent = x.message } b.disabled = false }
+  return f }
+function one(p, reply) {
+  const who = $('div', { className: 'who' }, $('b', {}, p.name)); if (!reply) who.append($('span', { className: 'kind' }, p.kind)); who.append($('span', {}, when(p.at)))
+  if (admin) who.append($('button', { className: 'q', type: 'button', onclick: async () => { if (confirm('Delete this for everyone?')) try { await call('/posts/' + p.id, { method: 'DELETE', headers: { 'x-key': admin } }); load() } catch (x) { alert(x.message) } } }, 'Delete'))
+  const d = $(reply ? 'div' : 'article', { className: reply ? 'rep' : 'post' }, who, $('p', { className: 'text' }, p.text)); if (reply) return d
+  d.append(...p.replies.map(r => one(r, true))); if (key) { const b = $('button', { className: 'q', type: 'button' }, 'Reply'); b.onclick = () => { const f = form(p.id); b.replaceWith(f); f.querySelector('textarea').focus() }; d.append(b) } return d }
+async function load() { const l = document.getElementById('list'); try { const { posts } = await call('/posts'); l.replaceChildren(...(posts.length ? posts.map(p => one(p)) : [$('p', { className: 'msg' }, 'Nothing here yet. Be the first to post.')])) } catch (x) { l.replaceChildren($('p', { className: 'msg bad' }, x.message)) } }
+document.getElementById('write').append(key ? form(null) : $('p', { className: 'note' }, 'To write here, open the app and click Feedback at the top of its window. No login needed.')); load()
+</script></body></html>
