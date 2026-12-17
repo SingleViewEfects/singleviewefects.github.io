@@ -29,11 +29,15 @@
   const N0 = [20, 82], C0 = [104, 50], at = (b, u, n) => [b[0] + .933 * u + .36 * n, b[1] - .36 * u + .933 * n], pp = a => 'M' + a.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'z';
   const CP = { lift: [at(C0, 2, -13), at(C0, 8, -13), [126, 24], [144, 17], [145, 23], [130, 29]], plug: [at(C0, 10, -6), at(C0, 30, -6), at(C0, 30, 6), at(C0, 10, 6)], body: [at(N0, 0, -4), at(C0, 0, -9), at(C0, 0, 9), at(N0, 0, 4)], band: [at(N0, 26, -5.2), at(N0, 34, -5.6), at(N0, 34, 5.6), at(N0, 26, 5.2)], col: [at(C0, 0, -15), at(C0, 10, -15), at(C0, 10, 15), at(C0, 0, 15)], dot: at(N0, 14, -1), s0: at(N0, 2, 3) };
   const CART = `<svg viewBox="8 8 148 92" aria-hidden="true"><g fill="${PAPER}" stroke="rgb(${INK})" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path d="${pp(CP.lift)}"/><path d="${pp(CP.plug)}"/><path d="${pp(CP.body)}"/><path d="${pp(CP.band)}" fill="#b9c3e4" stroke-width=".8"/><circle cx="${CP.dot[0]}" cy="${CP.dot[1]}" r="2.4" fill="rgb(${INK})" stroke="none"/><path d="${pp(CP.col)}"/><path d="M${at(C0, 5, -15)}L${at(C0, 5, 15)}" stroke-width=".6" opacity=".6"/><path d="M${CP.s0}l-7 6v3"/></g></svg>`;
+  const GUITAR = `<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="rgb(${INK})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M42 6l8 8-3 2-2-1-15 15" /><path d="M30 30c-3-4-9-5-12-2-2 2-1 5-4 6-5 1-9 4-8 10 1 7 8 11 14 9 5-2 5-6 7-9 2-2 5-1 7-3 3-3 2-8-4-11z" fill="#dde2f1"/><circle cx="21" cy="40" r="3.4"/><path d="M15 46l8-8M12 41l5 5"/></g></svg>`;
+  const DISC = `<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="rgb(${INK})"><circle cx="30" cy="30" r="25" fill="#1e2f6b" stroke-width="1.6"/><circle cx="30" cy="30" r="20" stroke="#fff" stroke-opacity=".3"/><circle cx="30" cy="30" r="15" stroke="#fff" stroke-opacity=".3"/><circle cx="30" cy="30" r="9" fill="#dde2f1" stroke="none"/><circle cx="30" cy="30" r="1.6" fill="rgb(${INK})" stroke="none"/></g></svg>`;
+  let inst = 1;      // the page opens in Instrument Mode: 8 warps in C
   const bt = (id, n, st) => `<button type="button" data-p="${id}" aria-label="${n}" style="${st}"></button>`;
   root.innerHTML = `<div class="ttbox" role="status"><div class="nm">TURNTABLE<small>${touch ? 'Drag the record to scratch it. Tap any knob to see what it does.' : 'Drag the record to scratch it. Point at any knob to see what it does.'}</small></div><div class="tx" hidden></div></div>
+    <div class="ttmode" role="group" aria-label="Instrument Mode or Music Mode">${[1, 0].map(m => `<button type="button" data-m="${m}" aria-pressed="${m === inst}"${m === inst ? ' class="on"' : ''}><span class="pc">${m ? GUITAR : DISC}</span><span class="w">${m ? 'INSTRUMENT' : 'MUSIC'} MODE</span></button>`).join('')}</div>
     <div class="ttrow"><div class="ttdeck"><canvas role="img" aria-label="A record player drawn in blue ink. Drag the record round to scratch it."></canvas><div class="ttb2"></div></div>
     <div class="ttside" data-mod><b class="tab">SPEED AND CARTRIDGE</b><div class="say"></div><div class="crt"><span>MM · moving magnet</span>${CART}</div></div></div>
-    <div class="ttknobs">${window.TT_KNOBS.map((s, si) => `<fieldset style="--n:${s.k.length};--s:${s.span}"><legend><button type="button" class="sw" data-o="${si}" role="switch" aria-checked="true" aria-label="${s.s.toLowerCase()} section"><i>ON</i><i>OFF</i></button>${s.s}</legend>${s.k.map((k, i) => `<button type="button" class="k${k.g ? ' gray' : ''}" data-k="${si}.${i}" aria-label="${esc(k.t)}">${knob(k)}<b>${k.n}</b></button>`).join('')}</fieldset>`).join('')}</div>`;
+    <div class="ttknobs">${window.TT_KNOBS.map((s, si) => `<fieldset style="--n:${s.k.length};--s:${s.span}"><legend><button type="button" class="sw" data-o="${si}" role="switch" aria-checked="true" aria-label="${s.s.toLowerCase()} section"><i>ON</i><i>OFF</i></button>${s.s}</legend>${s.k.map((k, i) => `<button type="button" class="k${k.g ? ' gray' : ''}" data-k="${si}.${i}" aria-label="${esc(k.t)}">${knob(k)}<b>${k.n}</b></button>`).join('')}</fieldset>`).join('')}</div><div class="ttinst"></div>`;
   const box = root.querySelector('.ttbox'), nm = box.querySelector('.nm'), tx = box.querySelector('.tx'), cv = root.querySelector('canvas'), bts = root.querySelector('.ttb2');
 
   // The round picture beside a knob's text: what that knob really does, over and over. Needle Dust is the page's own close-up of the needle; Stylus Age a sharp tip wearing round.
@@ -81,9 +85,9 @@
       try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too, as it does music
       out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running' && !heard) asleep = 0; lively(); };
       ready = (async () => { const mus = groove(ctx.sampleRate);
-        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?4'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
+        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?5'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
         catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); sp.connect(out); root._sp = sp; }
-        send({ mus }); state(); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
+        send({ mus }); state(); if (inst && window.ttInstr && ttInstr.bend) send({ bend: off[7] ? null : ttInstr.bend() }); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
     if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!quiet) heard = true; asleep = 0; lively(); }
   function press(id) {
     if (id === 'reset') { off.fill(false); flat = 1; sel = 0; if (cue) { cue = false; liftW = .25; } root.querySelectorAll('fieldset.off').forEach(f => { f.classList.remove('off'); f.querySelector('.sw').setAttribute('aria-checked', true); }); audio(); state(); last = ''; place(); return; }
@@ -99,7 +103,7 @@
   const ell = (x, y, z, r) => { const q = P(x, y, z); c.beginPath(); c.ellipse(q[0], q[1], r * k, r * se * k, 0, 0, TAU); }, seg = (a, b, w, o) => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); ink(w, o); };
   const txt = (s, q, size, al = 'center', a = 1, col) => { c.font = `${size * k}px "Patrick Hand",Noteworthy,cursive`; c.textAlign = al; c.textBaseline = 'middle'; if (col === 'halo') { c.strokeStyle = PAPER; c.lineWidth = 4 * w1; c.strokeText(s, q[0], q[1]); col = null; } c.fillStyle = col || `rgba(${INK},${a})`; c.fillText(s, q[0], q[1]); };
   let flat = 1;      // 1 warped as drawn, 0 flat: the WARPS section switched off
-  const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 3.4 * flat;
+  const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => (inst && window.ttInstr && ttInstr.height ? ttInstr.height(((th % 1) + 1) % 1) * 2.2 : WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 3.4) * flat;
   const radius = () => [6, 3.5, 5][sel] * in1;
   const spot = { rev: [-112, 0], stop: [0, 1], play: [112, 2] }, lit = () => !on ? 1 : dir < 0 ? 0 : 2;
   const marks = [.08, .23, .41, .57, .77, .9];
@@ -211,13 +215,22 @@
 
   // ---------- the buttons and the knobs: point, tap or tab to one ----------
   { const m = root.querySelector('.ttside'); m.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') say('mod', PARTS.mod); }); m.addEventListener('pointerleave', () => { if (shown === 'mod') say(null); }); m.addEventListener('click', e => { e.stopPropagation(); say('mod', PARTS.mod); }); }
-  const btn = e => e.target.closest && e.target.closest('button');
+  const btn = e => { const b = e.target.closest && e.target.closest('button'); return b && !b.closest('.ttinst') && !b.dataset.m ? b : null; };
   root.addEventListener('pointerover', e => { const b = btn(e); if (b && e.pointerType === 'mouse') tell(b); });
   root.addEventListener('pointerout', e => { const b = btn(e); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget) && shown === keyOf(b)) say(null); });
   root.addEventListener('focusin', e => { const b = btn(e); if (b && b.matches(':focus-visible')) tell(b); });
   root.addEventListener('focusout', e => { const b = btn(e); if (b && shown === keyOf(b) && !b.matches(':hover')) setTimeout(() => { if (shown === keyOf(b) && !root.contains(document.activeElement)) say(null); }, 0); });
   root.addEventListener('click', e => { const b = btn(e); if (!b) { if (!cv.contains(e.target)) say(null); return; } const p = b.dataset.p; if (p) press(p); if (b.dataset.o) { const n = window.TT_KNOBS[b.dataset.o].i; off[n] = !off[n]; b.closest('fieldset').classList.toggle('off', off[n]); b.setAttribute('aria-checked', !off[n]); flat = off[7] ? 0 : 1; last = ''; state(); } tell(p ? { dataset: { p } } : b); });
   document.addEventListener('pointerdown', e => { if (!root.contains(e.target)) say(null); });
+  // ---------- Instrument Mode and Music Mode, as the app's switch ----------
+  const ib = root.querySelector('.ttinst'), mo = root.querySelector('.ttmode'), MODE = ['Instrument Mode or Music Mode', 'Music Mode is for playing songs on the record. Instrument Mode is for playing through it: a guitar, keys or a voice, and each warp becomes a note.'];
+  const bendOut = () => send({ bend: inst && !off[7] ? ttInstr.bend() : null });
+  const mode = m => { inst = m; root.classList.toggle('inst', !!m); mo.querySelectorAll('button').forEach(b => { const o = +b.dataset.m === m; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); }); bendOut(); last = ''; };
+  mo.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode(+b.dataset.m); say('mode', MODE); });
+  mo.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') say('mode', MODE); });
+  mo.addEventListener('pointerleave', () => { if (shown === 'mode') say(null); });
+  ib.addEventListener('pointerleave', () => { if (shown && ib.contains(document.activeElement) === false) say(null); });
+  if (window.ttInstr) { ttInstr(ib, { say: (k, t) => say('i' + k, t), wake: () => audio(), changed: () => { bendOut(); last = ''; } }); mode(inst); } else mo.hidden = true;
 
   // ---------- turning ----------
   let t0 = 0, seen = false;

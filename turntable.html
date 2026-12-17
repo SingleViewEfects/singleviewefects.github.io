@@ -25,6 +25,8 @@ picture{display:contents}img{display:block;width:100%;height:auto}.pic{border:2p
 section{padding:clamp(44px,6vw,80px) 0;border-top:2px solid var(--line)}
 .say{max-width:40em;margin-top:18px}.say+.say{margin-top:14px}
 figcaption{margin-top:12px;color:var(--soft)}figcaption b{display:block;font:400 26px/1.2 var(--hand);color:var(--ink)}
+.trio.q4{grid-template-columns:repeat(4,1fr)}.ndrow{display:grid;grid-template-columns:minmax(0,1fr) 170px 170px;gap:24px;align-items:center}.ndrow p{margin-top:6px;color:var(--soft)}.ndrow figure{margin:0;text-align:center}.ndrow img{display:block;width:100%;height:auto;border-radius:8px}.ndrow figcaption{margin-top:4px;font-size:14px;color:var(--soft)}
+@media(max-width:760px){.trio.q4{grid-template-columns:1fr}.ndrow{grid-template-columns:1fr 1fr}.ndrow>div{grid-column:1/-1}}
 .six{display:grid;grid-template-columns:1fr 1fr;gap:40px 36px;margin-top:34px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 36px;margin-top:30px}.trio p{margin-top:6px;color:var(--soft)}
 .knobs{display:grid;gap:44px;margin-top:34px}.knobs dl{columns:2;column-gap:48px;margin-top:10px}.knobs dl div{break-inside:avoid;padding:11px 0;border-top:1px solid var(--line)}
@@ -67,13 +69,31 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 .ttbox .nm{place-self:center;text-align:center;font:400 clamp(44px,6.4vw,76px)/1 var(--hand);letter-spacing:.2em;text-indent:.2em;color:#1e2f6b}.ttbox small{display:block;margin-top:10px;font:400 17px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;text-indent:0;color:var(--soft)}
 .ttbox .tx{align-self:center;max-height:220px;padding:8px 24px;line-height:1.36;overflow:auto;font-size:19px}.ttbox .tx b{display:block;font-size:1.12em;color:#1e2f6b}
 .ttdeck{position:relative;margin-top:16px}.ttdeck canvas{display:block;width:100%;aspect-ratio:512/248}.ttb2 button{position:absolute;padding:0;border:0;background:none;border-radius:6px;cursor:pointer}
-.ttknobs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px 10px;margin-top:22px}.ttknobs fieldset{grid-column:span var(--s);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0;padding:0 4px 8px;border:1.5px solid rgba(30,47,107,.7);border-radius:9px;min-width:0}.ttknobs legend{margin-left:10px;padding:0 7px;font:400 19px/1 var(--hand);color:var(--red)}
+.ttknobs{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:12px 10px;margin-top:22px}.ttknobs fieldset{grid-column:span var(--s);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0;padding:0 4px 8px;border:1.5px solid rgba(30,47,107,.7);border-radius:9px;min-width:0}.ttknobs legend{margin-left:10px;padding:0 7px;font:400 19px/1 var(--hand);color:var(--red)}
 .k{display:block;min-width:0;padding:6px 0 5px;border:0;border-radius:8px;background:none;color:#1e2f6b;cursor:help;text-align:center}.k svg{display:block;width:100%;max-width:min(124px,9.4vw);margin:auto;font-family:var(--hand);text-anchor:middle}.k b{display:block;font:400 clamp(13px,1.35vw,18px)/1.15 var(--hand);white-space:nowrap}.k.at,.k:hover{background:#e6eaf6}
 .lit{fill:#dde2f1}.sw{position:relative;display:inline-flex;vertical-align:2px;margin:0 9px 0 -3px;padding:0;border:1.5px solid #1e2f6b;border-radius:6px;background:#fcfcf8;overflow:visible;cursor:pointer;color:#1e2f6b}.sw::after{content:"";position:absolute;inset:-12px -8px}.sw i{font:700 13px/1 var(--hand);width:33px;padding:4px 0 5px;text-align:center;letter-spacing:.04em}.sw i:first-child{background:#1e2f6b;color:#fff;border-radius:4px 0 0 4px}.sw i+i{color:rgba(30,47,107,.65)}
 .off .sw{border-color:#8e1f19}.off .sw i:first-child{background:none;color:rgba(30,47,107,.65)}.off .sw i+i{background:#d3322a;color:#fff;border-radius:0 4px 4px 0}fieldset.off{border-color:rgba(30,47,107,.35)}.ttknobs .off legend{color:#dc9792}.off .k{opacity:.45}.off .lit{fill:#fff}
 .ttwide figcaption{margin-top:14px}.k.gray svg,.k.gray b{opacity:.4}
 .ttrow{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,19%,250px);gap:8px;align-items:center}.ttside{position:relative;border:1.5px solid rgba(30,47,107,.7);border-radius:9px;padding:26px 10px 12px;text-align:center;color:#1e2f6b;font:400 17px/1.35 var(--hand);cursor:help}.ttside .tab{position:absolute;left:10px;top:-12px;padding:0 7px;background:#fcfcf8;color:var(--red);font-weight:400;white-space:nowrap}.ttside .say b{display:block;font-size:21px;font-weight:700}.ttside .crt{margin-top:10px;padding-top:10px;border-top:1px solid rgba(30,47,107,.3)}.ttside svg{display:block;width:100%;max-width:190px;margin:6px auto 0}
 .tthint{position:absolute;left:40.5%;top:35%;transform:translate(-50%,-50%);padding:.5em 1.1em;border-radius:2em;background:#b92f26;color:#fff;font:400 clamp(17px,2vw,26px)/1.1 var(--hand);pointer-events:none;box-shadow:0 2px 10px #0004;white-space:nowrap}.tthint[hidden]{display:none}
+/*inst*/.ttmode{display:flex;gap:6px;width:min(330px,62%);margin:14px 0 0}.ttmode button{flex:1;display:flex;flex-direction:column;align-items:center;padding:0;border:1.5px solid rgba(30,47,107,.5);border-radius:7px;background:#fff;color:#1e2f6b;cursor:pointer;overflow:hidden}.ttmode .pc{display:block;padding:6px 0 3px;opacity:.4}.ttmode svg{display:block;width:44px;height:44px}.ttmode .w{display:block;width:100%;padding:4px 2px 3px;font:700 14px/1 var(--hand);letter-spacing:.03em;opacity:.75}
+.ttmode button.on{border:2px solid #1e2f6b;background:#dde2f1}.ttmode .on .pc{opacity:1}.ttmode .on .w{background:#1e2f6b;color:#fff;opacity:1}.ttmode button:focus-visible{outline:3px solid #5aa2ff;outline-offset:2px}
+.ttlive.inst .ttknobs,.ttlive:not(.inst) .ttinst{display:none}.ttinst{margin-top:22px;color:#1e2f6b;font-family:var(--hand)}
+.im{border:1.5px solid rgba(30,47,107,.7);border-radius:9px;padding:10px;background:#fcfcf8}.im+.im{margin-top:12px}
+.imw{display:grid;grid-template-columns:minmax(90px,.62fr) repeat(4,minmax(0,1fr)) minmax(96px,.7fr);gap:12px;align-items:stretch}
+.inm{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border:1.5px solid rgba(30,47,107,.7);border-radius:7px;padding:6px 4px;text-align:center;cursor:help}.inm b{font:400 21px/1.05 var(--hand);letter-spacing:.04em}.inm small{font:400 15px/1.15 var(--hand);color:rgba(30,47,107,.75)}.inm em{font-style:normal;font-size:1.5em;vertical-align:-2px;margin-left:4px}
+.ip{display:flex;flex-direction:column;align-items:center;min-width:0;cursor:help}.ip svg{display:block;width:100%;aspect-ratio:168/62;border:1.5px solid rgba(30,47,107,.7);border-radius:7px;background:#fff;cursor:ew-resize;touch-action:none}
+.iw{display:flex;justify-content:space-between;width:100%;padding:2px 4px 0;font:400 13px/1.2 var(--hand);color:rgba(30,47,107,.6)}.iw .m{color:#1e2f6b;font-weight:700}
+.ip input{width:82%;margin:4px 0 2px;accent-color:#1e2f6b;cursor:pointer}.ip b{font:400 20px/1.1 var(--hand);letter-spacing:.04em}.ip small{font:400 15px/1.2 var(--hand);color:rgba(30,47,107,.75)}
+.ibd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid #2c8fa0;border-radius:9px;background:#fff;color:#1e2f6b;cursor:pointer;font-family:var(--hand);padding:6px 4px}.ibd .bt{font:700 26px/1 var(--hand);color:#1e7f90;letter-spacing:.03em}.ibd .dt{font:700 15px/1 var(--hand);color:#2c8fa0;letter-spacing:.06em}.ibd .ol{margin-top:6px;font:400 19px/1 var(--hand);display:flex;align-items:center;gap:6px}.ibd .ol i{width:11px;height:11px;border-radius:50%;border:1px solid #8a93ad;background:#d8dbe4}.ibd.on{background:#e3f5f7}.ibd.on .ol i{background:#2fd3a4;border-color:#14916c;box-shadow:0 0 6px #2fd3a4}
+.irow{display:grid;grid-template-columns:minmax(90px,.105fr) minmax(0,1fr);gap:10px;align-items:stretch}.irow+.irow{margin-top:10px}
+.ikeys{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:3px;align-items:stretch}.ikeys button{min-width:0;padding:10px 0;border:1px solid rgba(30,47,107,.35);border-radius:4px;background:#fff;color:rgba(30,47,107,.75);font:400 15px/1 var(--hand);cursor:pointer}.ikeys .pw{border:1.5px solid rgba(30,47,107,.75);background:#e6eaf6;color:#1e2f6b}.ikeys .on{background:#1e2f6b;color:#fff;border-color:#1e2f6b}
+.irs{margin-top:4px;padding:2px 10px;border:1px solid rgba(30,47,107,.6);border-radius:4px;background:#fff;color:#1e2f6b;font:400 14px/1.2 var(--hand);cursor:pointer}.irs.on{background:#1e2f6b;color:#fff}.ikey span{display:flex;align-items:center;gap:8px}.ikey .kn{font-size:30px}.ikey [data-kk]{border:0;background:none;color:#1e2f6b;font-size:15px;cursor:pointer;padding:4px}.ikey .two{gap:4px}
+.ilane{position:relative;display:flex;height:118px;border:1.5px solid rgba(30,47,107,.7);border-radius:7px;background:#fff;overflow:hidden;touch-action:none;cursor:ns-resize}.ilane .sl{position:relative;flex:1;min-width:0;border-left:1px solid rgba(30,47,107,.18)}.ilane .sl:first-of-type{border-left:0}.ilane .sl.alt{background:rgba(30,47,107,.07)}.ilane .sl:focus-visible{outline:2px solid #5aa2ff;outline-offset:-2px}
+.ilane .nb{position:absolute;z-index:1;left:50%;top:5px;translate:-50% 0;padding:1px 8px;border:1px solid rgba(30,47,107,.55);border-radius:3px;background:#fff;font:400 15px/1.2 var(--hand);white-space:nowrap}
+.imix .sl i{position:absolute;left:3px;right:3px;bottom:0;background:#b9c1dc;border-top:2px solid #1e2f6b}.imix .sl.alt i{background:#7b89c2}
+.inote .gl i{position:absolute;left:0;right:0;border-top:1px solid rgba(30,47,107,.12)}.inote .gl i.z{border-top:1px solid rgba(30,47,107,.45)}.inote .sl i{position:absolute;left:3px;right:3px;height:6px;margin-top:-3px;background:#b9c1dc;border:1.5px solid #1e2f6b;border-radius:2px}.inote .sl.alt i{background:#7b89c2}
+@media(max-width:760px){.ttmode{width:auto;margin:10px 8px 0}.ttinst{margin:16px 8px 0}.imw{grid-template-columns:1fr 1fr}.imw .inm{grid-column:1/-1;flex-direction:row;gap:10px}.ibd{grid-column:1/-1}.irow{grid-template-columns:1fr}.irow .inm{flex-direction:row;flex-wrap:wrap;gap:10px}.ikeys{grid-template-columns:repeat(16,minmax(0,1fr))}.ilane .nb{font-size:12px;padding:1px 3px}}/*/inst*/
 @media(max-width:760px){.ttwide{width:100%}.ttlive{border-width:2px 0;border-radius:0;padding:8px 0 14px}.ttbox{margin:0 8px;top:6px;height:174px}.ttbox .nm{letter-spacing:.14em;text-indent:.14em;font-size:13.5vw}.ttbox small{font-size:15px;padding:0 14px}.ttbox .tx{max-height:170px;padding:6px 14px;line-height:1.3}.ttdeck{margin-top:10px}.ttknobs{grid-template-columns:1fr;gap:14px;margin:18px 8px 0}.ttknobs fieldset{grid-column:auto;grid-template-columns:repeat(5,minmax(0,1fr))}.k b{font-size:min(14px,3.5vw)}.k svg{max-width:124px}.k{padding:8px 0}.ttwide figcaption{padding:0 20px}.ttrow{grid-template-columns:minmax(0,1fr)}.ttside{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;margin:8px 8px 0;padding:14px 10px 8px;font-size:16px}.ttside .say b{font-size:18px}.ttside .crt{margin:0;padding:0 0 0 8px;border:0;border-left:1px solid rgba(30,47,107,.3)}.ttside svg{max-width:110px;margin-top:2px}}/*/live*/
 /*top*/nav i,nav u{font-style:normal;text-decoration:inherit}.hero{position:relative;overflow:clip}.hero::before{content:"";position:absolute;z-index:-1;top:0;top:70px;right:max(-30px,calc(50% - 640px));width:min(720px,58%);aspect-ratio:700/256;background:url(img/tt-light.webp?4) center/contain no-repeat;opacity:.16;pointer-events:none}
 .top{padding:clamp(8px,1.6vw,20px) 0 clamp(20px,2.6vw,32px)}h1{font-size:clamp(50px,8vw,92px)}
@@ -97,8 +117,9 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
   <h1>SVE Turntable</h1>
   <p class="lead"><strong>Put any sound on vinyl.</strong></p>
   <ul class="pts">
+    <li><b>Play it like an instrument:</b> plug in a guitar, keys or a mic. In <b>Instrument Mode</b> every warp is a note, up to 32 in any key, so the record plays a melody as it turns.</li>
+    <li><b>Beat Detect:</b> it listens, finds the beat of whatever is playing and puts the warps, pops and scratches on it. No metronome needed.</li>
     <li><b>Play anything through it, live:</b> recordings, guitar, keyboards, drums, or your whole mix on the <b>mastering mix bus</b>.</li>
-    <li><b>Beat detection:</b> syncs the pops, scratches and warps to your songs, so the record plays along in time.</li>
     <li><b>Build the exact warp you want:</b> how deep, how fast and where it lands, and bend time while you play or mix.</li>
     <li><b>Grab the record:</b> scratch it by hand, move the tone arm, or let it run down to a stop.</li>
     <li><b>Make it new or ancient:</b> dust, wear, scratches, skips, a worn needle, even a broken record.</li>
@@ -112,20 +133,20 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
   <figure><div class="ttlive"><noscript><picture><source media="(max-width:760px)" srcset="img/s/tt-module.jpg?6"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAZABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwD0qQdAjKpHqAaj2S7TiRM+u0f40j5dsj5frx0oCvnse3Uj2piHIFZSJCGyOMDHSk8qP+6PypwKqoHPoOCetOpDP//Q9DQEZwO57Y70OZA2V/lnvUy/eP4/zpP4j/un+dMBgiBYb+T69On/AOupKQ/6xfo38qWkB//Z) 0 0/100% 100%" src="img/tt-module.jpg?6" width="1200" height="1254" alt="The whole Turntable, hand-drawn in blue ink: the deck with its record, tone arm and cue lever, the reverse, stop and play keys, the speed and the cartridge in a box on the right, and rows of knobs in outlined sections"></picture></noscript></div><figcaption><b>Go on, play with it</b>Scratch the record, play it backwards, or stop it and give it a push. The app works the same way on your own sound.</figcaption></figure>
 </div>
 
-<section><div class="in">
-  <h2>The most extensive turntable plugin in the world.</h2>
-  <p class="say">Every conceivable thing that can happen while you listen to a turntable is in here. Put one warp or several in the record and shape each one. Set how much dust sits on the stylus. There's no limit to how far you can take it.</p>
-  <p class="say">Run it inside your DAW, or open the desktop app and play an instrument, mix or perform straight through it.</p>
+<section id="beat"><div class="in">
+  <h2>Beat Detect: it plays along with you.</h2>
+  <p class="say">Turn on <b>Beat Detect</b> and the turntable listens to whatever is playing through it: your DAW, a band in the room, or any song. It finds the beat by itself, with no metronome and no tempo to type in, and joins in. The record stops being a filter and becomes part of the rhythm section.</p>
   <div class="trio">
-    <div><h3>DJs</h3><p>Put vinyl on a digital set: the warmth, the wow, the crackle, and the long slide down when the record stops.</p></div>
-    <div><h3>Producers</h3><p>Give a vocal, a loop or a whole mix an old record's sound, from barely there to falling apart.</p></div>
-    <div><h3>Listeners</h3><p>Hear your albums and vintage music the way they sounded on a record player.</p></div>
+    <div><h3>Warps that groove</h3><p>The pitch rises and falls in time, so every bend lands where the music wants it.</p></div>
+    <div><h3>Breaks like a drummer</h3><p>Each bump lands on the beat, from a deep kick to a quick snap.</p></div>
+    <div><h3>Pops and scratches</h3><p>Dust plays a little shaker part, and scratches tick on the beat and in between. A stuck record turns into a loop that stays in time.</p></div>
   </div>
+  <p class="say" style="margin-top:34px">Turn on one, or all four at once. In a DAW, <b>Sync with DAW</b> starts the warps right on its beat. And if you play live, turn up <b>Sidechain</b>. It's great for musicians who want this character only on the notes when they play, and no other audible turntable noises when they stop playing.</p>
 </div></section>
 
 <section><div class="in">
-  <h2>One knob takes it from new to ancient.</h2>
-  <p class="say">Turn <b>Record Age</b> to the left for a clean new pressing. Turn it all the way to the right for an old, used LP full of dust and scratches. Everything in between is in there too.</p>
+  <h2>Take the album from new to ancient.</h2>
+  <p class="say">Two knobs in <b>Album Age</b> do it. <b>Age</b> sets how old the album sounds, from a bright new pressing to an old-time phonograph record. <b>Wear</b> sets how many times it's been played, from new to a million plays full of dust, scratches and crackle. Everything in between is in there too.</p>
   <div class="six">
     <figure><picture><source media="(max-width:760px)" srcset="img/s/tt-new.jpg?6"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAALABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwD0hpWVj83Htim+c2eCT+FOwHZg3IB4pfKjPGKYCMzl0DZx3xjH881PVcKsbKqcAnmre0UgP//Z) 0 0/100% 100%" class="pic" src="img/tt-new.jpg?6" width="1112" height="515" loading="lazy" alt="A clean new record with no marks on it"></picture><figcaption><b>All the way left: brand new</b>No scratches, no pops, no dust, and hardly any hiss.</figcaption></figure>
     <figure><picture><source media="(max-width:760px)" srcset="img/s/tt-old.jpg?6"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAALABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwD0aSWRW+VuPbFRieXOFJP1FTYDswbkA8UvlRnjFMBrM5ZA2ffGMZ/PNWKrhVjZVTgE81b2ikB//9k=) 0 0/100% 100%" class="pic" src="img/tt-old.jpg?6" width="1112" height="515" loading="lazy" alt="An old grey record covered in dust specks, hairs and scuffs"></picture><figcaption><b>All the way right: sixty years old</b>Scratches, pops and crackle all the way through, with the top worn off. Dust and scuffs build up on the vinyl as you turn.</figcaption></figure>
@@ -133,13 +154,42 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 </div></section>
 
 <section><div class="in">
-  <h2>The needle gets old too.</h2>
-  <p class="say">Turn <b>Stylus Age</b> up and the sharp diamond point wears down, round and uneven. Voices spit on every "s", cymbals shatter and loud parts buzz, more on one side than the other. A close-up of the needle shows the tip wearing down.</p>
-  <div class="six">
-    <figure><picture><source media="(max-width:760px)" srcset="img/s/tt-tip-new.jpg"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAATABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwD0KaRwyxRY3vnk9AB1JqoEkNr9oMz79m7qMZxnpjFJetLDPHMjFVZShPHXOR19arm5bHklerbsdvXH0zz+lNIDRhkcsYZsb1AORwCD39verFZlo0s1w0rtuCLtzxjJOSOPTFaVJoD/0PR2RXUo4DKeCD0rGNtELvyBu2em5v8AGtusxv8AkIURYF9USNQkYCqOgFLSmkqRn//Z) 0 0/100% 100%" class="pic" src="img/tt-tip-new.jpg" width="840" height="677" loading="lazy" alt="A new needle tip, smooth and round, sitting in the groove"></picture><figcaption><b>New</b>A smooth, round point that fits the groove.</figcaption></figure>
-    <figure><picture><source media="(max-width:760px)" srcset="img/s/tt-tip-old.jpg"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAATABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwD0KaRwyxRY3vnk9AB1JqqEkNr9oMz79m7qMZxnpjFNvjJHMkqttVlKE8dc5Gc+tVS5W3MKEbiCoUjoDzkEHp+HtVJaAacMjljFNjeoByOhB7+3vVisy0aWa4aVm3Ki7M8YyTkgY9MVpVLQH//Q9HZFdSjgMp4IPSsY20Qu/IG7Z6bm/wAa26zG/wCQhRFgX1RI1CRgKo6AUtKaSpGf/9k=) 0 0/100% 100%" class="pic" src="img/tt-tip-old.jpg" width="840" height="677" loading="lazy" alt="A worn needle tip, flat and wide with sharp edges, with specks of vinyl around it"></picture><figcaption><b>3,000 hours</b>Ground flat with sharp edges. A real needle is good for about 1,000.</figcaption></figure>
+  <h2>The most extensive turntable plugin in the world.</h2>
+  <p class="say">Every conceivable thing that can happen while you listen to a turntable is in here. Put one warp or several in the record and shape each one. Set how much dust sits on the stylus. There's no limit to how far you can take it.</p>
+  <p class="say">Run it inside your DAW, or open the desktop app and play an instrument, mix or perform straight through it.</p>
+  <div class="trio q4">
+    <div><h3>Musicians</h3><p>Play guitar, keys or your voice through it. Each warp is a note, so the record bends you into a melody that goes round with it.</p></div>
+    <div><h3>DJs</h3><p>Put vinyl on a digital set: the warmth, the wow, the crackle, and the long slide down when the record stops.</p></div>
+    <div><h3>Producers</h3><p>Give a vocal, a loop or a whole mix an old record's sound, from barely there to falling apart.</p></div>
+    <div><h3>Listeners</h3><p>Hear your albums and vintage music the way they sounded on a record player.</p></div>
   </div>
 </div></section>
+
+<section id="instrument"><div class="in">
+  <h2>Play it like an instrument.</h2>
+  <p class="say">Switch the turntable to <b>Instrument Mode</b> and every warp can be a note. Play a guitar or a synth through it: as the needle rides up a warp, the pitch climbs to that warp's note, holds it across the top, and comes back down. Two warps on G and E make a little melody that goes round with the record.</p>
+  <div class="trio">
+    <div><h3>Up to 32 warps</h3><p>Pick how many on a row of keys, 1 to 32. Under them, a mixer with a bar for each warp sets its size, 0 to 128.</p></div>
+    <div><h3>A note for every warp</h3><p>Each warp gets its own note, from two octaves down to two octaves up. <b>Key</b> sets which note is 0. Turn on <b>Free</b> and the notes can sit between the semitones, and the pitch glides from warp to warp.</p></div>
+    <div><h3>See what you set</h3><p>Pictures above the sliders show how high the warps go, their shape, how long the needle stays on top, and how evenly they sit round the record.</p></div>
+  </div>
+  <figure style="margin-top:30px"><picture><source media="(max-width:760px)" srcset="img/s/tt-instrument.jpg"><img class="pic" src="img/tt-instrument.jpg" width="948" height="522" loading="lazy" alt="Instrument Mode: Warp Size, Shape, Width and Random pictures, the Beat Detect key, the row of 32 warp keys, the warp mixer and the notes"></picture></figure>
+  <div class="trio" style="margin-top:34px">
+    <div><h3>Any speed</h3><p>33, 45, 78 or 7.8, or anything from 5 to 150 turns a minute. Show it as RPM, or as BPM: a warp a beat.</p></div>
+    <div><h3>Room to read</h3><p>In SVE Turntable, what each control does shows in a column down the left side of the window. Double-click any number to type the one you want.</p></div>
+    <div><h3>Fold it away</h3><p>Every section folds up to a thin bar, and the turntable folds down to its play, reverse and speed keys, so you see more of the controls.</p></div>
+  </div>
+  <p class="say" style="margin-top:34px"><b>Music Mode</b> is for playing songs on the record; <b>Instrument Mode</b> is for playing through it. <b>Reset everything</b> takes either one back to where it starts.</p>
+</div></section>
+
+
+
+
+<section class="nd"><div class="in"><div class="ndrow">
+  <div><h3>The needle gets old too.</h3><p>Turn <b>Stylus Age</b> up and the sharp point wears down, round and uneven: every "s" spits, cymbals shatter and loud parts buzz.</p></div>
+  <figure><img src="img/s/tt-tip-new.jpg" width="420" height="339" loading="lazy" alt="A new needle tip, smooth and round, sitting in the groove"><figcaption>New</figcaption></figure>
+  <figure><img src="img/s/tt-tip-old.jpg" width="420" height="339" loading="lazy" alt="A worn needle tip, flat and wide with sharp edges"><figcaption>3,000 hours</figcaption></figure>
+</div></div></section>
 
 <section><div class="in">
   <h2>Things that can go wrong, on purpose.</h2>
@@ -164,34 +214,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
   <p class="say">You choose what the needle does. <b>Mode 1:</b> it stays on the record. <b>Mode 2:</b> Stop lifts the arm by itself, and Play sets it down again, as softly or as hard as you like.</p>
 </div></section>
 
-<section id="beat"><div class="in">
-  <h2>It plays along with you.</h2>
-  <p class="say">Turn on <b>Beat Detect</b> and the turntable listens to your song, finds the beat, and joins in. The record stops being a filter and becomes part of the rhythm section.</p>
-  <div class="trio">
-    <div><h3>Warps that groove</h3><p>The pitch rises and falls in time, so every bend lands where the music wants it.</p></div>
-    <div><h3>Breaks like a drummer</h3><p>Each bump lands on the beat, from a deep kick to a quick snap.</p></div>
-    <div><h3>Pops and scratches</h3><p>Dust plays a little shaker part, and scratches tick on the beat and in between. A stuck record turns into a loop that stays in time.</p></div>
-  </div>
-  <p class="say" style="margin-top:34px">Turn on one, or all four at once. And if you play live, turn up <b>Sidechain</b>. It's great for musicians who want this character only on the notes when they play, and no other audible turntable noises when they stop playing.</p>
-</div></section>
 
-<section id="instrument"><div class="in">
-  <p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B92F26">Coming in the next update</p>
-  <h2>Play it like an instrument.</h2>
-  <p class="say">Switch the turntable to <b>Instrument Mode</b> and every warp can be a note. Play a guitar or a synth through it: as the needle rides up a warp, the pitch climbs to that warp's note, holds it across the top, and comes back down. Two warps on G and E make a little melody that goes round with the record.</p>
-  <div class="trio">
-    <div><h3>Up to 32 warps</h3><p>Pick how many on a row of keys, 1 to 32. Under them, a mixer with a bar for each warp sets its size, 0 to 128.</p></div>
-    <div><h3>A note for every warp</h3><p>Each warp gets its own note, from two octaves down to two octaves up. <b>Key</b> sets which note is 0. Turn on <b>Free</b> and the notes can sit between the semitones, and the pitch glides from warp to warp.</p></div>
-    <div><h3>See what you set</h3><p>Pictures above the sliders show how high the warps go, their shape, how long the needle stays on top, and how evenly they sit round the record.</p></div>
-  </div>
-  <figure style="margin-top:30px"><picture><source media="(max-width:760px)" srcset="img/s/tt-instrument.jpg"><img class="pic" src="img/tt-instrument.jpg" width="948" height="522" loading="lazy" alt="Instrument Mode: Warp Size, Shape, Width and Random pictures, the Beat Detect key, the row of 32 warp keys, the warp mixer and the notes"></picture></figure>
-  <div class="trio" style="margin-top:34px">
-    <div><h3>Any speed</h3><p>33, 45, 78 or 7.8, or anything from 5 to 150 turns a minute. Show it as RPM, or as BPM: a warp a beat.</p></div>
-    <div><h3>Room to read</h3><p>In SVE Turntable, what each control does shows in a column down the left side of the window. Double-click any number to type the one you want.</p></div>
-    <div><h3>Fold it away</h3><p>Every section folds up to a thin bar, and the turntable folds down to its play, reverse and speed keys, so you see more of the controls.</p></div>
-  </div>
-  <p class="say" style="margin-top:34px"><b>Music Mode</b> is for playing songs on the record; <b>Instrument Mode</b> is for playing through it. <b>Reset everything</b> takes either one back to where it starts.</p>
-</div></section>
 
 <section id="songs"><div class="in">
   <h2>Your songs, on the record.</h2>
@@ -205,7 +228,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 <section id="controls"><div class="in">
   <h2>Every control.</h2>
   <p class="say">Point at any knob in the app and the box across the top tells you what it does. Click <b>MNL</b> for the full manual. It's a mile long.</p>
-  <p class="say">The knobs sit in outlined sections, each with its name in red, so you can see at a glance which ones belong together. Each section has its own <b>ON/OFF switch</b>: off, that part of the sound is gone and your settings stay. The red button on the deck puts every knob back where it started. Point at Needle Dust or Stylus Age and a <b>round moving picture</b> shows what the knob does.</p>
+  <p class="say">The knobs sit in outlined sections, each with its name in red, so you can see at a glance which ones belong together. Each section has its own <b>ON/OFF switch</b>: off, that part of the sound is gone and your settings stay. The red button on the deck puts every knob back where it started. Point at Needle Dust or Stylus Age and a <b>round moving picture</b> shows what the knob does. Double-click any number to type the one you want.</p>
   <figure style="margin-top:30px"><picture><source media="(max-width:760px)" srcset="img/s/tt-popup.jpg?6"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAOABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwD0QpIsh2sv0P8AhTgsp/iXH0FOkVmc7TikEcgOeD+JH8qYEaqWnLEDYenX+VWvLT0FCJhRjtUmKVwP/9k=) 0 0/100% 100%" class="pic" src="img/tt-popup.jpg?6" width="1300" height="744" loading="lazy" alt="The box across the top explaining the Needle Dust knob, with a round close-up of the needle beside the text"></picture></figure>
   <div class="knobs">
     <div><h3>Motor and speed</h3><dl>
@@ -218,39 +241,47 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
       <div><dt>Random Start</dt><dd>The deck stops and starts by itself, like a loose switch. It has its own on and off.</dd></div>
       <div><dt>Drive</dt><dd>Belt or direct.</dd></div>
     </dl></div>
+    <div><h3>Modes</h3><dl>
+      <div><dt>Music Mode</dt><dd>For playing songs on the record, with Simple Mode beside the deck.</dd></div>
+      <div><dt>Instrument Mode</dt><dd>For playing through it: the warps become notes, with their own keys, mixer and key.</dd></div>
+      <div><dt>Reset everything</dt><dd>Takes either mode back to where it starts.</dd></div>
+    </dl></div>
     <div><h3>Warp</h3><dl>
-      <div><dt>Warp Height</dt><dd>How badly the record is warped, from flat to a needle that loses the groove.</dd></div>
-      <div><dt>Bounce</dt><dd>Over a tall warp the needle takes off and hops, lower and quicker each time. At nothing it never leaves the record.</dd></div>
-      <div><dt>Shape</dt><dd>A wide, gentle hill for a slow bend, or a sharp bump for a quick, high one.</dd></div>
-      <div><dt>Warps</dt><dd>How many: 1, 2, 4, 8, 16 or 32.</dd></div>
-      <div><dt>Warp Size</dt><dd>A bar for every warp, so each one can have its own size.</dd></div>
+      <div><dt>Warp Size</dt><dd>How badly the record is warped, from flat to a needle that nearly loses the groove. The higher the warp, the higher the pitch.</dd></div>
+      <div><dt>Shape</dt><dd>Flat, a gentle bump, a round hill, or square.</dd></div>
+      <div><dt>Width</dt><dd>How long the needle stays on top of each warp: a point, or a long flat top.</dd></div>
       <div><dt>Random</dt><dd>Evenly spaced, or anywhere round the record in different sizes.</dd></div>
-      <div><dt>Warp Zone</dt><dd>At the edge, or in toward the label, where the same hump bends the pitch harder.</dd></div>
-      <div><dt>Beat Detect</dt><dd>The warps rise and fall with the beat of your song.</dd></div>
-      <div><dt>Sync with DAW</dt><dd>Locks the warps to the beat of your DAW.</dd></div>
+      <div><dt>Warps</dt><dd>How many, 1 to 32.</dd></div>
+      <div><dt>Bounce</dt><dd>Music Mode: over a tall warp the needle takes off and hops. At nothing it never leaves the record.</dd></div>
+      <div><dt>Warp Mixer</dt><dd>Instrument Mode: a bar for every warp, 0 to 128, so each one has its own size.</dd></div>
+      <div><dt>Notes and Key</dt><dd>Instrument Mode: a note for every warp, two octaves down to two up. Free lets them sit between the semitones.</dd></div>
+      <div><dt>Beat Detect</dt><dd>The warps rise and fall with the beat of whatever is playing.</dd></div>
     </dl></div>
     <div><h3>Broken Record</h3><dl>
       <div><dt>Breaks</dt><dd>How many: 1, 2, 4, 8, 16 or 32.</dd></div>
-      <div><dt>Break Size</dt><dd>How hard each one hits and how far it runs in: a faint tick at the edge, or a big bump all the way in.</dd></div>
-      <div><dt>Bump Tone</dt><dd>A low thump or a high click.</dd></div>
+      <div><dt>Break Size</dt><dd>How hard each one hits: a faint tick, or a big bump.</dd></div>
+      <div><dt>Bump Tone</dt><dd>A low thud or a bright snap.</dd></div>
+      <div><dt>Crack Length</dt><dd>How far in the cracks run, from a nick at the edge toward the label.</dd></div>
       <div><dt>Random</dt><dd>Evenly spaced, or anywhere round the record.</dd></div>
-      <div><dt>Beat Detect</dt><dd>Every bump lands on the beat of your song.</dd></div>
-      <div><dt>Sync with DAW</dt><dd>Locks the bumps to the beat of your DAW.</dd></div>
+      <div><dt>Beat Detect</dt><dd>Every bump lands on the beat, like an extra drummer.</dd></div>
     </dl></div>
-    <div><h3>Record</h3><dl>
-      <div><dt>Record Age</dt><dd>Clean and new, or old, dusty and scratched, in one knob. It starts at 5 years, where the record is just as the other knobs have it.</dd></div>
-      <div><dt>Wear</dt><dd>How many times the record has been played, up to a million.</dd></div>
+    <div><h3>Album Age</h3><dl>
+      <div><dt>Age</dt><dd>How old the album sounds, from new to an old-time phonograph record.</dd></div>
+      <div><dt>Wear</dt><dd>How many times it has been played, up to a million.</dd></div>
+      <div><dt>Sidechain</dt><dd>Age and wear all the time, or only while you play.</dd></div>
+      <div><dt>End of Album</dt><dd>The needle in the last groove, going round and round.</dd></div>
     </dl></div>
-    <div><h3>Needle</h3><dl>
+    <div><h3>Tonearm and Stylus</h3><dl>
       <div><dt>Stylus Age</dt><dd>How many hours the needle has played, from a sharp new point to a worn, round one at 3,000.</dd></div>
       <div><dt>Needle Dust</dt><dd>Fluff on the stylus. Watch the hairs grow.</dd></div>
       <div><dt>Inner Groove Distortion</dt><dd>The dull, harsh sound near the end of a side. IGD Comp holds the level steady through it.</dd></div>
+      <div><dt>Start-Stop</dt><dd>Mode 1: the needle stays on the record. Mode 2: Stop lifts it, Play sets it down.</dd></div>
+      <div><dt>Needle Drop</dt><dd>How hard it lands in mode 2: hardly a sound, a pop, or a loud thud.</dd></div>
       <div><dt>Cartridge</dt><dd>Moving magnet, moving coil or moving iron.</dd></div>
     </dl></div>
     <div><h3>Global</h3><dl>
       <div><dt>Sidechain</dt><dd>The noises all the time, or only on the notes you play.</dd></div>
-      <div><dt>Start-Stop</dt><dd>Mode 1: the needle stays on the record. Mode 2: Stop lifts it, Play sets it down.</dd></div>
-      <div><dt>Needle Drop</dt><dd>How hard it lands in mode 2: hardly a sound, a pop, or a loud thud.</dd></div>
+      <div><dt>Sync with DAW</dt><dd>Locks the warps to the beat of your DAW.</dd></div>
     </dl></div>
     <div><h3>Scratch</h3><dl>
       <div><dt>Scratches</dt><dd>How many, from a clean record to a very old one.</dd></div>
@@ -296,17 +327,14 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 <section id="install"><div class="in">
   <h2>How to install</h2>
   <div class="duo">
-    <div><h3>The plugin</h3><ol><li>Quit Logic, then double-click the download to unzip it.</li><li>In Finder, choose <b>Go &gt; Go to Folder</b>, paste this and press Return:<div class="cmd"><div class="top"><span>Folder</span><button class="copy" type="button">Copy</button></div><code>~/Library/Audio/Plug-Ins/Components</code></div></li><li>Drag <b>SVE Turntable.component</b> into that folder.</li><li>Open Logic and choose <b>Audio Units &gt; Single View Effects &gt; SVE Turntable</b> on your track.</li></ol></div>
-    <div><h3>The desktop app</h3><ol><li>Double-click the download to unzip it.</li><li>Drag <b>SVE Turntable</b> into your Applications folder.</li><li>Open it and click <b>Allow</b> when your Mac asks to use the microphone. That's how it hears what you play.</li><li>Choose your Input and Output, then set <b>Sound</b> to On.</li></ol></div>
+    <div><h3>The plugin</h3><ol><li>Quit Logic, then double-click the download to unzip it. You get a folder called <b>SVE Turntable Plugin</b>.</li><li>In Finder, choose <b>Go &gt; Go to Folder</b>, paste this and press Return:<div class="cmd"><div class="top"><span>Folder</span><button class="copy" type="button">Copy</button></div><code>~/Library/Audio/Plug-Ins/Components</code></div></li><li>Drag <b>SVE Turntable.component</b> out of that folder and into this one.</li><li>Keep the <b>SVE Turntable Plugin</b> folder, with its uninstaller, anywhere you like, such as Applications.</li><li>Open Logic and choose <b>Audio Units &gt; Single View Effects &gt; SVE Turntable</b> on your track.</li></ol></div>
+    <div><h3>The desktop app</h3><ol><li>Double-click the download to unzip it. You get a folder called <b>SVE Turntable</b>.</li><li>Drag the whole folder into your Applications folder.</li><li>Open <b>SVE Turntable</b> inside it and click <b>Allow</b> when your Mac asks to use the microphone. That's how it hears what you play.</li><li>Choose your Input and Output, then set <b>Sound</b> to On.</li></ol></div>
   </div>
   <p class="say" style="margin-top:26px"><b>Updates.</b> From version 1.21 on, the app has an update button at the top right of its window. Click it, and it gets the newest version, puts it in and opens again. If you have the plugin too, it's updated along with it. Got an older version? Download the new one here once.</p>
   <p class="say" style="margin-top:26px">Had SVA Turntable before? This is its new name. Delete <b>SVA Turntable.component</b> from that folder and the old <b>SVA Turntable</b> app, so you don't have two. Your songs still work.</p>
   <h2 id="remove" style="margin-top:56px">How to remove it</h2>
-  <div class="duo">
-    <div><h3>The plugin</h3><ol><li>Quit Logic.</li><li>In Finder, choose <b>Go &gt; Go to Folder</b>, paste this and press Return:<div class="cmd"><div class="top"><span>Folder</span><button class="copy" type="button">Copy</button></div><code>~/Library/Audio/Plug-Ins/Components</code></div></li><li>Drag <b>SVE Turntable.component</b> to the Trash.</li></ol></div>
-    <div><h3>The desktop app</h3><ol><li>Quit SVE Turntable.</li><li>Open your Applications folder.</li><li>Drag <b>SVE Turntable</b> to the Trash.</li></ol></div>
-  </div>
-  <p class="say" style="margin-top:26px">Songs you saved, and the SVE Music folder, stay where they are.</p>
+  <p class="say">Open the <b>SVE Turntable</b> folder in Applications (or the <b>SVE Turntable Plugin</b> folder, if you only have the plugin) and double-click <b>Uninstall SVE Turntable</b>. It asks first, then moves the app, the plugin and their settings to the Trash. Your songs and the SVE Music folder stay, unless you tick the box to remove them too.</p>
+  <p class="say" style="margin-top:18px">Updated with the button in the app? It stays where it was and has no uninstaller. Download it here once to get the folder.</p>
   <div id="blocked" style="margin-top:64px"><h2>Did your Mac stop it?</h2><p>That's expected, and you only do this once. Macs warn you about software that hasn't gone through Apple's review yet.</p>
   <ol class="macs">
     <li><p><b>1.</b> This comes up. Click <b>Done</b>.</p><div class="mac" role="img" aria-label="A Mac warning: SVE Turntable Not Opened. The button to click is Done."><b>“SVE Turntable” Not Opened</b>Apple could not verify it is free of malware.<span class="k yes">Done</span><span class="k">Move to Trash</span></div></li>
@@ -319,7 +347,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 </main>
 <footer><div class="in"><span>SVE Turntable, made by Keith Bradshaw in Charleston, South Carolina</span><a href="forum.html">Feedback Forum</a><span>No accounts, no tracking. Sound stays on your Mac.</span><a href="index.html">Single View Effects</a></div></footer>
 <script src="tt/strips.js?3"></script>
-<script src="vn/core.js"></script><script src="tt/engine.js?4"></script><script src="tt/knobs.js?5"></script><script src="tt/deck.js?7"></script>
+<script src="vn/core.js"></script><script src="tt/engine.js?5"></script><script src="tt/knobs.js?6"></script><script src="tt/instr.js?1"></script><script src="tt/deck.js?8"></script>
 <script>
 // the Copy buttons next to the Terminal commands
 document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const c=b.closest('.cmd').querySelector('code');let ok=false;

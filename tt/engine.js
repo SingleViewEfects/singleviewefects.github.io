@@ -12,7 +12,7 @@
     constructor(sr) {
       this.sr = sr; this.mus = null; this.on = false; this.dir = 1; this.cue = false; this.speed = 0; this.sec = [];
       this.cur = 0; this.vel = 0; this.fast = false; this.mp = 0; this.scr = false; this.pos = 0; this.was = false; this.anchor = 0; this.ts = 0; this.hr = 0;
-      this.cg = 1; this.g = 0; this.tick = 0; this.wasCue = false; this.hx = [0, 0]; this.hy = [0, 0]; this.peak = 0;
+      this.cg = 1; this.g = 0; this.bend = null; this.ph = 0; this.st = 0; this.tick = 0; this.wasCue = false; this.hx = [0, 0]; this.hy = [0, 0]; this.peak = 0;
       this.deck = new (new G.VNPlayer().deck.constructor)(); this.deck.prepare(sr); this.deck.spin = 1; this.deck.fade = 1;
       this.N = 1 << 12; this.ring = [new Float32Array(this.N), new Float32Array(this.N)]; this.head = 0; this.nr = 0; this.a = new Float32Array(64); this.b = new Float32Array(64);
       for (let i = 0; i < 4; i++) this.more(); this.nr = 4;
@@ -20,7 +20,7 @@
     // sec: the sections switched off on the page (true = off), in the panel's order
     set() { const s = this.sec; return { speed: this.speed, sn: s[5] ? 0 : 2.6, scratch: s[9] ? 0 : 2.2, random: 4, scrAmt: s[9] ? 0 : 2.2, scrTone: 5.5, clickSoft: 4, mr: s[6] || this.cue ? 0 : .6, subsonic: 20, popAmt: s[2] ? 0 : 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
     more() { const M = this.N - 1; this.deck.process(this.a, this.b, 64, this.set()); for (let j = 0; j < 64; j++) { this.ring[0][(this.head + j) & M] = this.a[j]; this.ring[1][(this.head + j) & M] = this.b[j]; } this.head += 64; }
-    msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
+    msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec', 'bend']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
     render(l, r, n) {
       const sr = this.sr, kT = 1 - Math.exp(-1 / (.012 * sr)), kH = 1 - Math.exp(-1 / (.004 * sr)), M = this.N - 1, mus = this.mus, L = mus ? mus[0].length : 0;
       if (this.scr && !this.was) { this.anchor = this.pos; this.ts = this.hr = 0; }
@@ -33,7 +33,11 @@
           this.cur = G.ttMotor(this.cur, this.on, this.dir, 1 / sr, this.fast); if (this.fast && (!this.on || Math.abs(this.cur - this.dir) < .02)) this.fast = false;
           const p = Math.abs(this.cur) < 1 ? Math.sign(this.cur) * Math.pow(Math.abs(this.cur), 1.35) : this.cur; this.vel += (p - this.vel) * kH;
         }
-        const av = Math.min(6, Math.abs(this.vel)); this.mp += this.vel; this.nr += Math.min(3, av);
+        const av = Math.min(6, Math.abs(this.vel)); let rate = 1;
+        if (this.bend) {      // Instrument Mode: each warp bends the song to its note as the needle rides over it (one turn of the record = the table)
+          this.ph += this.vel / (sr * 60 / [100 / 3, 45, 78][this.speed | 0]); this.ph -= Math.floor(this.ph); const T = this.bend, q = this.ph * T.length, j = Math.floor(q), f = q - j;
+          this.st += (T[j % T.length] * (1 - f) + T[(j + 1) % T.length] * f - this.st) * kH; rate = Math.pow(2, this.st / 12); } else this.st = 0;
+        this.mp += this.vel * rate; this.nr += Math.min(3, av);
         while (Math.floor(this.nr) + 3 >= this.head) this.more();
         if (this.cue !== this.wasCue) { this.tick = this.wasCue ? 1 : .65; this.wasCue = this.cue; }
         this.cg += ((this.cue ? 0 : 1) - this.cg) * (1 / ((this.cue ? .004 : .02) * sr)); this.tick *= 1 - 1 / (.004 * sr);
