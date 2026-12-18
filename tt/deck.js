@@ -103,7 +103,8 @@
   const ell = (x, y, z, r) => { const q = P(x, y, z); c.beginPath(); c.ellipse(q[0], q[1], r * k, r * se * k, 0, 0, TAU); }, seg = (a, b, w, o) => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); ink(w, o); };
   const txt = (s, q, size, al = 'center', a = 1, col) => { c.font = `${size * k}px "Patrick Hand",Noteworthy,cursive`; c.textAlign = al; c.textBaseline = 'middle'; if (col === 'halo') { c.strokeStyle = PAPER; c.lineWidth = 4 * w1; c.strokeText(s, q[0], q[1]); col = null; } c.fillStyle = col || `rgba(${INK},${a})`; c.fillText(s, q[0], q[1]); };
   let flat = 1;      // 1 warped as drawn, 0 flat: the WARPS section switched off
-  const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => (inst && window.ttInstr && ttInstr.height ? ttInstr.height(((th % 1) + 1) % 1) * 2.2 : WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 3.4) * flat;
+  const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => (inst && window.ttInstr && ttInstr.height ? (h => 8 * h + 4 * h * h)(ttInstr.height(((th % 1) + 1) % 1)) : WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 9) * flat;
+  const lp = (r, Rr, Lr) => { const u = Math.max(0, (r - Lr - 6) / (Rr - Lr - 6)); return Math.pow(u, 1.7); };      // how much of the warp reaches radius r: none at the label, all of it at the rim
   const radius = () => [6, 3.5, 5][sel] * in1;
   const spot = { rev: [-112, 0], stop: [0, 1], play: [112, 2] }, lit = () => !on ? 1 : dir < 0 ? 0 : 2;
   const marks = [.08, .23, .41, .57, .77, .9];
@@ -132,16 +133,36 @@
     ell(cxP, yP, czP, Rp); fill(PAPER); ink(1.1);
     // the record: warped, its grooves, its label turning
     const Rr = radius(), Lr = (sel === 0 ? 2 : 1.75) * in1, o = P(cxP, yR, czP);
-    const shade = []; for (let q = 0; q < 120; q++) { const a = TAU * q / 120, l = warpAt(a / TAU + rot); if (l > .3 && Math.sin(a) < .1) { const a1 = a + TAU / 120; pl([[cxP + Rr * Math.cos(a), yR + l, czP + Rr * Math.sin(a)], [cxP + Rr * Math.cos(a1), yR + warpAt(a1 / TAU + rot), czP + Rr * Math.sin(a1)], [cxP + (Rr - 2) * Math.cos(a1), yP, czP + (Rr - 2) * Math.sin(a1)], [cxP + (Rr - 2) * Math.cos(a), yP, czP + (Rr - 2) * Math.sin(a)]]); shade.push(1); fill(`rgba(${INK},${Math.min(.4, .06 + .09 * l)})`); } }
-    const ring = r => { const f = (r / Rr) * (r / Rr), pts = []; for (let q = 0; q < 120; q++) { const a = TAU * q / 120; pts.push(P(cxP + r * Math.cos(a), yR + f * warpAt(a / TAU + rot), czP + r * Math.sin(a))); } path(pts); };
-    ring(Rr); fill('#eceef5'); ink(1.3); for (let r = Lr + 9; r < Rr - 4; r += 5.6) { ring(r); ink(.5, .3); }
+    // the rubber mat under the record: countersunk rings, a dark cut with a lit lip below it
+    { const Rm = Rp - 5; ell(cxP, yP + .2, czP, Rm); fill(TINT); ink(.8, .55); for (const f of [.3, .33, .58, .61, .86, .89]) { const r = Rm * f, q = P(cxP, yP + .2, czP); c.beginPath(); c.ellipse(q[0], q[1], r * k, r * se * k, 0, 0, TAU); ink(.9, .55); c.beginPath(); c.ellipse(q[0], q[1] + .9 * k, (r - .6) * k, (r - .6) * se * k, 0, 0, TAU); c.strokeStyle = 'rgba(255,255,250,.85)'; c.lineWidth = .8 * w1; c.stroke(); } }
+    // the record as a sheet of little pieces, drawn back to front: where a warp lifts the near edge past the eye's angle you see its dark underside,
+    // and under it the mat in shadow, darkest where the record comes down to touch it, lighter where the gap is wide and the light gets in
+    const NA = 120, rr = [Lr]; for (let r = Lr + 9; r < Rr - 1; r += 5.6) rr.push(r); rr.push(Rr); const NR = rr.length - 1;
+    const hw = []; for (let q = 0; q <= NA; q++) hw.push(warpAt(q / NA + rot)); const lift3 = (r, q) => lp(r, Rr, Lr) * hw[q % NA];
+    const at3 = (r, q, h) => { const a = TAU * q / NA; return [cxP + r * Math.cos(a), yR + h, czP + r * Math.sin(a)]; };
+    { const sh = (r, q) => { const g = lift3(Math.min(r, Rr), q) + 1.6; return .2 + .52 * Math.exp(-g / 9); };
+      for (let q = 0; q < NA; q++) { if (Math.max(hw[q], hw[q + 1]) < .4) { pl([at3(Rr - 1, q, -1.6), at3(Rr + 3.5, q, -1.6), at3(Rr + 3.5, q + 1, -1.6), at3(Rr - 1, q + 1, -1.6)]); fill(`rgba(${INK},.12)`); continue; }
+        for (let j = 0; j <= NR; j++) { const r0 = j < NR ? rr[j] : Rr, r1 = j < NR ? rr[j + 1] : Rr + 3.5; pl([at3(r0, q, -1.6), at3(r1, q, -1.6), at3(r1, q + 1, -1.6), at3(r0, q + 1, -1.6)]); fill(`rgba(${INK},${(sh(r0, q) + sh(r1, q + 1)) / 2 * (j < NR ? 1 : .4)})`); } } }
+    const bits = [], dep = p => p[2] * ce - p[1] * se, area = t => (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1]);
+    for (let q = 0; q < NA; q++) for (let j = 0; j < NR; j++) { const w = [at3(rr[j], q, lift3(rr[j], q)), at3(rr[j + 1], q, lift3(rr[j + 1], q)), at3(rr[j + 1], q + 1, lift3(rr[j + 1], q + 1)), at3(rr[j], q + 1, lift3(rr[j], q + 1))];
+      const fl = [at3(rr[j], q, 0), at3(rr[j + 1], q, 0), at3(rr[j + 1], q + 1, 0)].map(p => P(...p)), s = w.map(p => P(...p)), under = area(s.slice(0, 3)) * area(fl) < 0;
+      bits.push({ d: (dep(w[0]) + dep(w[2])) / 2, s, under, edge: j === NR - 1, groove: j > 0, h: (w[1][1] - yR), q, j }); }
+    // the scratch marks ride on the record, up and over the warps, hidden when that bit of it faces away
+    { const grid = new Map(bits.map(b => [b.q * 99 + b.j, b])); marks.forEach((m, i) => { const a = TAU * m, r = Lr + 14 + (Rr - Lr - 30) * ((i * .37 + .2) % 1), e = [[r, a], [r + 11, a + .05]].map(([r, a]) => { const A = -(a + TAU * rot), t = ((A / TAU + rot) % 1 + 1) % 1; return [cxP + r * Math.cos(A), yR + .3 + lp(r, Rr, Lr) * warpAt(A / TAU + rot), czP + r * Math.sin(A)]; });
+      const A = -(a + TAU * rot), q = Math.floor((((A / TAU) % 1) + 1) % 1 * NA) % NA; let j = 0; while (j < NR - 1 && rr[j + 1] < r + 5) j++; const b = grid.get(q * 99 + j); if (b && !b.under) bits.push({ d: b.d - .001, mark: e.map(p => P(...p)) }); }); }
+    bits.sort((a, b) => b.d - a.d); const mid = czP * ce - yR * se;
+    const mix = t => `rgb(${[252, 252, 248].map((p, i) => Math.round(p + ([30, 47, 107][i] - p) * t)).join()})`;
+    const piece = b => { if (b.mark) { seg(b.mark[0], b.mark[1], 1.1, .6); return; } path(b.s); c.fillStyle = b.under ? mix(.5 + .18 * Math.max(0, 1 - b.h / 22)) : '#eceef5'; c.fill(); c.strokeStyle = c.fillStyle; c.lineWidth = .7; c.stroke();
+      if (b.under) { c.beginPath(); c.moveTo(...b.s[1]); c.lineTo(...b.s[2]); ink(b.edge ? 1.3 : .4, b.edge ? .95 : .25); return; }
+      if (b.groove || b.edge) { c.beginPath(); c.moveTo(...b.s[1]); c.lineTo(...b.s[2]); ink(b.edge ? 1.3 : .5, b.edge ? .92 : .3); } };
+    const back = bits.filter(b => b.d >= mid), front = bits.filter(b => b.d < mid); back.forEach(piece);
     c.beginPath(); for (let a = 2.05; a < 2.62; a += .05) { const r = Rr * .86; c.lineTo(...P(cxP + r * Math.cos(a), yR + .7 * warpAt(a / TAU + rot), czP + r * Math.sin(a))); } c.strokeStyle = `rgba(${INK},.13)`; c.lineWidth = 4 * k; c.stroke();
     c.save(); c.translate(o[0], o[1]); c.scale(k, se * k); c.rotate(TAU * rot);      // on the record itself
-    marks.forEach((m, i) => { const a = TAU * m, r = Lr + 14 + (Rr - Lr - 30) * ((i * .37 + .2) % 1); c.beginPath(); c.moveTo(r * Math.cos(a), r * Math.sin(a)); c.lineTo((r + 11) * Math.cos(a + .05), (r + 11) * Math.sin(a + .05)); c.strokeStyle = `rgba(${INK},.6)`; c.lineWidth = 1.1; c.stroke(); });
     c.beginPath(); c.arc(0, 0, Lr, 0, TAU); c.fillStyle = PAPER; c.fill(); c.strokeStyle = `rgba(${INK},.92)`; c.lineWidth = 1.3; c.stroke(); c.beginPath(); c.arc(0, 0, Lr - 3.5, 0, TAU); c.strokeStyle = `rgba(${INK},.4)`; c.lineWidth = .6; c.stroke();
     c.fillStyle = `rgb(${INK})`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '13.5px "Patrick Hand",Noteworthy,cursive'; c.fillText('SVE RECORDS', 0, -Lr * .52); c.font = '10px "Patrick Hand",Noteworthy,cursive'; c.globalAlpha = .7; c.fillText('side A · ' + ['33', '45', '78'][sel], 0, Lr * .56); c.globalAlpha = 1;
     c.beginPath(); c.moveTo(-Lr * .72, 0); c.lineTo(-9, 0); c.moveTo(9, 0); c.lineTo(Lr * .72, 0); c.strokeStyle = `rgba(${INK},.4)`; c.lineWidth = .7; c.stroke(); if (sel === 1) { c.beginPath(); c.arc(0, 0, .75 * in1, 0, TAU); c.fillStyle = '#e3e6f0'; c.fill(); c.strokeStyle = `rgba(${INK},.8)`; c.stroke(); }
     c.restore(); { const a = P(cxP, yR, czP), b = P(cxP, yR + 6, czP), r = 2.6 * k; c.beginPath(); c.rect(a[0] - r, b[1], 2 * r, a[1] - b[1]); fill(PAPER); seg([a[0] - r, a[1]], [a[0] - r, b[1]], .9); seg([a[0] + r, a[1]], [a[0] + r, b[1]], .9); ell(cxP, yR + 6, czP, 2.6); fill(PAPER); ink(.9); }
+    front.forEach(piece);
     // the red button in front of the arm rest
     pl([[138, PH, 140], [222, PH, 140], [222, PH, 172], [138, PH, 172]]); fill(RED); c.strokeStyle = '#6e1612'; c.lineWidth = 1.3 * w1; c.stroke(); txt('reset knobs', P(180, PH, 156), 9, 'center', 1, '#fff');
     // the speed buttons and the cue lever
@@ -175,7 +196,7 @@
 
   function arm() {      // the stepped foot, the post and fork, the round weight with its ring, the tube, the cartridge; the needle rides the warps
     const Rr = radius(), Lr = (sel === 0 ? 2 : 1.75) * in1, bx = 190, bz = 284, aY = yR + 18, L = 271, dx = bx - cxP, dz = bz - czP, D = Math.hypot(dx, dz), rs = (Rr - 8) - .07 * (Rr - Lr - 16), aa = (D * D + rs * rs - L * L) / (2 * D), hh = Math.sqrt(Math.max(0, rs * rs - aa * aa)), nx = cxP + aa * dx / D + hh * dz / D, nz = czP + aa * dz / D - hh * dx / D;
-    const up = warpAt(Math.atan2(nz - czP, nx - cxP) / TAU + rot) * (rs / Rr) ** 2 * (1 - Math.min(1, lift * 3)) + lift * 42, ux = (nx - bx) / L, uz = (nz - bz) / L, vx = -uz, vz = ux, dip = -up * .34, A = (l, u, w) => P(bx + ux * l + vx * w, aY + u + (l < 0 ? -l / 50 * dip : 0), bz + uz * l + vz * w);
+    const up = warpAt(Math.atan2(nz - czP, nx - cxP) / TAU + rot) * lp(rs, Rr, Lr) * (1 - Math.min(1, lift * 3)) + lift * 42, ux = (nx - bx) / L, uz = (nz - bz) / L, vx = -uz, vz = ux, dip = -up * .34, A = (l, u, w) => P(bx + ux * l + vx * w, aY + u + (l < 0 ? -l / 50 * dip : 0), bz + uz * l + vz * w);
     for (const [r, y0] of [[27, PH], [18, PH + 5]]) { const pts = [P(bx - r, y0 + 5, bz)]; for (let i = 0; i <= 20; i++) pts.push(P(bx - r * Math.cos(Math.PI * i / 20), y0, bz - r * Math.sin(Math.PI * i / 20))); pts.push(P(bx + r, y0 + 5, bz)); path(pts); fill(PAPER); ink(1); ell(bx, y0 + 5, bz, r); fill(PAPER); ink(1); }
     pl([[bx - 10, PH + 10, bz], [bx + 10, PH + 10, bz], [bx + 7, aY - 13, bz], [bx - 7, aY - 13, bz]]); fill(PAPER); ink(1); for (const f of [.3, .6]) seg(P(bx + 10 * f, PH + 10, bz), P(bx + 7 * f, aY - 13, bz), .5, .35);
     const cheek = s => { pl([[-9, -14], [9, -14], [8, 4], [4, 9], [-4, 9], [-8, 4]].map(([l, u]) => [bx + ux * l + vx * s * 10, aY + u, bz + uz * l + vz * s * 10])); fill('#f3f4f8'); ink(1.1); }, ns = vz < 0 ? 1 : -1;
