@@ -13,9 +13,11 @@
 
   // the sound: the engine in an AudioWorklet, or (older browsers) on the page
   const send = m => { if (node) node.port.postMessage(m); else if (player) { if (m.v) player.v = m.v; if ('fadeTo' in m) player.fadeTo = m.fadeTo; if ('scr' in m) { player.scratching = m.scr; player.scratchPos = m.pos; } if ('arm' in m) { player.armRate = m.arm; player.armLabel = m.lab; } } };
-  let ready = null;
+  let ready = null, heard = false;
+  const sounding = () => !!v[K.on] && !over && !!ctx && ctx.state === 'running';      /* on, and the browser is letting the sound out */
   function init() {      /* build the engine as the page opens (no sound yet), so a press of start can switch it on at once */
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { say('This browser could not start the sound.'); ready = Promise.resolve(false); return; }
+    ctx.onstatechange = () => { if (ctx.state === 'suspended' && v[K.on] && !over && heard) ctx.resume(); if (ctx.state === 'running') { heard = true; mounts.forEach(m => { const h = m.app.querySelector('.vnhint'); if (h) h.classList.remove('in'); }); } paint(); };      /* the button follows the real sound; a start pressed just as the sound went to rest wakes it again */
     ready = (async () => {
       try {
         await ctx.audioWorklet.addModule('vn/core.js');
@@ -63,10 +65,12 @@
     kd.forEach(d => { const i = +d.dataset.i, a = -150 + 30 * v[i]; d.querySelector('.p').setAttribute('transform', `rotate(${a} 50 50)`); d.setAttribute('aria-valuenow', v[i]); d.nextElementSibling.nextElementSibling.textContent = i === K.volume ? Math.round(v[i]) : v[i].toFixed(1); });
     const s = Math.round(v[K.speed]); [...spd.children].forEach((b, i) => b.classList.toggle('lit', i === s));
     [...pre.children].forEach((b, p) => b.classList.toggle('lit', PRESETS[p].every((x, i) => i === K.on || i === K.popTone || Math.abs(x - v[i]) < .05)));
-    go.textContent = over ? "time's up" : v[K.on] ? 'stop' : 'start'; go.classList.toggle('lit', !!v[K.on] && !over); go.disabled = over;
+    go.textContent = over ? "time's up" : sounding() ? 'stop' : 'start'; go.classList.toggle('lit', sounding()); go.disabled = over;
     const r = Math.max(0, LIMIT - used); left.textContent = over ? '0:00 left' : `${Math.floor(r / 60)}:${String(Math.floor(r % 60)).padStart(2, '0')} left`;
   };
-  go.onclick = async () => { if (over) return; v[K.on] = v[K.on] ? 0 : 1; if (v[K.on]) used = 0; push(); if (v[K.on]) await audio(); };
+  // the page switches the record on by itself, but the browser keeps it silent until the first press: that press must play, never stop (Keith, Dec 18)
+  let silent = null; const press = () => { silent = !sounding(); }; go.addEventListener('pointerdown', press); go.addEventListener('keydown', press);
+  go.onclick = async () => { if (over) return; const play = silent === null ? !sounding() : silent; silent = null; v[K.on] = play ? 1 : 0; if (v[K.on]) used = 0; push(); if (v[K.on]) await audio(); };
 
   // the record: drag it to scratch; with the motor off, give it a push and it spins on
   const ang = e => { const b = cv.getBoundingClientRect(), S = b.height; return Math.atan2(e.clientY - b.top - S / 2, e.clientX - b.left - S / 2); };
