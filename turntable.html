@@ -93,6 +93,24 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 .ilane .nb{position:absolute;z-index:1;left:50%;top:5px;translate:-50% 0;padding:1px 8px;border:1px solid rgba(30,47,107,.55);border-radius:3px;background:#fff;font:400 15px/1.2 var(--hand);white-space:nowrap}
 .imix .sl i{position:absolute;left:3px;right:3px;bottom:0;background:#b9c1dc;border-top:2px solid #1e2f6b}.imix .sl.alt i{background:#7b89c2}
 .inote .gl i{position:absolute;left:0;right:0;border-top:1px solid rgba(30,47,107,.12)}.inote .gl i.z{border-top:1px solid rgba(30,47,107,.45)}.inote .sl i{position:absolute;left:3px;right:3px;height:6px;margin-top:-3px;background:#b9c1dc;border:1.5px solid #1e2f6b;border-radius:2px}.inote .sl.alt i{background:#7b89c2}
+.imix .sl::before{content:"";position:absolute;z-index:1;left:50%;top:30px;bottom:4px;width:1.5px;margin-left:-.75px;background:rgba(30,47,107,.55)}
+.imix .sl em{position:absolute;z-index:2;left:50%;width:min(34px,70%);height:12px;margin-bottom:-6px;translate:-50% 0;box-sizing:border-box;background:#fcfcf8;border:1.5px solid #1e2f6b;border-radius:3px;pointer-events:none}
+.imix .sl em::after{content:"";position:absolute;left:18%;right:18%;top:50%;border-top:1.2px solid #1e2f6b}
+.inote{height:178px;cursor:ns-resize}
+.inote .pno{position:relative;flex:0 0 56px;border-right:1.5px solid rgba(30,47,107,.7);background:#fcfcf8;cursor:pointer}
+.inote .pkb{position:absolute;left:5px;right:5px;top:30px;bottom:5px;border:1.5px solid #1e2f6b;background:#fff}
+.inote .pkb b{position:absolute;left:0;right:0;border-top:1px solid rgba(30,47,107,.35)}
+.inote .pkb i{position:absolute;left:0;width:58%;background:#2c3a73;border-radius:0 2px 2px 0;transform:scaleY(.82)}
+.inote .pkb small{position:absolute;right:3px;bottom:1px;font:400 11px/1 var(--hand);color:rgba(30,47,107,.6)}
+.inote .pkb u{position:absolute;width:7px;height:7px;margin:0 0 -3.5px -3.5px;border-radius:50%;background:#1e2f6b}
+.inote .pkb u.w{background:#fff}
+.inote .rw{position:absolute;left:0;right:0;top:30px;bottom:5px}
+.inote .rw i,.inote .sl.alt .rw i{position:absolute;left:4px;right:4px;height:8px;margin-top:-4px;background:#b9c1dc;border:1.5px solid #1e2f6b;border-radius:4px}
+.inote .sl.pk{background:rgba(113,134,191,.16)}
+.inote .sl.pk .rw i{background:#7186bf}
+.ip .itr{position:relative;width:82%;padding-bottom:9px}
+.ip .itr input{width:100%}
+.ip .vb{position:absolute;bottom:0;padding-left:3px;border-left:1.5px solid #b92f26;font:400 10px/1 var(--hand);font-style:normal;color:#b92f26}
 @media(max-width:760px){.ttmode{width:auto;margin:10px 8px 0}.ttinst{margin:16px 8px 0}.imw{grid-template-columns:1fr 1fr}.imw .inm{grid-column:1/-1;flex-direction:row;gap:10px}.ibd{grid-column:1/-1}.irow{grid-template-columns:1fr}.irow .inm{flex-direction:row;flex-wrap:wrap;gap:10px}.ikeys{grid-template-columns:repeat(16,minmax(0,1fr))}.ilane .nb{font-size:12px;padding:1px 3px}}/*/inst*/
 @media(max-width:760px){.ttwide{width:100%}.ttlive{border-width:2px 0;border-radius:0;padding:8px 0 14px}.ttbox{margin:0 8px;top:6px;height:174px}.ttbox .nm{letter-spacing:.14em;text-indent:.14em;font-size:13.5vw}.ttbox small{font-size:15px;padding:0 14px}.ttbox .tx{max-height:170px;padding:6px 14px;line-height:1.3}.ttdeck{margin-top:10px}.ttknobs{grid-template-columns:1fr;gap:14px;margin:18px 8px 0}.ttknobs fieldset{grid-column:auto;grid-template-columns:repeat(5,minmax(0,1fr))}.k b{font-size:min(14px,3.5vw)}.k svg{max-width:124px}.k{padding:8px 0}.ttwide figcaption{padding:0 20px}.ttrow{grid-template-columns:minmax(0,1fr)}.ttside{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;margin:8px 8px 0;padding:14px 10px 8px;font-size:16px}.ttside .say b{font-size:18px}.ttside .crt{margin:0;padding:0 0 0 8px;border:0;border-left:1px solid rgba(30,47,107,.3)}.ttside svg{max-width:110px;margin-top:2px}}/*/live*/
 /*top*/nav i,nav u{font-style:normal;text-decoration:inherit}.hero{position:relative;overflow:clip}.hero::before{content:"";position:absolute;z-index:-1;top:0;top:70px;right:max(-30px,calc(50% - 640px));width:min(720px,58%);aspect-ratio:700/256;background:url(img/tt-light.webp?4) center/contain no-repeat;opacity:.16;pointer-events:none}
@@ -173,6 +191,12 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
     <div><h3>A note for every warp</h3><p>Each warp gets its own note, from two octaves down to two octaves up. <b>Key</b> sets which note is 0. Turn on <b>Free</b> and the notes can sit between the semitones, and the pitch glides from warp to warp.</p></div>
     <div><h3>See what you set</h3><p>Pictures above the sliders show how high the warps go, their shape, how long the needle stays on top, and how evenly they sit round the record.</p></div>
   </div>
+  <p style="margin:30px 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B92F26">Coming in the next update</p>
+  <div class="trio">
+    <div><h3>A keyboard for the notes</h3><p>One octave of keys stands beside the notes, C at the bottom, with a row for each note in every warp. Click a key and the picked warp takes that note, then the next warp is picked. A dot on the keyboard shows the picked warp's note.</p></div>
+    <div><h3>Faders in the mixer</h3><p>Each bar in the Warp Mixer is a fader with a cap you can take hold of, so you can see and set every warp's size at a glance.</p></div>
+    <div><h3>Numbers on the sliders</h3><p>Every slider shows a number first, then what it means: <b>5.0 · 2.0 mm up</b>, <b>2.0 · round hill</b>, <b>5.5 · 303 ms long</b>. Shape has round in the middle, and red <b>vib</b> marks at 1 and 8, the best places for a vibrato.</p></div>
+  </div>
   <figure style="margin-top:30px"><picture><source media="(max-width:760px)" srcset="img/s/tt-instrument.jpg"><img class="pic" src="img/tt-instrument.jpg" width="948" height="522" loading="lazy" alt="Instrument Mode: Warp Size, Shape, Width and Random pictures, the Beat Detect key, the row of 32 warp keys, the warp mixer and the notes"></picture></figure>
   <div class="trio" style="margin-top:34px">
     <div><h3>Any speed</h3><p>33, 45, 78 or 7.8, or anything from 5 to 150 turns a minute. Show it as RPM, or as BPM: a warp a beat.</p></div>
@@ -209,6 +233,12 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
     <div><h3>Belt or direct drive</h3><p>Belt sways a little, and starts and stops slowly. Direct is steady and quick.</p></div>
     <div><h3>Three cartridges</h3><p>Moving magnet is bright and a bit forward. Moving coil is open and quick, with a little more hiss. Moving iron is warm, with full mids.</p></div>
     <div><h3>33, 45 or 78</h3><p>The speed sets how often each warp and scratch comes round. The record changes size to match.</p></div>
+  </div>
+  <p style="margin:30px 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B92F26">Coming in the next update</p>
+  <div class="trio">
+    <div><h3>Belt or direct, with one key</h3><p>The key by the motor reads <b>belt drive</b> or <b>direct drive</b>. Click it to switch. On direct drive the platter's edge is dark with rows of white dots, and under the strobe lamp the row for your speed stands still when it is on speed.</p></div>
+    <div><h3>A new front</h3><p>A small <b>REV</b> key at the left, the speed in the middle with more room, and one <b>play/stop</b> key at the right that turns blue while it plays.</p></div>
+    <div><h3>A truer record</h3><p>A wider deck, a thin solid edge where a warp lifts the album, the mat darker underneath it, and lighter bands at the lead-in and the run-out.</p></div>
   </div>
   <p class="say" style="margin-top:34px">Press <b>Stop</b> and the pitch falls away as the record runs down. Press <b>Play</b> and it climbs back up. <b>Reverse</b> plays it backwards. Take hold of the record and drag it to scratch, or give it a push with the motor off.</p>
   <p class="say">You choose what the needle does. <b>Mode 1:</b> it stays on the record. <b>Mode 2:</b> Stop lifts the arm by itself, and Play sets it down again, as softly or as hard as you like.</p>
@@ -340,7 +370,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 46px;font-size:16px;color
 </main>
 <footer><div class="in"><span>SVE Turntable, made by Keith Bradshaw in Charleston, South Carolina</span><a href="forum.html">Feedback Forum</a><span>No accounts, no tracking. Sound stays on your Mac.</span><a href="index.html">Single View Effects</a></div></footer>
 <script src="tt/strips.js?3"></script>
-<script src="vn/core.js"></script><script src="tt/engine.js?5"></script><script src="tt/knobs.js?6"></script><script src="tt/instr.js?1"></script><script src="tt/deck.js?11"></script>
+<script src="vn/core.js"></script><script src="tt/engine.js?6"></script><script src="tt/knobs.js?6"></script><script src="tt/instr.js?2"></script><script src="tt/deck.js?12"></script>
 <script>
 // the Copy buttons next to the Terminal commands
 document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const c=b.closest('.cmd').querySelector('code');let ok=false;

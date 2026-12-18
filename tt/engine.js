@@ -4,7 +4,8 @@
 (function (G) {
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   // the platter's speed (1: as it plays, below 0: backwards) a moment later: winding up, slowing, turning round, or flung and running down
-  G.ttMotor = (c, on, dir, dt, fast) => {
+  G.ttMotor = (c, on, dir, dt, fast, dd) => {      // dd: direct drive, which starts, stops and turns round about three times as fast as a belt
+    if (dd) dt *= 2.8;
     if (fast && on) return c + (dir - c) * Math.min(1, dt / .11);      // just let go by a hand: the motor takes it up again at once
     const a = Math.abs(c), s = Math.sign(c); if (a > 1.001) return c - s * dt * (on ? 4 * (a - 1) + .05 : a);
     const to = on ? dir : 0, d = to - c, rate = dt / (on && (c === 0 || c * to > 0) ? .9 : on ? .6 : 1.3); return Math.abs(d) <= rate ? to : c + Math.sign(d) * rate; };
@@ -20,7 +21,7 @@
     // sec: the sections switched off on the page (true = off), in the panel's order
     set() { const s = this.sec; return { speed: this.speed, sn: s[5] ? 0 : 2.6, scratch: s[9] ? 0 : 2.2, random: 4, scrAmt: s[9] ? 0 : 2.2, scrTone: 5.5, clickSoft: 4, mr: s[6] || this.cue ? 0 : .6, subsonic: 20, popAmt: s[2] ? 0 : 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
     more() { const M = this.N - 1; this.deck.process(this.a, this.b, 64, this.set()); for (let j = 0; j < 64; j++) { this.ring[0][(this.head + j) & M] = this.a[j]; this.ring[1][(this.head + j) & M] = this.b[j]; } this.head += 64; }
-    msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec', 'bend']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
+    msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec', 'bend', 'dd']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
     render(l, r, n) {
       const sr = this.sr, kT = 1 - Math.exp(-1 / (.012 * sr)), kH = 1 - Math.exp(-1 / (.004 * sr)), M = this.N - 1, mus = this.mus, L = mus ? mus[0].length : 0;
       if (this.scr && !this.was) { this.anchor = this.pos; this.ts = this.hr = 0; }
@@ -30,7 +31,7 @@
         if (this.scr) {      // the hand: the record follows it, as the app's does
           this.ts += (this.pos - this.anchor - this.ts) * kT; this.vel += (clamp((this.ts - this.hr) / (.010 * sr), -12, 12) - this.vel) * kH; this.hr += this.vel;
         } else {
-          this.cur = G.ttMotor(this.cur, this.on, this.dir, 1 / sr, this.fast); if (this.fast && (!this.on || Math.abs(this.cur - this.dir) < .02)) this.fast = false;
+          this.cur = G.ttMotor(this.cur, this.on, this.dir, 1 / sr, this.fast, this.dd); if (this.fast && (!this.on || Math.abs(this.cur - this.dir) < .02)) this.fast = false;
           const p = Math.abs(this.cur) < 1 ? Math.sign(this.cur) * Math.pow(Math.abs(this.cur), 1.35) : this.cur; this.vel += (p - this.vel) * kH;
         }
         const av = Math.min(6, Math.abs(this.vel)); let rate = 1;

@@ -1,19 +1,20 @@
 // The big Turntable at the top of the page: the app's deck, drawn live from the same measurements (src/turntable_ui.mm), to play with. Drag the record
-// to scratch it, press reverse, stop or play, lift the needle. The box across the top holds the name; point at anything and it says what that does.
+// to scratch it, press REV or play/stop, switch belt or direct drive, lift the needle. The box across the top holds the name; point at anything and it says what that does.
 {
   const root = document.querySelector('.ttlive'); if (root && window.TT_KNOBS && window.ttMotor) {
   const INK = '30,47,107', PAPER = '#fcfcf8', TINT = '#dde2f1', TAU = 2 * Math.PI, RED = '#d3322a', touch = matchMedia('(hover: none)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const PARTS = {
-    rev: ['Reverse', 'Slows the record to a stop, turns it round and plays it backwards.'],
-    stop: ['Stop', 'The motor lets go and the record runs down: the pitch falls away to nothing. With it stopped you can still turn the record by hand, or give it a push and it spins on by itself.'],
-    play: ['Play', 'Starts the record, forwards. It winds up to speed and plays. After a reverse it slows, turns round and plays forwards again.'],
+    rev: ['REV: Reverse', 'Slows the record to a stop, turns it round and plays it backwards. Press it again and it turns round and plays forwards.'],
+    play: ['Play / Stop', 'One key. Press it and the record winds up to speed and plays. Press it again and the motor lets go: the record runs down and the pitch falls away to nothing. Stopped, you can still turn the record by hand, or give it a push and it spins on by itself.'],
+    sd: ['Speed down', 'The next speed down: 78, 45, 33.'], su: ['Speed up', 'The next speed up: 33, 45, 78.'],
+    drv: ['Belt drive or direct drive', 'Click the key for the other. Belt drive: a belt from the motor turns the platter, so it starts and stops slowly and sways a little. Direct drive: the motor is the platter, steady and quick. Its edge is dark with rows of white dots; under the strobe lamp the row for the speed you are on stands still when the record turns at exactly that speed.'],
     s0: ['Speed: 33', 'A 12-inch LP, 1.8 seconds a turn. How often the record comes round is how often each warp, scratch and pop comes back.'],
     s1: ['Speed: 45', 'A 7-inch single with the big hole, 1.33 seconds a turn.'],
     s2: ['Speed: 78', 'A 10-inch shellac, 0.77 seconds a turn.'],
     cue: ['Cue Lever', 'Lifts the tone arm off the record: a short pause, a small pop as the needle leaves, then no sound at all. Press it again and it sinks back and touches down with another.'],
     reset: ['Reset Knobs', 'In the app it puts every turntable control back where it starts and leaves the record running. Here it switches every section on, sets the speed to 33 and lowers the needle.'],
-    mod: ['Speed and Cartridge', 'How the record is turning: its speed, how long one turn takes, and whether the belt drive is on speed. Below, the cartridge on the arm, drawn large.'],
+    mod: ['Speed and Cartridge', 'How the record is turning: its speed, how long one turn takes, and and whether the deck is on speed. Below, the cartridge on the arm, drawn large.'],
     rec: ['The Record: scratch it', 'Take hold of the record and drag it back and forth: the sound goes with your hand, backwards and forwards. Hold it still and it goes quiet. Let go and the motor takes it up again.'] };
 
   // ---------- the page part: the box, the deck with its buttons, the knobs ----------
@@ -57,10 +58,10 @@
   const keyOf = el => el.dataset.p || (el.dataset.o ? 'o' + el.dataset.o : el.dataset.k), tell = el => { say(keyOf(el), textOf(el)); if (el.dataset.k) el.classList.add('at'); };
 
   // ---------- the state, and the sound ----------
-  let on = !calm, dir = 1, cue = false, sel = 0, cur = on ? 1 : 0, rot = .06, held = false, lift = 0, liftW = 0, heard = false, ctx = null, node = null, snd = null, pos = 0, grabA = 0, hv = 0, ht = 0, fast = false;
+  let on = !calm, dir = 1, cue = false, sel = 0, drive = 0, lampT = 0, cur = on ? 1 : 0, rot = .06, held = false, lift = 0, liftW = 0, heard = false, ctx = null, node = null, snd = null, pos = 0, grabA = 0, hv = 0, ht = 0, fast = false;
   const RPM = [100 / 3, 45, 78], off = Array(12).fill(false);      // off: the sections switched off
   const send = m => { if (node) node.port.postMessage(m); else if (snd) snd.msg(m); };
-  const state = () => send({ on, dir, cue, speed: sel, sec: off });
+  const state = () => send({ on, dir, cue, speed: sel, sec: off, dd: !!drive });
   function groove(sr) {      // four bars at 88: drums, an electric piano, a bass and a brass stab, all made here from sines and noise
     const beat = 60 / 88, N = Math.round(16 * beat * sr), L = new Float32Array(N), R = new Float32Array(N); let sd = 7; const rn = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 2147483648 - 1;
     const put = (t, len, pan, f) => { const s = Math.round(t * beat * sr), n = Math.round(len * sr), gl = Math.cos((pan + 1) * Math.PI / 4) * 1.2, gr = Math.sin((pan + 1) * Math.PI / 4) * 1.2; for (let i = 0; i < n; i++) { const v = f(i / sr) * Math.min(1, (n - i) / (.01 * sr)), q = (s + i) % N; L[q] += v * gl; R[q] += v * gr; } };
@@ -85,17 +86,18 @@
       try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too, as it does music
       out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running' && !heard) asleep = 0; lively(); };
       ready = (async () => { const mus = groove(ctx.sampleRate);
-        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?5'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
+        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?6'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
         catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); sp.connect(out); root._sp = sp; }
         send({ mus }); state(); if (inst && window.ttInstr && ttInstr.bend) send({ bend: off[7] ? null : ttInstr.bend() }); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
     if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!quiet) heard = true; asleep = 0; lively(); }
   function press(id) {
     if (id === 'reset') { off.fill(false); flat = 1; sel = 0; if (cue) { cue = false; liftW = .25; } root.querySelectorAll('fieldset.off').forEach(f => { f.classList.remove('off'); f.querySelector('.sw').setAttribute('aria-checked', true); }); audio(); state(); last = ''; place(); return; }
-    if (id === 'rev' || id === 'play') { on = true; dir = id === 'rev' ? -1 : 1; } else if (id === 'stop') on = false; else if (id === 'cue') { cue = !cue; liftW = .25; } else sel = +id[1];
+    if (id === 'rev') { if (on && dir < 0) dir = 1; else { on = true; dir = -1; } } else if (id === 'play') { if (on && dir > 0) on = false; else { on = true; dir = 1; } }      // REV turns it round and back; one key plays and stops
+    else if (id === 'cue') { cue = !cue; liftW = .25; } else if (id === 'drv') drive = 1 - drive; else if (id === 'sd' || id === 'su') sel = Math.max(0, Math.min(2, sel + (id === 'su' ? 1 : -1))); else sel = +id[1];
     audio(); state(); place(); }
 
   // ---------- the drawing: the app's measurements, seen from 18 degrees above ----------
-  const E = 18 * Math.PI / 180, ce = Math.cos(E), se = Math.sin(E), PW = 235, PD = 350, PH = 50, cxP = -45, czP = 178, Rp = 150, yP = PH + 26, yR = yP + 1.6, in1 = 140 / 6, XL = 241, VW = XL + 271, VT = 226, VB = 22;      // XL: from the deck's middle to the picture's left edge; the counterweight needs the room on the right
+  const E = 18 * Math.PI / 180, ce = Math.cos(E), se = Math.sin(E), PW = 272, PD = 350, PH = 50, cxP = -45, czP = 178, Rp = 150, yP = PH + 26, yR = yP + 1.6, in1 = 140 / 6, XL = 278, VW = XL + 282, VT = 226, VB = 22;      // XL: from the deck's middle to the picture's left edge; the counterweight needs the room on the right
   const c = cv.getContext('2d'); let k = 1, OX = 0, OY = 0, dpr = 1, w1 = 1;
   const P = (x, y, z) => [OX + x * k, OY - (y * ce + z * se) * k];
   const path = pts => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
@@ -106,20 +108,26 @@
   const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => (inst && window.ttInstr && ttInstr.height ? Math.min(((radius() - (sel === 0 ? 2 : 1.75) * in1) * se - 6) / ce, (h => 8 * h + 4 * h * h)(ttInstr.height(((th % 1) + 1) % 1))) : WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 9) * flat;
   const lp = (r, Rr) => (r / Rr) * (r / Rr);      // how much of the warp reaches radius r: none at the label, all of it at the rim
   const radius = () => [6, 3.5, 5][sel] * in1;
-  const spot = { rev: [-112, 0], stop: [0, 1], play: [112, 2] }, lit = () => !on ? 1 : dir < 0 ? 0 : 2;
+  // the front, as the app has it (Dec 18): a small REV at the left, the speed in the middle with more room, PLAY / STOP at the right
+  const fX0 = -PW + 9, fG = 10, fT = 2 * PW - 18 - 2 * fG, fR = .12 * fT, fS = .58 * fT, fW = fT - fR - fS, xa = fX0 + fR + fG, xb = xa + fS;
+  const spot = { rev: [fX0 + fR / 2, fR / 2 - 3, 0], play: [fX0 + fR + fS + 2 * fG + fW / 2, fW / 2 - 3, 2] }, lit = () => !on ? -1 : dir < 0 ? 0 : 2;
+  const SPD = { win: [xa + 3, xa + 74], sl: [xa + 86, xb - 116], key: s => [xb - 106 + s * 34, xb - 106 + s * 34 + 31] };
+  const pillAt = () => { const px = -PW + 35, pz = PD - 30, a = P(px, PH + 13 + 3.6 + 8, pz), w = (drive ? 66 : 54) * k; return [a[0] + 18 * k, a[1] - 4 * k, w, 14 * k]; };
   const marks = [.08, .23, .41, .57, .77, .9];
   function place() {      // the real buttons, laid over the drawn ones, so fingers, keys and screen readers all find them
     const b = cv.getBoundingClientRect(), W = b.width, H = b.height; if (!W) return; const pc = (x0, y0, x1, y1) => `left:${x0 / W * 100}%;top:${y0 / H * 100}%;width:${(x1 - x0) / W * 100}%;height:${(y1 - y0) / H * 100}%`;
     const q = (id, n, a, z, g = 0, more = 0, less = 0) => bt(id, n, pc(Math.min(a[0], z[0]) - g, Math.min(a[1], z[1]) - g - more, Math.max(a[0], z[0]) + g, Math.max(a[1], z[1]) + g + less)); const h = [];
-    for (const [id, [x]] of Object.entries(spot)) h.push(q(id, { rev: 'Reverse', stop: 'Stop', play: 'Play' }[id], P(x - 44, 44, 0), P(x + 44, 4, 0), 2));
-    for (let s = 0; s < 3; s++) { const x0 = -PW + 12 + s * 32; h.push(q('s' + s, ['33', '45', '78'][s] + ' rpm', P(x0 - 2, PH, 46), P(x0 + 30, PH, 4), 0, touch ? 18 : 0, touch ? 7 : 0)); }
+    for (const [id, [x, hw]] of Object.entries(spot)) h.push(q(id, { rev: 'Reverse', play: on && dir > 0 ? 'Stop' : 'Play' }[id], P(x - hw - 3, 44, 0), P(x + hw + 3, 4, 0), 2));
+    for (let s = 0; s < 3; s++) { const [x0, x1] = SPD.key(s); h.push(q('s' + s, ['33', '45', '78'][s] + ' rpm', P(x0, 42, 0), P(x1, 8, 0), 1)); }
+    h.push(q('sd', 'Speed down', P(SPD.win[0], 42, 0), P(SPD.win[0] + 14, 8, 0), 1)); h.push(q('su', 'Speed up', P(SPD.win[1] - 14, 42, 0), P(SPD.win[1], 8, 0), 1));
+    { const [x, y, w, hh] = pillAt(); h.push(q('drv', drive ? 'Direct drive: switch to belt drive' : 'Belt drive: switch to direct drive', [x, y], [x + w, y + hh], 2)); }
     h.push(q('reset', 'Reset knobs', P(138, PH, 172), P(222, PH, 140), 1, touch ? 10 : 0, touch ? 6 : 0));
     h.push(q('cue', cue ? 'Cue lever: up' : 'Cue lever: down', P(PW - 52, PH + 16, 62), P(PW - 2, PH, 6), 1));
     const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null; bts.innerHTML = h.join(''); if (f) { const e = bts.querySelector(`[data-p="${f}"]`); if (e) e.focus({ preventScroll: true }); } }
   function size() { const W = cv.clientWidth; if (!W) return; dpr = Math.min(2.5, devicePixelRatio || 1); k = W / VW; const H = (VT + VB) * k; cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); OX = XL * k; OY = VT * k; w1 = Math.max(.8, Math.min(1.7, k * .62)); place(); last = ''; }
   let last = '';
   function draw() {
-    const key = [rot.toFixed(5), lift.toFixed(3), on, dir, sel, cue, cv.width, cur === 0, held, Math.abs(cur) < .98].join(); if (key === last) return; last = key;
+    const strobe = drive && (held || cur !== 0), key = [rot.toFixed(5), lift.toFixed(3), on, dir, sel, cue, cv.width, cur === 0, held, Math.abs(cur) < .98, drive, strobe ? lampT.toFixed(3) : ''].join(); if (key === last) return; last = key;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.lineCap = c.lineJoin = 'round';
     for (const fx of [-PW + 34, PW - 34]) { const r = 26, z = 34; ell(fx, -18, z, r * .88); fill(PAPER); ink(1); pl([[fx - r, 0, z], [fx + r, 0, z], [fx + r * .88, -18, z], [fx - r * .88, -18, z]]); fill(PAPER); seg(P(fx - r, 0, z), P(fx - r * .88, -18, z), 1); seg(P(fx + r, 0, z), P(fx + r * .88, -18, z), 1);
       for (let q = 1; q < 4; q++) { const e = P(fx, -18 * q / 4, z), rr = r * (1 - .03 * q); c.beginPath(); c.ellipse(e[0], e[1], rr * k, rr * se * k, 0, 0, Math.PI); ink(.6, .45); } }
@@ -127,9 +135,9 @@
     for (let q = 0; q < 9; q++) { c.beginPath(); for (let x = -PW + 2; x <= PW - 2; x += 9) { const e = P(x, 5 + q * 4.6 + 1.4 * Math.sin(x * .02 + q * 1.7) + .7 * Math.sin(x * .051 + q), 0); x < -PW + 3 ? c.moveTo(...e) : c.lineTo(...e); } ink(.5, .22); }
     seg(P(-PW + 4, PH - 3, 0), P(PW - 4, PH - 3, 0), .6, .4);
     // belt drive: a belt goes round behind the capstan and round the platter, ribs and marks turning with the record
-    const runR = belted(); runR.back();
-    { const t = P(cxP, yP, czP); c.beginPath(); for (let q = 0; q <= 72; q++) c.lineTo(...P(cxP - Rp * Math.cos(Math.PI * q / 72), PH + 2, czP - Rp * Math.sin(Math.PI * q / 72))); c.lineTo(t[0] + Rp * k, t[1]); c.lineTo(t[0] - Rp * k, t[1]); c.closePath(); fill(PAPER); ink(1.1); }
-    runR.edge();
+    const runR = belted(); if (!drive) runR.back();
+    { const t = P(cxP, yP, czP); c.beginPath(); for (let q = 0; q <= 72; q++) c.lineTo(...P(cxP - Rp * Math.cos(Math.PI * q / 72), PH + 2, czP - Rp * Math.sin(Math.PI * q / 72))); c.lineTo(t[0] + Rp * k, t[1]); c.lineTo(t[0] - Rp * k, t[1]); c.closePath(); fill(drive ? '#26305a' : PAPER); ink(1.1); }
+    if (!drive) runR.edge(); else dots(strobe);
     ell(cxP, yP, czP, Rp); fill(PAPER); ink(1.1);
     // the record: warped, its grooves, its label turning
     const Rr = radius(), Lr = (sel === 0 ? 2 : 1.75) * in1, o = P(cxP, yR, czP);
@@ -137,22 +145,27 @@
     { const Rm = Rp - 3; ell(cxP, yP + .2, czP, Rm); fill('#dde1eb'); ink(.8, .55); for (const f of [.93, .71, .47, .26]) { const r = Rm * f, q = P(cxP, yP + .2, czP); c.beginPath(); c.ellipse(q[0], q[1], r * k, r * se * k, 0, 0, TAU); ink(.9, .3); c.beginPath(); c.ellipse(q[0], q[1], (r + .8) * k, (r + .8) * se * k, 0, 0, TAU); c.strokeStyle = 'rgba(255,255,250,.85)'; c.lineWidth = .8 * w1; c.stroke(); } }
     // the record as a sheet of little pieces, drawn back to front: where a warp lifts the near edge past the eye's angle you see its dark underside,
     // and under it the mat in shadow, darkest where the record comes down to touch it, lighter where the gap is wide and the light gets in
-    const NA = 120, rr = [Lr]; for (let r = Lr + 9; r < Rr - 1; r += 5.6) rr.push(r); rr.push(Rr); const NR = rr.length - 1;
+    const NA = 120, rr = [Lr, Lr + 7]; for (let r = Lr + 12.6; r < Rr - 6; r += 5.6) rr.push(r); rr.push(Rr - 4, Rr); const NR = rr.length - 1;      // the run-out by the label and the lead-in at the edge are bands of their own
     const hw = []; for (let q = 0; q <= NA; q++) hw.push(warpAt(q / NA + rot)); const lift3 = (r, q) => lp(r, Rr) * hw[q % NA];
     const at3 = (r, q, h) => { const a = TAU * q / NA; return [cxP + r * Math.cos(a), yR + h, czP + r * Math.sin(a)]; };
-    { const sh = (r, q) => { const g = lift3(Math.min(r, Rr), q) + 1.6; return .14 + .45 * Math.exp(-g / 7); };
-      for (let q = 0; q < NA; q++) { if (Math.max(hw[q], hw[q + 1]) < .4) { pl([at3(Rr - 1, q, -1.6), at3(Rr + 3.5, q, -1.6), at3(Rr + 3.5, q + 1, -1.6), at3(Rr - 1, q + 1, -1.6)]); fill(`rgba(${INK},.12)`); continue; }
-        for (let j = 0; j <= NR; j++) { const r0 = j < NR ? rr[j] : Rr, r1 = j < NR ? rr[j + 1] : Rr + 3.5; pl([at3(r0, q, -1.6), at3(r1, q, -1.6), at3(r1, q + 1, -1.6), at3(r0, q + 1, -1.6)]); fill(`rgba(${INK},${(sh(r0, q) + sh(r1, q + 1)) / 2 * (j < NR ? 1 : .4)})`); } } }
+    // (app, Dec 18) under the album the mat is darker, and darker still toward the middle: solid colours, so the pieces show no seams
+    { const mat = t => `rgb(${[221, 225, 235].map((p, i) => Math.round(p + ([30, 47, 107][i] - p) * t)).join()})`, sh = (r, q) => { const g = lift3(Math.min(r, Rr), q) + 1.6; return Math.min(.85, .22 + .3 * (1 - (r - Lr) / (Rr - Lr)) + .3 * Math.exp(-g / 7)); }; let any = false;
+      for (let q = 0; q < NA; q++) { if (Math.max(hw[q], hw[q + 1]) < .4) { pl([at3(Rr - 1, q, -1.6), at3(Rr + 3.5, q, -1.6), at3(Rr + 3.5, q + 1, -1.6), at3(Rr - 1, q + 1, -1.6)]); fill(`rgba(${INK},.12)`); continue; } any = true;
+        for (let j = 0; j <= NR; j++) { const r0 = j < NR ? rr[j] : Rr, r1 = j < NR ? rr[j + 1] : Rr + 3.5, t = (sh(r0, q) + sh(Math.min(r1, Rr), q + 1)) / 2; pl([at3(r0, q, -1.6), at3(r1, q, -1.6), at3(r1, q + 1, -1.6), at3(r0, q + 1, -1.6)]); if (j < NR) { c.fillStyle = c.strokeStyle = mat(t); c.lineWidth = .7; c.fill(); c.stroke(); } else fill(`rgba(${INK},${t * .4})`); } }
+      if (any) { const q = P(cxP, yP + .2, czP), Rm = Rp - 3; for (const f of [.93, .71, .47, .26]) { const r = Rm * f; c.beginPath(); c.ellipse(q[0], q[1], r * k, r * se * k, 0, 0, TAU); ink(.7, .3); c.beginPath(); c.ellipse(q[0], q[1], (r + .8) * k, (r + .8) * se * k, 0, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .6 * w1; c.stroke(); } } }
     const bits = [], dep = p => p[2] * ce - p[1] * se, area = t => (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1]);
     for (let q = 0; q < NA; q++) for (let j = 0; j < NR; j++) { const w = [at3(rr[j], q, lift3(rr[j], q)), at3(rr[j + 1], q, lift3(rr[j + 1], q)), at3(rr[j + 1], q + 1, lift3(rr[j + 1], q + 1)), at3(rr[j], q + 1, lift3(rr[j], q + 1))];
       const fl = [at3(rr[j], q, 0), at3(rr[j + 1], q, 0), at3(rr[j + 1], q + 1, 0)].map(p => P(...p)), s = w.map(p => P(...p)), under = area(s.slice(0, 3)) * area(fl) < 0;
-      bits.push({ d: (dep(w[0]) + dep(w[2])) / 2, s, under, edge: j === NR - 1, groove: j > 0, h: (w[1][1] - yR), q, j }); }
+      bits.push({ d: (dep(w[0]) + dep(w[2])) / 2, s, under, edge: j === NR - 1, band: j === 0 || j === NR - 1, groove: j > 0, h: (w[1][1] - yR), q, j });
+      // (app, Dec 18) the album's own edge where a warp lifts it at the front: thin and solid, about 1.4 mm
+      if (j === NR - 1 && hw[q] > .6 && hw[(q + 1) % NA] > .6 && Math.sin(TAU * (q + .5) / NA) < 0) { const lo = [w[2], w[1]].map(p => [p[0], p[1] - 1.4, p[2]]); bits.push({ d: (dep(w[0]) + dep(w[2])) / 2 - .0005, rim: [w[1], w[2], ...lo].map(p => P(...p)) }); } }
     // the scratch marks ride on the record, up and over the warps, hidden when that bit of it faces away
     { const grid = new Map(bits.map(b => [b.q * 99 + b.j, b])); marks.forEach((m, i) => { const a = TAU * m, r = Lr + 14 + (Rr - Lr - 30) * ((i * .37 + .2) % 1), e = [[r, a], [r + 11, a + .05]].map(([r, a]) => { const A = -(a + TAU * rot), t = ((A / TAU + rot) % 1 + 1) % 1; return [cxP + r * Math.cos(A), yR + .3 + lp(r, Rr) * warpAt(A / TAU + rot), czP + r * Math.sin(A)]; });
       const A = -(a + TAU * rot), q = Math.floor((((A / TAU) % 1) + 1) % 1 * NA) % NA; let j = 0; while (j < NR - 1 && rr[j + 1] < r + 5) j++; const b = grid.get(q * 99 + j); if (b && !b.under) bits.push({ d: b.d - .001, mark: e.map(p => P(...p)) }); }); }
     bits.sort((a, b) => b.d - a.d); const mid = czP * ce - yR * se;
     const mix = t => `rgb(${[252, 252, 248].map((p, i) => Math.round(p + ([30, 47, 107][i] - p) * t)).join()})`;
-    const piece = b => { if (b.mark) { seg(b.mark[0], b.mark[1], 1.1, .6); return; } path(b.s); c.fillStyle = b.under ? mix(.5 + .18 * Math.max(0, 1 - b.h / 22)) : '#eceef5'; c.fill(); c.strokeStyle = c.fillStyle; c.lineWidth = .7; c.stroke();
+    const piece = b => { if (b.mark) { seg(b.mark[0], b.mark[1], 1.1, .6); return; } if (b.rim) { path(b.rim); c.fillStyle = c.strokeStyle = '#4a5378'; c.lineWidth = .6; c.fill(); c.stroke(); seg(b.rim[2], b.rim[3], .7, .6); return; }
+      path(b.s); c.fillStyle = b.under ? mix(.5 + .18 * Math.max(0, 1 - b.h / 22)) : b.band ? '#f1f3f9' : '#e6e9f1'; c.fill(); c.strokeStyle = c.fillStyle; c.lineWidth = .7; c.stroke();
       if (b.under) { c.beginPath(); c.moveTo(...b.s[1]); c.lineTo(...b.s[2]); ink(b.edge ? 1.3 : .4, b.edge ? .95 : .25); return; }
       if (b.groove || b.edge) { c.beginPath(); c.moveTo(...b.s[1]); c.lineTo(...b.s[2]); ink(b.edge ? 1.3 : .5, b.edge ? .92 : .3); } };
     const back = bits.filter(b => b.d >= mid), front = bits.filter(b => b.d < mid); back.forEach(piece);
@@ -163,20 +176,39 @@
     c.beginPath(); c.moveTo(-Lr * .72, 0); c.lineTo(-9, 0); c.moveTo(9, 0); c.lineTo(Lr * .72, 0); c.strokeStyle = `rgba(${INK},.4)`; c.lineWidth = .7; c.stroke(); if (sel === 1) { c.beginPath(); c.arc(0, 0, .75 * in1, 0, TAU); c.fillStyle = '#e3e6f0'; c.fill(); c.strokeStyle = `rgba(${INK},.8)`; c.stroke(); }
     c.restore(); { const a = P(cxP, yR, czP), b = P(cxP, yR + 6, czP), r = 2.6 * k; c.beginPath(); c.rect(a[0] - r, b[1], 2 * r, a[1] - b[1]); fill(PAPER); seg([a[0] - r, a[1]], [a[0] - r, b[1]], .9); seg([a[0] + r, a[1]], [a[0] + r, b[1]], .9); ell(cxP, yR + 6, czP, 2.6); fill(PAPER); ink(.9); }
     front.forEach(piece);
+    if (drive) {      // the strobe lamp at the platter's front left, its light falling on the dots
+      const lA = 228 * Math.PI / 180, lx = cxP + (Rp + 26) * Math.cos(lA), lz = czP + (Rp + 26) * Math.sin(lA), b = P(lx, PH, lz), tp = P(lx, PH + 28, lz);
+      if (strobe) for (let q = -2; q <= 2; q++) { const a = lA + Math.PI + q * .12; seg([tp[0], tp[1] + 3], P(lx + 30 * Math.cos(a), PH + 16, lz + 30 * Math.sin(a)), .6, .35); }
+      c.beginPath(); c.rect(b[0] - 7 * k, tp[1], 14 * k, b[1] - tp[1]); fill(PAPER); ink(1); ell(lx, PH + 28, lz, 7); fill(strobe ? '#fff7d6' : PAPER); ink(1); txt('strobe lamp', [b[0] - 10 * k, b[1] - 5 * k], 8.5, 'right', .7, 'halo'); }
+    { const [x, y, w, hh] = pillAt(); c.beginPath(); c.roundRect(x, y, w, hh, 4 * k); fill('#fff'); ink(1.1); txt(drive ? 'direct drive' : 'belt drive', [x + w / 2, y + hh / 2], 9.5, 'center', 1); }
     // the red button in front of the arm rest
     pl([[138, PH, 140], [222, PH, 140], [222, PH, 172], [138, PH, 172]]); fill(RED); c.strokeStyle = '#6e1612'; c.lineWidth = 1.3 * w1; c.stroke(); txt('reset knobs', P(180, PH, 156), 9, 'center', 1, '#fff');
-    // the speed buttons and the cue lever
-    ['33', '45', '78'].forEach((s, i) => { const x0 = -PW + 12 + i * 32, w = 25, z = 12, d = 26; pl([[x0, PH, z], [x0 + w, PH, z + .6], [x0 + w, PH, z + d], [x0, PH, z + d - .5]]); fill(i === sel ? TINT : PAPER); ink(i === sel ? 1.4 : .9, i === sel ? 1 : .6); txt(s, P(x0 + w / 2, PH, z + d / 2), 11, 'center', i === sel ? 1 : .75); });
+    // the cue lever
     { const px = PW - 28, a = cue ? 54 : 24, b = P(px, PH, a), t = P(px, PH + 13, a); pl([[px - 3, PH, 12], [px + 3, PH, 12], [px + 3, PH, 66], [px - 3, PH, 66]]); fill('#e9ecf6'); ink(.8); seg(b, t, 2.6); c.beginPath(); c.roundRect(t[0] - 12 * k, t[1] - 2.6 * k, 24 * k, 5.2 * k, 2); fill(PAPER); ink(1.2); txt(cue ? 'up' : 'cue', P(px - 22, PH, 14), 9, 'center', .75); }
-    // reverse, stop, play: set into the front, on its plane. A key standing out shows its top, the one pressed in shows the sill of its opening
-    Object.entries(spot).forEach(([id, [x, i]]) => { const L = i === lit(), hw = 41, y0 = 7, y1 = 41, zf = L ? 12 : -5, fy = L ? y0 - 3 : y0, hole = [[x - hw - 3, y0 - 3, 0], [x + hw + 3, y0 - 3, 0], [x + hw + 3, y1 + 3, 0], [x - hw - 3, y1 + 3, 0]];
+    { // THE SPEED, in the middle: the number with arrows either side, a slider with the three speeds marked, and the three keys
+      const y0 = 4, y1 = 46, ym = (y0 + y1) / 2; pl([[xa, y0, 0], [xb, y0, 0], [xb, y1, 0], [xa, y1, 0]]); fill('#d3d8e8'); ink(1.1);
+      const [w0, w1x] = SPD.win; pl([[w0, y0 + 4, 0], [w1x, y0 + 4, 0], [w1x, y1 - 4, 0], [w0, y1 - 4, 0]]); fill('#fff'); ink(1);
+      for (const sg of [-1, 1]) { const g = P(sg < 0 ? w0 + 7 : w1x - 7, ym, 0), m = 3.4 * k; c.beginPath(); c.moveTo(g[0] + sg * m, g[1]); c.lineTo(g[0] - sg * m * .8, g[1] - m * 1.3); c.lineTo(g[0] - sg * m * .8, g[1] + m * 1.3); c.closePath(); fill(`rgba(${INK},.85)`); }
+      txt(['33.3', '45', '78'][sel], P((w0 + w1x) / 2, ym + 4, 0), 17, 'center', 1); txt('RPM', P((w0 + w1x) / 2, ym - 10, 0), 8, 'center', .6);
+      const [s0, s1] = SPD.sl, xAt = v => s0 + (s1 - s0) * (v - 5) / 145; pl([[s0, ym - .9, 0], [s1, ym - .9, 0], [s1, ym + .9, 0], [s0, ym + .9, 0]]); fill('#fff'); ink(.9);
+      for (const m of [7.8, 100 / 3, 45, 78]) seg(P(xAt(m), y0 + 5, 0), P(xAt(m), ym - 4, 0), .8, .5);
+      { const hx = xAt(RPM[sel]); pl([[hx - 3.2, ym - 8, 0], [hx + 3.2, ym - 8, 0], [hx + 3.2, ym + 8, 0], [hx - 3.2, ym + 8, 0]]); fill(PAPER); ink(1.3); seg(P(hx, ym - 4.5, 0), P(hx, ym + 4.5, 0), 1, .8); }
+      for (let i = 0; i < 3; i++) { const [x0, x1] = SPD.key(i), L = i === sel; pl([[x0, 8, 0], [x1, 8, 0], [x1, 42, 0], [x0, 42, 0]]); fill(L ? TINT : PAPER); ink(L ? 1.3 : .9, L ? 1 : .7); txt(['33', '45', '78'][i], P((x0 + x1) / 2, 25, 0), 13, 'center', L ? 1 : .7); } }
+    // REV and PLAY / STOP: set into the front, on its plane. A key standing out shows its top, the one pressed in shows the sill of its opening
+    Object.entries(spot).forEach(([id, [x, hw, i]]) => { const L = i === lit(), y0 = 7, y1 = 41, zf = L ? 12 : -5, fy = L ? y0 - 3 : y0, hole = [[x - hw - 3, y0 - 3, 0], [x + hw + 3, y0 - 3, 0], [x + hw + 3, y1 + 3, 0], [x - hw - 3, y1 + 3, 0]];
       pl(hole); fill(L ? '#aeb6d2' : '#d3d8e8'); ink(1.1); c.save(); if (L) { pl(hole); c.clip(); pl([[x - hw - 3, y0 - 3, 0], [x + hw + 3, y0 - 3, 0], [x + hw + 3, y0 - 3, zf], [x - hw - 3, y0 - 3, zf]]); fill(PAPER); ink(.7, .7); } else { pl([[x - hw, y1, 0], [x + hw, y1, 0], [x + hw, y1, zf], [x - hw, y1, zf]]); fill(PAPER); ink(.9); }
-      pl([[x - hw, fy, zf], [x + hw, fy, zf], [x + hw, y1, zf], [x - hw, y1, zf]]); fill(L ? TINT : PAPER); ink(1.3);
-      const g = P(x - hw * .56, (y0 + y1) / 2, zf), m = 7.5 * k; c.beginPath(); if (i === 1) c.rect(g[0] - m * .85, g[1] - m * .81, m * 1.7, m * 1.62); else { const d = i ? 1 : -1; c.moveTo(g[0] + d * m * 1.1, g[1]); c.lineTo(g[0] - d * m * .8, g[1] - m * ce); c.lineTo(g[0] - d * m * .8, g[1] + m * ce); c.closePath(); } if (L) fill(`rgb(${INK})`); ink(1.3); txt(['reverse', 'stop', 'play'][i], P(x + hw * .26, (y0 + y1) / 2, zf), 14, 'center', L ? 1 : .85); c.restore(); });
+      const blue = i === 2 && L; pl([[x - hw, fy, zf], [x + hw, fy, zf], [x + hw, y1, zf], [x - hw, y1, zf]]); fill(blue ? '#7186bf' : L ? TINT : PAPER); ink(1.3);      // play/stop turns blue while it plays
+      const g = P(x - hw * .56, (y0 + y1) / 2, zf), m = 6 * k; c.beginPath(); { const d = i ? 1 : -1; c.moveTo(g[0] + d * m * 1.1, g[1]); c.lineTo(g[0] - d * m * .8, g[1] - m * ce); c.lineTo(g[0] - d * m * .8, g[1] + m * ce); c.closePath(); }
+      if (blue) fill('#fff'); else if (i === 2 && !on) fill(RED); else if (L) fill(`rgb(${INK})`); ink(1.3); txt(i ? 'play/stop' : 'REV', P(x + hw * (i ? .26 : .3), (y0 + y1) / 2, zf), i ? 14 : 12, 'center', L ? 1 : .85, blue ? '#fff' : null); c.restore(); });
     arm();
     side();
   }
 
+  function dots(lamp) {      // DIRECT DRIVE: three rows of white dots on the dark edge, 33, 45 and 78 from the top. Under the lamp's flashes (100 a second) the row for the speed it is on stands still
+    const N = [180, 133, 77], lA = 228 * Math.PI / 180;
+    for (let row = 0; row < 3; row++) { const yy = yP - 5 - row * 6.5, ph = lamp ? (((rot * N[row] - 100 * lampT) % 1) + 1) % 1 : rot * N[row];
+      for (let j = 0; j < N[row]; j++) { const a = TAU * (j - ph) / N[row], sz = -Math.sin(a); if (sz < .12) continue; const q = P(cxP + Rp * Math.cos(a), yy, czP + Rp * Math.sin(a)); let d = a - lA; d -= TAU * Math.round(d / TAU); const lt = lamp ? Math.exp(-d * d / .35) : 0;
+        c.beginPath(); if (row === sel && lt > .15) { c.ellipse(q[0], q[1], 1.1 * sz * k, .85 * k, 0, 0, TAU); c.fillStyle = `rgba(255,255,255,${.35 + .65 * lt})`; } else { c.ellipse(q[0], q[1], .9 * sz * k, .5 * k, 0, 0, TAU); c.fillStyle = `rgba(255,255,255,${(row === sel ? .45 : .3) * sz + (lamp ? 0 : .15)})`; } c.fill(); } } }
   function belted() {      // the capstan and the belt, after the app's
     const px = -PW + 35, pz = PD - 30, pr = 14, yb = PH + 13, bh = 3.6, hb = bh * ce * k, dx = px - cxP, dz = pz - czP, L = Math.hypot(dx, dz), th = Math.atan2(dz, dx), al = Math.acos((Rp - pr) / L), tA = [th + al, th - al], near = Math.sin(tA[0]) < Math.sin(tA[1]) ? 0 : 1, turn = rot * TAU;
     const run = e => { const a = P(px + (pr + 1.2) * Math.cos(tA[e]), yb, pz + (pr + 1.2) * Math.sin(tA[e])), b = P(cxP + (Rp + .8) * Math.cos(tA[e]), yb, czP + (Rp + .8) * Math.sin(tA[e])), tx = e === near ? 1.1 * k : 0;
@@ -187,7 +219,7 @@
       back() { ell(px, PH, pz, pr + 8); fill(PAPER); ink(.9, .7); wrap(tA[1], Math.min(Math.PI, tA[0])); run(1 - near);
         const t = P(px, yb + bh + 6, pz), pts = [[t[0] - pr * k, t[1]]]; for (let i = 0; i <= 16; i++) pts.push(P(px - pr * Math.cos(Math.PI * i / 16), PH, pz - pr * Math.sin(Math.PI * i / 16))); pts.push([t[0] + pr * k, t[1]]); path(pts); fill(PAPER); ink(1);
         if (tA[0] > Math.PI) wrap(Math.PI, tA[0]); ell(px, yb + bh + 6, pz, pr + 2.5); fill(PAPER); ink(.9); ell(px, yb + bh + 8, pz, pr + 2.5); fill(PAPER); ink(1);
-        const q = P(px, yb + bh + 8, pz), sa = -turn * (Rp / pr); seg(q, [q[0] + pr * k * .9 * Math.cos(sa), q[1] + pr * se * k * .9 * Math.sin(sa)], .9, .7); ell(px, yb + bh + 8, pz, 2.2); fill(`rgba(${INK},.8)`); txt('motor', [t[0] + (pr + 8) * k, t[1] - 7 * k], 9.5, 'left', .65); },
+        const q = P(px, yb + bh + 8, pz), sa = -turn * (Rp / pr); seg(q, [q[0] + pr * k * .9 * Math.cos(sa), q[1] + pr * se * k * .9 * Math.sin(sa)], .9, .7); ell(px, yb + bh + 8, pz, 2.2); fill(`rgba(${INK},.8)`); },
       edge() { const b0 = Math.max(Math.PI, tA[near]), u = [], d = []; for (let q = 0; q <= 72; q++) { const a = b0 + (TAU - b0) * q / 72; u.push(P(cxP + (Rp + .8) * Math.cos(a), yb + bh, czP + (Rp + .8) * Math.sin(a))); d.push(P(cxP + (Rp + .8) * Math.cos(a), yb - bh, czP + (Rp + .8) * Math.sin(a))); }
         path([...u, ...d.slice().reverse()]); fill(TINT); for (const l of [u, d]) { c.beginPath(); l.forEach(q => c.lineTo(q[0], q[1])); ink(1); }
         for (let j = 0; j < 120; j++) { const a = TAU * (j / 120 - rot), z = -Math.sin(a); if (z < .1 || (Math.cos(a) < 0 && z < -Math.sin(b0) + .03)) continue; const m = P(cxP + (Rp + .8) * Math.cos(a), yb - bh + 1, czP + (Rp + .8) * Math.sin(a)), n = P(cxP + (Rp + .8) * Math.cos(a), yb + bh - 1, czP + (Rp + .8) * Math.sin(a)); seg([m[0] - .9 * z, m[1]], [n[0] + .9 * z, n[1]], .55, .45 * z); }
@@ -220,7 +252,7 @@
     seg(P(bx + 22, PH, bz - 78), P(bx + 22, aY - 8, bz - 78), 1); { const q = P(bx + 22, aY - 8, bz - 78); seg([q[0] - 4 * k, q[1]], [q[0] + 4 * k, q[1]], 1); } }
 
   const sayEl = root.querySelector('.ttside .say'); let saying = '';
-  function side() { const t = held ? 'by hand' : on ? (cur * dir < 0 ? 'turning round' : Math.abs(cur) < .98 ? 'starting' : dir < 0 ? 'in reverse' : 'playing') : cur ? 'stopping' : 'stopped', h = `<b>${['33 1/3', '45', '78'][sel]} rpm · ${t}</b>one turn = ${(60 / RPM[sel]).toFixed(2)} s<br>belt drive: on speed`; if (h !== saying) sayEl.innerHTML = saying = h;
+  function side() { const t = held ? 'by hand' : on ? (cur * dir < 0 ? 'turning round' : Math.abs(cur) < .98 ? 'starting' : dir < 0 ? 'in reverse' : 'playing') : cur ? 'stopping' : 'stopped', h = `<b>${['33 1/3', '45', '78'][sel]} rpm · ${t}</b>one turn = ${(60 / RPM[sel]).toFixed(2)} s<br>${drive ? (on && !held && Math.abs(cur - dir) < .02 ? 'strobe: standing still' : 'strobe: drifting') : 'belt drive: on speed'}`; if (h !== saying) sayEl.innerHTML = saying = h;
   }
 
   // ---------- the hand ----------
@@ -257,8 +289,8 @@
   let t0 = 0, seen = false;
   function tick(t) {
     const dt = Math.min(.1, (t - t0) / 1000 || 0); t0 = t; requestAnimationFrame(tick); if (!seen) return;
-    if (!held) { cur = window.ttMotor(cur, on, dir, dt, fast); if (fast && (!on || Math.abs(cur - dir) < .02)) fast = false; const s = Math.abs(cur) < 1 ? Math.sign(cur) * Math.abs(cur) ** 1.35 : cur, rev = RPM[sel] / 60 * s; rot = (rot + rev * dt + 10) % 1; }
-    if (liftW > 0) liftW -= dt; else if (cue) lift = Math.min(1, lift + dt / .9); else lift = Math.max(0, lift - dt * (.25 + .75 * lift) / .8);
+    if (!held) { cur = window.ttMotor(cur, on, dir, dt, fast, drive); if (fast && (!on || Math.abs(cur - dir) < .02)) fast = false; const s = Math.abs(cur) < 1 ? Math.sign(cur) * Math.abs(cur) ** 1.35 : cur, rev = RPM[sel] / 60 * s; rot = (rot + rev * dt + 10) % 1; }
+    lampT = (lampT + dt) % 1000; if (liftW > 0) liftW -= dt; else if (cue) lift = Math.min(1, lift + dt / .9); else lift = Math.max(0, lift - dt * (.25 + .75 * lift) / .8);
     if (ctx && ctx.state === 'running' && !held && cur === 0 && !on) { asleep += dt; if (asleep > 2) ctx.suspend(); } else if (ctx && (on || held)) asleep = 0;
     draw(); }
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen && heard && on) { on = false; state(); last = ''; } }).observe(root); else seen = true;      // scrolled away: the record runs down
