@@ -103,7 +103,7 @@
   const ell = (x, y, z, r) => { const q = P(x, y, z); c.beginPath(); c.ellipse(q[0], q[1], r * k, r * se * k, 0, 0, TAU); }, seg = (a, b, w, o) => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); ink(w, o); };
   const txt = (s, q, size, al = 'center', a = 1, col) => { c.font = `${size * k}px "Patrick Hand",Noteworthy,cursive`; c.textAlign = al; c.textBaseline = 'middle'; if (col === 'halo') { c.strokeStyle = PAPER; c.lineWidth = 4 * w1; c.strokeText(s, q[0], q[1]); col = null; } c.fillStyle = col || `rgba(${INK},${a})`; c.fillText(s, q[0], q[1]); };
   let flat = 1;      // 1 warped as drawn, 0 flat: the WARPS section switched off
-  const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => (inst && window.ttInstr && ttInstr.height ? (h => 8 * h + 4 * h * h)(ttInstr.height(((th % 1) + 1) % 1)) : WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 9) * flat;
+  const WARP = [[.13, 1, .085], [.62, .55, .06]], warpAt = th => (inst && window.ttInstr && ttInstr.height ? Math.min(((radius() - (sel === 0 ? 2 : 1.75) * in1) * se - 6) / ce, (h => 8 * h + 4 * h * h)(ttInstr.height(((th % 1) + 1) % 1))) : WARP.reduce((h, [p, g, s]) => { let d = th - p; d -= Math.round(d); return h + g * Math.exp(-.5 * d * d / (s * s)); }, 0) * 9) * flat;
   const lp = (r, Rr) => (r / Rr) * (r / Rr);      // how much of the warp reaches radius r: none at the label, all of it at the rim
   const radius = () => [6, 3.5, 5][sel] * in1;
   const spot = { rev: [-112, 0], stop: [0, 1], play: [112, 2] }, lit = () => !on ? 1 : dir < 0 ? 0 : 2;
