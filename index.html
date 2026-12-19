@@ -35,8 +35,8 @@ nav b{font-weight:400;font-size:26px;letter-spacing:-.03em;margin-right:auto}
 .hero{background:radial-gradient(60% 55% at 50% 42%,#5b3716 0,#23190f 45%,var(--bg) 100%);transition:background .5s}
 .show{--h:min((100vw - 24px) / 1.776,100vh - 96px);height:var(--h);margin:0 12px;padding-bottom:20px;box-sizing:content-box;display:grid;grid-template:100%/100%;place-items:center}
 @supports(height:1svh){.show{--h:min((100vw - 24px) / 1.776,100svh - 96px)}}
-.show img,.show video{grid-area:1/1;display:block;width:min(100%,var(--h) * var(--a));height:auto;aspect-ratio:var(--a);border-radius:clamp(6px,1vw,16px);box-shadow:0 12px 40px #000a;opacity:0;transition:opacity .2s .18s,filter .4s}.show .on{opacity:1;z-index:1;transition:opacity .2s,filter .4s}
-.off .show img,.off .show video{filter:brightness(.22)}
+.show img,.show video,.show canvas{grid-area:1/1;display:block;width:min(100%,var(--h) * var(--a));height:auto;aspect-ratio:var(--a);border-radius:clamp(6px,1vw,16px);box-shadow:0 12px 40px #000a;opacity:0;transition:opacity .2s .18s,filter .4s}.show .on{opacity:1;z-index:1;transition:opacity .2s,filter .4s}
+.plays::before{content:'';display:inline-block;margin-right:10px;border:7px solid transparent;border-left:12px solid #fff;border-right:0;vertical-align:-1px}.plays{grid-area:1/1;z-index:2;font:600 17px/1 inherit;font-family:inherit;color:#fff;background:#000c;border:1.5px solid #fff;border-radius:99px;padding:14px 22px;cursor:pointer}.off .show img,.off .show video,.off .show canvas{filter:brightness(.22)}
 .face{position:relative;background:linear-gradient(#40434b,#25272b);border-top:2px solid #7b7f88}
 .face .in{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,56px);padding:clamp(28px,4vw,48px) 0 clamp(36px,5vw,60px);align-items:start}
 .lede{max-width:40em;margin:16px 0 28px;font-size:19px;color:#dfe0e2}
@@ -341,15 +341,25 @@ const V=[["ch",1.7811],["pu",3.4846],["pi",3.5424],["ro",3.4595],["tt",1.9492],[
 let n=0,cur=pic,seen=true,wait=false,H=V[0].canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"')?'.h':'';      // .h: the same film at half the size, where the browser can play it
 const get=i=>{const v=V[i];if(!v.src){v.src=v.dataset.f+H+'.mp4?3';v.preload='auto';box.append(v);v.load()}return v};
 const may=()=>seen&&!document.hidden&&!a.classList.contains('off');
-const go=()=>{const v=V[n];if(!v.src)return;if(!may()){v.pause();return}if(v.ended)return;const p=v.play();if(p)p.catch(()=>{})};
+const go=()=>{const v=V[n];if(!v.src||flipping)return;if(!may()){v.pause();return}if(v.ended)return;const p=v.play();if(p)p.catch(e=>{if(e.name==='NotAllowedError')flip()})};
+// where the phone will not let a film start by itself (Low Power Mode on an iPhone), the same scenes as pictures, 12 a second. F: frames, height of one; 640 wide, 4 across, 24 to a sheet
+const F={ch:[44,360],pu:[15,184],pi:[12,180],ro:[24,186],tt:[90,328],ca:[55,452]};let flipping=false;
+const sheets=i=>{const v=V[i];if(!v.sh){v.sh=[];const k=v.dataset.f.slice(-2);for(let q=0;q*24<F[k][0];q++){const m=new Image();m.src='img/hdr/s/flip_'+k+q+'.webp?1';v.sh.push(m)}}return v.sh};
+const flip=()=>{if(flipping)return;flipping=true;let i=n,f=0,c=null;sheets(i);
+setInterval(()=>{if(!may())return;const k=V[i].dataset.f.slice(-2),[N,h]=F[k],m=sheets(i)[f/24|0];if(!m.complete)return;if(!m.naturalWidth){i=(i+1)%V.length;f=0;return}
+if(!V[i].cv){const d=V[i].cv=document.createElement('canvas');d.width=640;d.height=h;d.style.setProperty('--a',V[i].style.getPropertyValue('--a'));box.append(d)}
+c=V[i].cv;const j=f%24;c.getContext('2d').drawImage(m,j%4*640,(j/4|0)*h,640,h,0,0,640,h);
+if(cur!==c){cur.classList.remove('on');c.classList.add('on');cur=c;sheets((i+1)%V.length)}
+if(++f>=N){f=0;i=(i+1)%V.length}},1000/12)};
 V.forEach((v,i)=>{
-v.addEventListener('playing',()=>{if(i!==n||cur===v)return;cur.classList.remove('on');v.classList.add('on');cur=v;get((n+1)%V.length)});
+v.addEventListener('playing',()=>{if(i!==n||cur===v||flipping)return;cur.classList.remove('on');v.classList.add('on');cur=v;get((n+1)%V.length)});
 v.addEventListener('ended',()=>{n=(i+1)%V.length;const w=get(n);if(w.readyState)w.currentTime=0;go()});
 v.addEventListener('error',()=>{if(H||v.src.includes('.h.')){H='';v.src=v.dataset.f+'.mp4?3';v.load();if(i===n)go();return}if(i===n&&!wait){wait=true;setTimeout(()=>{wait=false;n=(i+1)%V.length;get(n);go()},1500)}})});
-const start=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;get(0);go()};
+const film=()=>{get(0);go();let k=0;const w=setInterval(()=>{if(cur!==pic||flipping)clearInterval(w);else if(may()&&++k>7){clearInterval(w);V[n].pause();flip()}},1000)};      // not moving after 8 seconds: the pictures take over
+const start=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches){film();return}const y=document.createElement('button');y.type='button';y.className='plays';y.textContent='Play';y.onclick=()=>{y.remove();film()};box.append(y)};      // Reduce Motion is on: it waits to be asked
 if(pic.complete)start();else{pic.addEventListener('load',start,{once:true});pic.addEventListener('error',start,{once:true})}      // the first picture comes first
 if('IntersectionObserver' in window)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;go()}).observe(box);
-document.addEventListener('visibilitychange',go);b.addEventListener('click',go);addEventListener('pointerdown',go,{passive:true})}      // a tap starts it where the phone would not play by itself
+document.addEventListener('visibilitychange',go);b.addEventListener('click',go);['pointerdown','touchend','click'].forEach(t=>addEventListener(t,go,{passive:true}))}      // a tap starts it where the phone would not play by itself
 </script>
 <script>
 // the module bar: lights up the module on screen and keeps its name in view
