@@ -4,7 +4,7 @@
 const els = [...document.querySelectorAll('[data-live]')]; if (!els.length || !document.createElement('canvas').getContext) return;
 const DIR = 'live/', VER = '?1', S = 1.5, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let DATA = null, dataP = null, anyTouched = false;
-const getData = () => dataP || (dataP = fetch(DIR + 'data.json?2').then(r => r.json()).then(d => DATA = d));
+const getData = () => dataP || (dataP = fetch(DIR + 'data.json?3').then(r => r.json()).then(d => DATA = d));
 const pics = {}, pic = (n, then) => { let p = pics[n]; if (!p) { p = pics[n] = { im: new Image(), ok: false, w: [] }; p.im.onload = () => { p.ok = true; p.w.splice(0).forEach(f => f()); }; p.im.src = DIR + n + VER; } if (then && !p.ok) p.w.push(then); return p.ok ? p.im : null; };
 
 // ---- which modules there are. t: the type keys' id; map: what each key shows; go: a key that jumps to another part of the page instead
@@ -22,7 +22,7 @@ const MODS = {
   eq: { pow: 55, t: 56, first: 2, order: [2, 0, 3], name: v => 'eq' + v, say: 'The EQ module', go: { 1: '#eq' } },
   hall: { pow: 24, t: 25, first: 3, order: [3], name: () => 'rev3', say: 'The Hall reverb', go: { 0: '#rv-spring', 1: '#rv-room', 4: '#rv-plate' }, room: { fl: 339, df: 287, pre: 'rm3_' } },
   room: { pow: 24, t: 25, first: 1, order: [1], name: () => 'rev1', say: 'The Room reverb', go: { 0: '#rv-spring', 3: '#rv-hall', 4: '#rv-plate' }, room: { fl: 263, df: 255, pre: 'rm1_' } },
-  spring: { pow: 24, t: 25, first: 0, order: [0], name: () => 'rev0', say: 'The Spring reverb', go: { 1: '#rv-room', 3: '#rv-hall', 4: '#rv-plate' } } };
+  spring: { pow: 24, t: 25, first: 0, order: [0], mode: '', name() { return 'spr' + this.mode; }, modes: V => V[251] ? 'm' : V[250] ? 'l' : '', say: 'The Spring reverb', go: { 1: '#rv-room', 3: '#rv-hall', 4: '#rv-plate' } } };
 
 // ---- shared by all of them: one photographed control, drawn and worked
 const keyOn = (c, V) => c.hit.length === 1 && c.hit[0][1] === 0;
@@ -44,8 +44,8 @@ function fader(g, d, name, c, n, ask) {      // the tall faders: the slot's pict
 }
 const inR = (r, x, y, m = 0) => x >= r[0] - m && x <= r[0] + r[2] + m && y >= r[1] - m && y <= r[1] + r[3] + m;
 function find(d, x, y, skip) {      // the control under the pointer: small keys before big knobs
-  for (let i = d.c.length - 1; i >= 0; i--) { const c = d.c[i]; if (c.p === skip) continue; if (c.t === 'b') for (const h of c.hit) if (inR(h[0], x, y, 1)) return { c, h }; if (c.t === 'step' && inR(c.r, x, y)) return { c }; }
-  let best = null, bd = 1e9; for (const c of d.c) if (c.r && c.t !== 'step' && inR(c.r, x, y)) { const q = Math.hypot(x - c.r[0] - c.r[2] / 2, y - c.r[1] - c.r[3] / 2); if (q < bd) { bd = q; best = { c }; } } return best; }
+  for (let i = d.c.length - 1; i >= 0; i--) { const c = d.c[i]; if (c.p === skip || c.x) continue; if (c.t === 'b') for (const h of c.hit) if (inR(h[0], x, y, 1)) return { c, h }; if (c.t === 'step' && inR(c.r, x, y)) return { c }; }
+  let best = null, bd = 1e9; for (const c of d.c) if (c.r && !c.x && c.t !== 'step' && inR(c.r, x, y)) { const q = Math.hypot(x - c.r[0] - c.r[2] / 2, y - c.r[1] - c.r[3] / 2); if (q < bd) { bd = q; best = { c }; } } return best; }
 const isFad = c => c.t === 'fr' || c.t === 'fc' || c.t === 'fe';
 function press(c, h, st, x, y, d) {      // a key, a switch or a selector
   if (c.t === 'step') { const k = d.c.find(q => q.t === 'k' && q.p === c.p); if (k) st.N[c.p] = clamp(st.N[c.p] + c.v / (k.n - 1), 0, 1); return; }
@@ -114,12 +114,12 @@ function Module(el) {
   const next = () => { clearTimeout(timer); if (M.room && vis && !arm && !mine && !calm && !demo) demo = requestAnimationFrame(sway); if (mine || !vis || arm || M.order.length < 2 || calm) return; timer = setTimeout(() => { if (mine || !vis || arm) return; const i = M.order.indexOf(cur); show(M.order[(i + 1) % M.order.length], true); next(); }, 3600); };
   const reach = () => { if (!arm) { arm = true; clearTimeout(timer); ask(); } };
   cv.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') reach(); }); cv.addEventListener('pointerleave', () => { if (arm && !mine) { arm = false; next(); } }); cv.addEventListener('focus', reach);
-  const took = () => { if (mine) return; reach(); mine = true; fade = null; clearTimeout(timer); anyTouched = true; M.order.forEach(v => pic(M.name(v) + '.webp')); if (M.room) for (let q = 0; q < 7; q++) pic(M.room.pre + ((st.V[M.room.fl] || 0) * 7 + q) + '.webp'); };
+  const took = () => { if (mine) return; reach(); mine = true; fade = null; clearTimeout(timer); anyTouched = true; M.order.forEach(v => pic(M.name(v) + '.webp')); if (M.modes) ['sprl', 'sprm'].forEach(n => { pic(n + '.webp'); pic(n + '_s.webp'); }); if (M.room) for (let q = 0; q < 7; q++) pic(M.room.pre + ((st.V[M.room.fl] || 0) * 7 + q) + '.webp'); };
   const keys = d0 => d0.c.filter(c => c.p === M.t && c.t === 'b');
   function type(x, y) { if (M.tv && (cur === 3 || cur === 4) && inR(M.tv, x, y, 3)) return cur === 3 ? 4 : 3; for (const c of keys(d)) if (inR(c.hit[0][0], x, y, 1)) { const v = c.hit[0][2]; return M.order.includes(v) || M.go && M.go[v] ? v : null; } return null; }
   const floor = (x, y) => { if (!M.room || y < 356 || y > 386) return -1; const i = [289, 388.4, 487.8, 587.2, 686.6].findIndex(a => x >= a && x <= a + 91); return i; };
   function tell(c) { const t = c.a + (c.t === 'b' ? keyOn(c) ? ' on' : ': ' + (frame(c, st) + 1) + ' of ' + c.vs.length : c.t === 'step' ? '' : ' ' + Math.round(st.N[c.p] * 100) + '%'); say.textContent = t; }
-  const set = (c, h, x, y) => { press(c, h, st, x, y, d); if (c.p === M.pow) on = st.V[M.pow]; tell(c); ask(); };
+  const set = (c, h, x, y) => { press(c, h, st, x, y, d); if (c.p === M.pow) on = st.V[M.pow]; if (M.modes && M.modes(st.V) !== M.mode) { M.mode = M.modes(st.V); d = DATA[M.name(cur)]; } tell(c); ask(); };
   hands(cv, { w: () => d.w, h: () => d.h,
     cursor: (x, y) => { if (type(x, y) !== null || floor(x, y) >= 0) return 'pointer'; const f = find(d, x, y, M.t); return !f ? '' : f.h || f.c.t === 'step' ? 'pointer' : f.c.h ? 'ew-resize' : 'grab'; },
     holds: (x, y) => { const f = find(d, x, y, M.t); return !!f && isFad(f.c); },
@@ -129,7 +129,7 @@ function Module(el) {
       if (f.h || f.c.t === 'step') { set(f.c, f.h, x, y); if (f.c.t !== 'step') return true; let t = setTimeout(function again() { set(f.c); t = setTimeout(again, 70); }, 380); return { cur: 'pointer', move() {}, up: () => clearTimeout(t) }; }
       const D = dragger(f.c, st, y, () => cv.clientWidth / d.w, () => { tell(f.c); ask(); }, twice); return D; } });
   // the keyboard: left and right choose a control, up and down turn it, space presses it
-  const list = () => d.c.filter(c => c.t !== 'f' && c.t !== 'step').map(c => c); cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', M.say + ', working. Left and right arrows choose a knob or key, up and down turn it, Space presses it.');
+  const list = () => d.c.filter(c => c.t !== 'f' && c.t !== 'step' && !c.x && (c.t !== 'b' || c.hit.length)).map(c => c); cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', M.say + ', working. Left and right arrows choose a knob or key, up and down turn it, Space presses it.');
   cv.addEventListener('keydown', e => { const L = list(), k = e.key; if (e.metaKey || e.ctrlKey || e.altKey) return; if (k === 'ArrowLeft' || k === 'ArrowRight') { sel = sel < 0 ? 0 : (sel + (k === 'ArrowRight' ? 1 : L.length - 1)) % L.length; tell(L[sel]); } else if (sel < 0) return; else { const c = L[sel]; if (k === 'ArrowUp' || k === 'ArrowDown') { if (c.t === 'b') return; st.N[c.p] = clamp(st.N[c.p] + (k === 'ArrowUp' ? 1 : -1) / Math.max(20, c.n - 1), 0, 1); tell(c); } else if ((k === ' ' || k === 'Enter') && c.t === 'b') { if (c.p === M.t) { const v = c.hit[0][2]; if (!(M.go && M.go[v])) show(v); } else set(c, c.hit[0], c.hit[0][0][0] + 1, c.hit[0][0][1] + 1); } else return; } took(); e.preventDefault(); ask(); }); cv.addEventListener('blur', ask);
   el.prepend(cv); el.append(say); if (figcap && cap) figcap.innerHTML = cap[cur]; ask();
   return { see: v => { vis = v; if (v) { ask(); next(); } else clearTimeout(timer); }, swap: () => scene(M.name(cur)), cv };
