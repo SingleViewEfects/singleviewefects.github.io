@@ -80,19 +80,31 @@
   // An iPhone lets a page make sound only once it has seen a quick tap; a drag never counts. So any first tap on the page gets the sound ready (quietly),
   // and until then the record says so.
   let out = null; const hint = document.createElement('div'); hint.className = 'tthint'; hint.textContent = touch ? 'Tap for sound' : 'Click for sound'; root.querySelector('.ttdeck').append(hint);
-  const lively = () => { const ok = ctx && ctx.state === 'running' && heard; hint.hidden = !!ok; if (out && heard) out.gain.setTargetAtTime(1, ctx.currentTime, .015); };
+  // a hand-drawn note that points at play/stop, like the one by the cab's zoom (Keith, Dec 18). It goes away with the first sound
+  const note = document.createElement('div'); note.className = 'ttnote'; note.setAttribute('aria-hidden', 'true');
+  note.innerHTML = `<svg viewBox="0 0 170 96"><g transform="rotate(-5 50 50)"><text x="4" y="40">Press</text><text x="14" y="72">here</text></g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${['h', 'l'].map(w => `<path class="${w}" d="M88 58C114 52 134 62 133 88M120 77L133 92L146 78"/>`).join('')}</g></svg>`;
+  root.querySelector('.ttdeck').append(note);
+  const lively = () => { const ok = ctx && ctx.state === 'running' && heard; hint.hidden = note.hidden = !!ok; if (out && heard) out.gain.setTargetAtTime(1, ctx.currentTime, .015); };
+  // ONE RECORD FOR THE EYE AND THE EAR (Keith, Dec 18: the needle and the sound were not in the same place). The sound says where its needle is, many times a second;
+  // the drawn record follows what is coming out of the speakers right now, which is a little behind what is being made
+  const heads = [], lag = () => ctx ? Math.min(.5, ctx.outputLatency || ctx.baseLatency || 0) : 0; let fixT = 0;
+  const heardAt = () => { if (!ctx || ctx.state !== 'running' || !heads.length) return null; const T = ctx.currentTime - lag(), h = heads[heads.length - 1]; if (T - h[0] > .25) return null; let q = heads[0]; for (const e of heads) { if (e[0] > T) break; q = e; } return [q[0] - T > .3 ? h[1] : q[1] + (T - q[0]) * q[2], q[2]]; };
+  function follow(dt) {      // true: the record was turned by the sound
+    const h = heardAt(); if (!h) return false; const go = h[1] * dt; let d = h[0] - needleAt() - go; d -= Math.round(d); fixT -= dt;      // d: how far apart they are, once this picture's own turn is taken off
+    if (Math.abs(d) > .06) { if (fixT <= 0) { send({ ph: needleAt() + go + lag() * h[1] }); fixT = .6; } return false; }      // far apart (the sound had been asleep): move the sound, never the record
+    rot = (rot + go + d * (1 - Math.exp(-dt / .06)) + 10) % 1; return true; }
   function audio(quiet) {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; }
       try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too, as it does music
       out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running' && !heard) asleep = 0; lively(); };
       ready = (async () => { const mus = groove(ctx.sampleRate);
-        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?6'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); }
-        catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); sp.connect(out); root._sp = sp; }
-        send({ mus }); state(); if (inst && window.ttInstr && ttInstr.bend) send({ bend: off[7] ? null : ttInstr.bend() }); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
+        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?7'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); node.port.onmessage = e => { heads.push(e.data); if (heads.length > 90) heads.shift(); }; }
+        catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => { snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); heads.push([(e.playbackTime || ctx.currentTime) + e.outputBuffer.duration, snd.ph, snd.vel * snd.turn()]); if (heads.length > 90) heads.shift(); }; sp.connect(out); root._sp = sp; }
+        send({ mus, ph: needleAt() + lag() * RPM[sel] / 60 * cur, cur }); state(); if (inst && window.ttInstr && ttInstr.bend) send({ bend: off[7] ? null : ttInstr.bend() }); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
     if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!quiet) heard = true; asleep = 0; lively(); }
   function press(id) {
     if (id === 'reset') { off.fill(false); flat = 1; sel = 0; if (cue) { cue = false; liftW = .25; } root.querySelectorAll('fieldset.off').forEach(f => { f.classList.remove('off'); f.querySelector('.sw').setAttribute('aria-checked', true); }); audio(); state(); last = ''; place(); return; }
-    if (id === 'rev') { if (on && dir < 0) dir = 1; else { on = true; dir = -1; } } else if (id === 'play') { if (on && dir > 0) on = false; else { on = true; dir = 1; } }      // REV turns it round and back; one key plays and stops
+    if (id === 'rev') { if (on && dir < 0) dir = 1; else { on = true; dir = -1; } } else if (id === 'play') { if (on && dir > 0) on = !heard; else { on = true; dir = 1; } }      // REV turns it round and back; one key plays and stops. The page opens with the record turning in silence, so the first press starts the sound
     else if (id === 'cue') { cue = !cue; liftW = .25; } else if (id === 'drv') drive = 1 - drive; else if (id === 'sd' || id === 'su') sel = Math.max(0, Math.min(2, sel + (id === 'su' ? 1 : -1))); else sel = +id[1];
     audio(); state(); place(); }
 
@@ -113,16 +125,17 @@
   const spot = { rev: [fX0 + fR / 2, fR / 2 - 3, 0], play: [fX0 + fR + fS + 2 * fG + fW / 2, fW / 2 - 3, 2] }, lit = () => !on ? -1 : dir < 0 ? 0 : 2;
   const SPD = { win: [xa + 3, xa + 74], sl: [xa + 86, xb - 116], key: s => [xb - 106 + s * 34, xb - 106 + s * 34 + 31] };
   const pillAt = () => { const px = -PW + 35, pz = PD - 30, a = P(px, PH + 13 + 3.6 + 8, pz), w = (drive ? 66 : 54) * k; return [a[0] + 18 * k, a[1] - 4 * k, w, 14 * k]; };
-  const marks = [.08, .23, .41, .57, .77, .9];
+  const marks = window.TT_MARKS || [.08, .23, .41, .57, .77, .9];
   function place() {      // the real buttons, laid over the drawn ones, so fingers, keys and screen readers all find them
     const b = cv.getBoundingClientRect(), W = b.width, H = b.height; if (!W) return; const pc = (x0, y0, x1, y1) => `left:${x0 / W * 100}%;top:${y0 / H * 100}%;width:${(x1 - x0) / W * 100}%;height:${(y1 - y0) / H * 100}%`;
     const q = (id, n, a, z, g = 0, more = 0, less = 0) => bt(id, n, pc(Math.min(a[0], z[0]) - g, Math.min(a[1], z[1]) - g - more, Math.max(a[0], z[0]) + g, Math.max(a[1], z[1]) + g + less)); const h = [];
-    for (const [id, [x, hw]] of Object.entries(spot)) h.push(q(id, { rev: 'Reverse', play: on && dir > 0 ? 'Stop' : 'Play' }[id], P(x - hw - 3, 44, 0), P(x + hw + 3, 4, 0), 2));
+    for (const [id, [x, hw]] of Object.entries(spot)) h.push(q(id, { rev: 'Reverse', play: on && dir > 0 && heard ? 'Stop' : 'Play' }[id], P(x - hw - 3, 44, 0), P(x + hw + 3, 4, 0), 2));
     for (let s = 0; s < 3; s++) { const [x0, x1] = SPD.key(s); h.push(q('s' + s, ['33', '45', '78'][s] + ' rpm', P(x0, 42, 0), P(x1, 8, 0), 1)); }
     h.push(q('sd', 'Speed down', P(SPD.win[0], 42, 0), P(SPD.win[0] + 14, 8, 0), 1)); h.push(q('su', 'Speed up', P(SPD.win[1] - 14, 42, 0), P(SPD.win[1], 8, 0), 1));
     { const [x, y, w, hh] = pillAt(); h.push(q('drv', drive ? 'Direct drive: switch to belt drive' : 'Belt drive: switch to direct drive', [x, y], [x + w, y + hh], 2)); }
     h.push(q('reset', 'Reset knobs', P(138, PH, 172), P(222, PH, 140), 1, touch ? 10 : 0, touch ? 6 : 0));
     h.push(q('cue', cue ? 'Cue lever: up' : 'Cue lever: down', P(PW - 52, PH + 16, 62), P(PW - 2, PH, 6), 1));
+    { const a = P(spot.play[0] - spot.play[1] * .2, 46, 0); note.style.left = a[0] / W * 100 + '%'; note.style.top = a[1] / H * 100 + '%'; }
     const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null; bts.innerHTML = h.join(''); if (f) { const e = bts.querySelector(`[data-p="${f}"]`); if (e) e.focus({ preventScroll: true }); } }
   function size() { const W = cv.clientWidth; if (!W) return; dpr = Math.min(2.5, devicePixelRatio || 1); k = W / VW; const H = (VT + VB) * k; cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); OX = XL * k; OY = VT * k; w1 = Math.max(.8, Math.min(1.7, k * .62)); place(); last = ''; }
   let last = '';
@@ -226,6 +239,8 @@
         for (let j = 0; j < 16; j++) { const a = TAU * (j / 16 - rot), z = -Math.sin(a); if (z < .1) continue; seg(P(cxP + Rp * Math.cos(a), yb + bh + 2, czP + Rp * Math.sin(a)), P(cxP + Rp * Math.cos(a), yP - 2, czP + Rp * Math.sin(a)), 1.1, .55 * z); }
         run(near); } }; }
 
+  const needleA = () => { const Rr = radius(), Lr = (sel === 0 ? 2 : 1.75) * in1, dx = 190 - cxP, dz = 284 - czP, D = Math.hypot(dx, dz), rs = (Rr - 8) - .07 * (Rr - Lr - 16), aa = (D * D + rs * rs - 271 * 271) / (2 * D), hh = Math.sqrt(Math.max(0, rs * rs - aa * aa)); return Math.atan2(aa * dz / D - hh * dx / D, aa * dx / D + hh * dz / D) / TAU; };      // the needle's angle round the record, in turns; arm() below draws it there
+  const needleAt = () => { const t = needleA() + rot; return t - Math.floor(t); };      // which part of the record is under the needle
   function arm() {      // the stepped foot, the post and fork, the round weight with its ring, the tube, the cartridge; the needle rides the warps
     const Rr = radius(), Lr = (sel === 0 ? 2 : 1.75) * in1, bx = 190, bz = 284, aY = yR + 18, L = 271, dx = bx - cxP, dz = bz - czP, D = Math.hypot(dx, dz), rs = (Rr - 8) - .07 * (Rr - Lr - 16), aa = (D * D + rs * rs - L * L) / (2 * D), hh = Math.sqrt(Math.max(0, rs * rs - aa * aa)), nx = cxP + aa * dx / D + hh * dz / D, nz = czP + aa * dz / D - hh * dx / D;
     const up = warpAt(Math.atan2(nz - czP, nx - cxP) / TAU + rot) * lp(rs, Rr) * (1 - Math.min(1, lift * 3)) + lift * 42, ux = (nx - bx) / L, uz = (nz - bz) / L, vx = -uz, vz = ux, dip = -up * .34, A = (l, u, w) => P(bx + ux * l + vx * w, aY + u + (l < 0 ? -l / 50 * dip : 0), bz + uz * l + vz * w);
@@ -288,15 +303,15 @@
   // ---------- turning ----------
   let t0 = 0, seen = false;
   function tick(t) {
-    const dt = Math.min(.1, (t - t0) / 1000 || 0); t0 = t; requestAnimationFrame(tick); if (!seen) return;
-    if (!held) { cur = window.ttMotor(cur, on, dir, dt, fast, drive); if (fast && (!on || Math.abs(cur - dir) < .02)) fast = false; const s = Math.abs(cur) < 1 ? Math.sign(cur) * Math.abs(cur) ** 1.35 : cur, rev = RPM[sel] / 60 * s; rot = (rot + rev * dt + 10) % 1; }
+    const real = Math.min(2, (t - t0) / 1000 || 0), dt = Math.min(.1, real); t0 = t; requestAnimationFrame(tick); if (!seen) return;
+    if (!held) { cur = window.ttMotor(cur, on, dir, dt, fast, drive); if (fast && (!on || Math.abs(cur - dir) < .02)) fast = false; const s = Math.abs(cur) < 1 ? Math.sign(cur) * Math.abs(cur) ** 1.35 : cur, rev = RPM[sel] / 60 * s; if (!follow(real)) rot = (rot + rev * dt + 10) % 1; }
     lampT = (lampT + dt) % 1000; if (liftW > 0) liftW -= dt; else if (cue) lift = Math.min(1, lift + dt / .9); else lift = Math.max(0, lift - dt * (.25 + .75 * lift) / .8);
     if (ctx && ctx.state === 'running' && !held && cur === 0 && !on) { asleep += dt; if (asleep > 2) ctx.suspend(); } else if (ctx && (on || held)) asleep = 0;
     draw(); }
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen && heard && on) { on = false; state(); last = ''; } }).observe(root); else seen = true;      // scrolled away: the record runs down
   document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) ctx.suspend(); else if (ctx && heard && on) ctx.resume(); });
   if ('ResizeObserver' in window) new ResizeObserver(size).observe(root.querySelector('.ttdeck')); else addEventListener('resize', size); size(); side(); requestAnimationFrame(tick);
-  window.ttDeck = () => ({ on, dir, cue, sel, cur, rot, held, lift, audio: ctx && ctx.state, worklet: !!node });      // for checking
+  window.ttDeck = () => ({ heard: heardAt(), needle: needleAt(), lag: lag(), on, dir, cue, sel, cur, rot, held, lift, audio: ctx && ctx.state, worklet: !!node });      // for checking
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => { last = ''; });
   }
 }

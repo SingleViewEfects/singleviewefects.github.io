@@ -9,6 +9,7 @@
     if (fast && on) return c + (dir - c) * Math.min(1, dt / .11);      // just let go by a hand: the motor takes it up again at once
     const a = Math.abs(c), s = Math.sign(c); if (a > 1.001) return c - s * dt * (on ? 4 * (a - 1) + .05 : a);
     const to = on ? dir : 0, d = to - c, rate = dt / (on && (c === 0 || c * to > 0) ? .9 : on ? .6 : 1.3); return Math.abs(d) <= rate ? to : c + Math.sign(d) * rate; };
+  const MARKS = G.TT_MARKS = [.08, .23, .41, .57, .77, .9];      // where the scratches are on the record, in turns: the drawing uses the same list
   class Deck {
     constructor(sr) {
       this.sr = sr; this.mus = null; this.on = false; this.dir = 1; this.cue = false; this.speed = 0; this.sec = [];
@@ -20,8 +21,10 @@
     }
     // sec: the sections switched off on the page (true = off), in the panel's order
     set() { const s = this.sec; return { speed: this.speed, sn: s[5] ? 0 : 2.6, scratch: s[9] ? 0 : 2.2, random: 4, scrAmt: s[9] ? 0 : 2.2, scrTone: 5.5, clickSoft: 4, mr: s[6] || this.cue ? 0 : .6, subsonic: 20, popAmt: s[2] ? 0 : 2.6, popTone: 6, popMix: 45, popRnd: 6, stopTime: 5 }; }
-    more() { const M = this.N - 1; this.deck.process(this.a, this.b, 64, this.set()); for (let j = 0; j < 64; j++) { this.ring[0][(this.head + j) & M] = this.a[j]; this.ring[1][(this.head + j) & M] = this.b[j]; } this.head += 64; }
-    msg(m) { if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec', 'bend', 'dd']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
+    // the record's scratches sound where they are drawn: the crackle's own turn is kept on the needle's, and its first scratches sit on the drawn ones
+    more() { const M = this.N - 1; { const t = this.ph + (this.head - this.nr) / this.sr * this.turn(), th = t - Math.floor(t); let d = this.deck.th - th; d -= Math.round(d); if (Math.abs(d) > .003) this.deck.th = th; MARKS.forEach((m, j) => { this.deck.markPos[j] = 1 - m; }); } this.deck.process(this.a, this.b, 64, this.set()); for (let j = 0; j < 64; j++) { this.ring[0][(this.head + j) & M] = this.a[j]; this.ring[1][(this.head + j) & M] = this.b[j]; } this.head += 64; }
+    turn() { return [100 / 3, 45, 78][this.speed | 0] / 60; }      // turns a second
+    msg(m) { if ('ph' in m) { this.ph = m.ph - Math.floor(m.ph); if ('cur' in m) this.cur = this.vel = m.cur; } if (m.mus) this.mus = m.mus; for (const k of ['on', 'dir', 'cue', 'speed', 'sec', 'bend', 'dd']) if (k in m) this[k] = m[k]; if ('scr' in m) { this.scr = m.scr; this.pos = m.pos; } }
     render(l, r, n) {
       const sr = this.sr, kT = 1 - Math.exp(-1 / (.012 * sr)), kH = 1 - Math.exp(-1 / (.004 * sr)), M = this.N - 1, mus = this.mus, L = mus ? mus[0].length : 0;
       if (this.scr && !this.was) { this.anchor = this.pos; this.ts = this.hr = 0; }
@@ -35,8 +38,9 @@
           const p = Math.abs(this.cur) < 1 ? Math.sign(this.cur) * Math.pow(Math.abs(this.cur), 1.35) : this.cur; this.vel += (p - this.vel) * kH;
         }
         const av = Math.min(6, Math.abs(this.vel)); let rate = 1;
+        this.ph += this.vel * this.turn() / sr; this.ph -= Math.floor(this.ph);      // where the needle is on the record, in turns
         if (this.bend) {      // Instrument Mode: each warp bends the song to its note as the needle rides over it (one turn of the record = the table)
-          this.ph += this.vel / (sr * 60 / [100 / 3, 45, 78][this.speed | 0]); this.ph -= Math.floor(this.ph); const T = this.bend, q = this.ph * T.length, j = Math.floor(q), f = q - j;
+          const T = this.bend, q = this.ph * T.length, j = Math.floor(q), f = q - j;
           this.st += (T[j % T.length] * (1 - f) + T[(j + 1) % T.length] * f - this.st) * kH; rate = Math.pow(2, this.st / 12); } else this.st = 0;
         this.mp += this.vel * rate; this.nr += Math.min(3, av);
         while (Math.floor(this.nr) + 3 >= this.head) this.more();
@@ -56,7 +60,7 @@
   }
   G.TTDeckSound = Deck;
   if (typeof registerProcessor === 'function') registerProcessor('sve-turntable', class extends AudioWorkletProcessor {
-    constructor() { super(); this.d = new Deck(sampleRate); this.port.onmessage = e => this.d.msg(e.data); }
-    process(_, outs) { const o = outs[0], l = o[0], r = o[1] || new Float32Array(l.length); this.d.render(l, r, l.length); return true; }
+    constructor() { super(); this.d = new Deck(sampleRate); this.port.onmessage = e => this.d.msg(e.data); this.n = 0; }
+    process(_, outs) { const o = outs[0], l = o[0], r = o[1] || new Float32Array(l.length); this.d.render(l, r, l.length); if (++this.n % 4 === 0) this.port.postMessage([currentTime + l.length / sampleRate, this.d.ph, this.d.vel * this.d.turn()]); return true; }
   });
 })(globalThis);
