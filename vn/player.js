@@ -1,15 +1,19 @@
-// Vinyl Night on the website: the app's screen, playing the app's own sound engine (vn/core.js), five minutes a play, then a Buy the app note, in every .vnapp on the page (one sound, one timer).
+// Vinyl Night on the website: the app's screen, playing the app's own sound engine (vn/core.js), five minutes a play, then a Buy the app note, in every .vnapp on the page (one sound, one timer). Sleep | Wake at the top turns the page to Sunny Day (vn/day.js).
 {
   const LIMIT = 300, INK = '#B89E7E', LABEL = '#CDB493';
-  const K = { on: 0, speed: 1, sn: 2, crackle: 3, pops: 4, popTone: 5, tone: 6, rumble: 7, volume: 8 };
-  const PRESETS = [[0, 0, 0, 0, 0, 4, 0, 9.8, 8], [0, 2, 6.9, 7.6, .1, 4, 2.9, 4.2, 9], [0, 1, 6, 1.5, 1.2, 4, 4.6, 4.9, 7]];
-  const KNOBS = [['SURFACE', K.sn], ['CRACKLE', K.crackle], ['POPS', K.pops], ['VOLUME', K.volume], ['RUMBLE', K.rumble], ['TONE', K.tone]];
+  const K = { on: 0, speed: 1, sn: 2, hush: 3, scratch: 4, popTone: 5, tone: 6, rumble: 7, volume: 8 };
+  const PRESETS = [[0, 2, 0, 0, 0, 4, 0, 10, 10], [0, 2, 6.9, 5, 3, 4, 2.9, 4.2, 9], [0, 1, 6, 4, 1.5, 4, 4.6, 4.9, 7]];
+  const KNOBS = [['SURFACE', K.sn], ['HUSH', K.hush], ['SCRATCH', K.scratch], ['VOLUME', K.volume], ['RUMBLE', K.rumble], ['TONE', K.tone]];
   const SPEEDS = ['33', '45', '7.8'], RPM = [100 / 3, 45, 7.8];
   const v = PRESETS[0].slice();
-    const UI = '<div class="vnh"><b>Vinyl Night</b><span>record noise for relaxing</span></div><canvas class="vnrec" aria-label="The record. Drag it round to scratch it. With the record stopped, give it a push and it spins on by itself. Drag the tone arm across it for the needle scrape."></canvas><div class="vnr two"><button class="vnGo">start</button><div class="vnleft">5:00 left</div></div><div class="vnknobs"></div><div class="vnr three vnSpd"></div><div class="vnr three vnPre"></div><p class="vnmsg" role="status"></p>';
+    const UI = '<div class="vnh"><b>Vinyl Night</b><span>record noise for relaxing</span><button class="vnsw" role="switch" aria-checked="false" aria-label="Sleep or Wake"><i>Sleep</i><i>Wake</i></button></div><div class="vnN"><canvas class="vnrec" aria-label="The record. Drag it round to scratch it. With the record stopped, give it a push and it spins on by itself. Drag the tone arm across it for the needle scrape."></canvas><div class="vnr two"><button class="vnGo">start</button><div class="vnleft">5:00 left</div></div><div class="vnknobs"></div><div class="vnr three vnSpd"></div><div class="vnr three vnPre"></div></div><div class="vnD" hidden></div><p class="vnmsg" role="status"></p>';
   const mounts = [], say = t => mounts.forEach(m => { m.msg.textContent = t; });
   let armPhi = null, armHeld = false, armGrab = 0, armLastR = 0, armLastT = 0, armMoved = 0;
-  let ctx = null, node = null, sp = null, player = null, used = 0, over = false, spin = 0, coast = false, lastCoast = -1, angle = 0, held = false, scrPos = 0, quiet = 0;
+  let dayOn = false, again = false;
+  const day = SunnyDay({ audio: () => audio(), ctx: () => ctx, say, over: () => over, start: () => { if (!day.sounding) used = 0; } });
+  function turnTo(w) { if (w === dayOn) return; dayOn = w; if (w) { again = !!v[K.on] && sounding(); v[K.on] = 0; mounts.forEach(m => { const h = m.app.querySelector('.vnhint'); if (h) h.classList.remove('in'); }); } else if (again && !over) { v[K.on] = 1; audio(); }
+    mounts.forEach(m => m.turn(w)); say(''); day.show(w); push(); }      // Sleep | Wake: the record stops on the way to Sunny Day, and carries on when you come back
+  let ctx = null, node = null, sp = null, player = null, used = 0, over = false, spin = 0, rpm = 0, coast = false, lastCoast = -1, angle = 0, held = false, scrPos = 0, quiet = 0;
 
   // the sound: the engine in an AudioWorklet, or (older browsers) on the page
   const send = m => { if (node) node.port.postMessage(m); else if (player) { if (m.v) player.v = m.v; if ('fadeTo' in m) player.fadeTo = m.fadeTo; if ('scr' in m) { player.scratching = m.scr; player.scratchPos = m.pos; } if ('arm' in m) { player.armRate = m.arm; player.armLabel = m.lab; } } };
@@ -17,17 +21,17 @@
   const sounding = () => !!v[K.on] && !over && !!ctx && ctx.state === 'running';      /* on, and the browser is letting the sound out */
   function init() {      /* build the engine as the page opens (no sound yet), so a press of start can switch it on at once */
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { say('This browser could not start the sound.'); ready = Promise.resolve(false); return; }
-    ctx.onstatechange = () => { if (ctx.state === 'suspended' && v[K.on] && !over && heard) ctx.resume(); if (ctx.state === 'running') { heard = true; mounts.forEach(m => { const h = m.app.querySelector('.vnhint'); if (h) h.classList.remove('in'); }); } paint(); };      /* the button follows the real sound; a start pressed just as the sound went to rest wakes it again */
+    ctx.onstatechange = () => { if (ctx.state === 'suspended' && (v[K.on] || day.busy) && !over && heard) ctx.resume(); if (ctx.state === 'running') { heard = true; mounts.forEach(m => { const h = m.app.querySelector('.vnhint'); if (h) h.classList.remove('in'); }); } paint(); };      /* the button follows the real sound; a start pressed just as the sound went to rest wakes it again */
     ready = (async () => {
       try {
         await ctx.audioWorklet.addModule('vn/core.js');
         node = new AudioWorkletNode(ctx, 'vinyl-night', { numberOfInputs: 0, outputChannelCount: [2] });
-        node.port.onmessage = e => { spin = e.data.spin; coast = e.data.coast; if (e.data.last > 0) lastCoast = e.data.last; };
+        node.port.onmessage = e => { spin = e.data.spin; rpm = e.data.rpm; coast = e.data.coast; if (e.data.last > 0) lastCoast = e.data.last; };
         node.connect(ctx.destination);
       } catch (_) {
         node = null; player = new VNPlayer(); player.v = v.slice(); player.prepare(ctx.sampleRate);
         sp = ctx.createScriptProcessor(2048, 0, 2);
-        sp.onaudioprocess = e => { const o = e.outputBuffer; player.render(o.getChannelData(0), o.getChannelData(1), o.length); spin = player.spinOut; coast = player.coastOut; if (player.lastCoast > 0) lastCoast = player.lastCoast; };
+        sp.onaudioprocess = e => { const o = e.outputBuffer; player.render(o.getChannelData(0), o.getChannelData(1), o.length); spin = player.spinOut; rpm = player.rpmOut; coast = player.coastOut; if (player.lastCoast > 0) lastCoast = player.lastCoast; };
         sp.connect(ctx.destination);
       }
       send({ v: v.slice() }); return true;
@@ -43,9 +47,11 @@
   const paint = () => mounts.forEach(m => m.paint());
 
   function mount(app) {
-    app.innerHTML = UI;
+    app.innerHTML = UI; const N = app.querySelector('.vnN'), D = app.querySelector('.vnD'), sw = app.querySelector('.vnsw'), ph = app.closest('.phone'), T = app.querySelector('.vnh b'), B = app.querySelector('.vnh span');
+    day.mount(D, s => { B.textContent = s; }); sw.onclick = () => turnTo(!dayOn);
+    const turn = w => { N.hidden = w; D.hidden = !w; app.classList.toggle('day', w); if (ph) ph.classList.toggle('day', w); sw.setAttribute('aria-checked', w); T.textContent = w ? 'Sunny Day' : 'Vinyl Night'; if (!w) B.textContent = 'record noise for relaxing'; else if (ph) { const c = D.querySelector('.sdsky'); ph.style.setProperty('--sill', c.getBoundingClientRect().bottom - ph.getBoundingClientRect().top - ph.clientTop - 41 + 'px'); } };
     const cv = app.querySelector('.vnrec'), go = app.querySelector('.vnGo'), left = app.querySelector('.vnleft'), msg = app.querySelector('.vnmsg'), spd = app.querySelector('.vnSpd'), pre = app.querySelector('.vnPre');
-    const m = { app, cv, msg };
+    const m = { app, cv, msg, turn };
   // the knobs
   const kn = app.querySelector('.vnknobs');
   kn.innerHTML = KNOBS.map(([n, i]) => `<div class="vk"><div class="vkd" role="slider" tabindex="0" aria-label="${n.toLowerCase()}" aria-valuemin="0" aria-valuemax="10" data-i="${i}"><svg viewBox="0 0 100 100">${Array.from({ length: 11 }, (_, t) => { const a = (-150 + 30 * t) * Math.PI / 180; return `<line x1="${50 + 40 * Math.sin(a)}" y1="${50 - 40 * Math.cos(a)}" x2="${50 + 47 * Math.sin(a)}" y2="${50 - 47 * Math.cos(a)}"/>`; }).join('')}<circle cx="50" cy="50" r="31"/><circle class="in" cx="50" cy="50" r="25"/><line class="p" x1="50" y1="50" x2="50" y2="22"/></svg></div><b>${n}</b><span></span></div>`).join('');
@@ -158,13 +164,13 @@
 
   let t0 = performance.now();
   function tick(t) {
-    const dt = Math.min(.1, (t - t0) / 1000); t0 = t;
-    const s = Math.round(v[K.speed]); if (!held) angle += dt * spin * RPM[s] / 60 * 2 * Math.PI;
-    if (v[K.on] && !over && ctx && ctx.state === 'running') { const was = Math.floor(used); used += dt; if (Math.floor(used) !== was) paint();
-      if (used >= LIMIT) { v[K.on] = 0; used = 0; push(); mounts.forEach(m => { let p = m.app.querySelector('.vnpop'); if (!p) { p = document.createElement('div'); p.className = 'vnpop'; p.setAttribute('role', 'status'); p.innerHTML = '<div><span class="a">Buy the app, $2.99</span><span class="b">Continue</span></div>'; m.app.appendChild(p); } p.className = 'vnpop'; void p.offsetWidth; p.classList.add('in'); setTimeout(() => p.classList.add('swap'), 2000); setTimeout(() => p.classList.remove('in'), 4000); }); } }
+    const real = Math.min(2, (t - t0) / 1000), dt = Math.min(.1, real); t0 = t;
+    if (!held) angle += dt * rpm / 60 * 2 * Math.PI; day.tick(dt);
+    if ((v[K.on] || day.sounding) && !over && ctx && ctx.state === 'running') { const was = Math.floor(used); used += real; if (Math.floor(used) !== was) paint();
+      if (used >= LIMIT) { v[K.on] = 0; used = 0; if (day.sounding) day.off(); push(); mounts.forEach(m => { let p = m.app.querySelector('.vnpop'); if (!p) { p = document.createElement('div'); p.className = 'vnpop'; p.setAttribute('role', 'status'); p.innerHTML = '<div><span class="a">Buy the app, $2.99</span><span class="b">Continue</span></div>'; m.app.appendChild(p); } p.className = 'vnpop'; void p.offsetWidth; p.classList.add('in'); setTimeout(() => p.classList.add('swap'), 2000); setTimeout(() => p.classList.remove('in'), 4000); }); } }
     if (armHeld && performance.now() - armMoved > 60) send({ arm: 0, lab: 0 });      // held still: no scrape
-    if (ctx && ctx.state === 'running' && !v[K.on] && !held && !armHeld && !coast && Math.abs(spin) < .001) { quiet += dt; if (quiet > 2) { quiet = 0; ctx.suspend(); } } else quiet = 0;
-    mounts.forEach(m => draw(m.cv)); requestAnimationFrame(tick);
+    if (ctx && ctx.state === 'running' && !v[K.on] && !day.busy && !held && !armHeld && !coast && Math.abs(spin) < .001) { quiet += dt; if (quiet > 2) { quiet = 0; ctx.suspend(); } } else quiet = 0;
+    if (!dayOn) mounts.forEach(m => draw(m.cv)); requestAnimationFrame(tick);
   }
   document.querySelectorAll('.vnapp').forEach(mount);
   if (mounts.length) init();
@@ -173,9 +179,9 @@
     let auto = false; const wake = () => { if (ctx && ctx.state === 'running') hint(false); if (v[K.on] && !over && (!ctx || ctx.state !== 'running')) Promise.resolve(audio()).then(() => { if (ctx && ctx.state === 'running') { say(''); hint(false); } }); };
     const hint = on => mounts.forEach(m => { let p = m.app.querySelector('.vnhint'); if (!p && on) { p = document.createElement('div'); p.className = 'vnpop vnhint'; p.setAttribute('role', 'status'); p.innerHTML = '<div><span class="a">' + (matchMedia('(hover: none)').matches ? 'Tap' : 'Click') + ' anywhere to hear it</span></div>'; m.app.appendChild(p); void p.offsetWidth; } if (p) p.classList.toggle('in', on); });      /* the browser holds the sound back until the visitor taps or clicks: say so, big, over the record (Keith, Dec 14) */
     ['pointerdown', 'touchend', 'keydown'].forEach(t => addEventListener(t, wake, { passive: true }));
-    let parked = false; const io = new IntersectionObserver(es => { if ((auto && !parked) || over || !es.some(e => e.isIntersecting)) return; auto = true; parked = false; v[K.on] = 1; push(); audio(); setTimeout(() => { if (v[K.on] && ctx && ctx.state !== 'running') hint(true); }, 700); }, { threshold: 1, rootMargin: '0px 0px -25% 0px' });
+    let parked = false; const io = new IntersectionObserver(es => { if (dayOn || (auto && !parked) || over || !es.some(e => e.isIntersecting)) return; auto = true; parked = false; v[K.on] = 1; push(); audio(); setTimeout(() => { if (v[K.on] && ctx && ctx.state !== 'running') hint(true); }, 700); }, { threshold: 1, rootMargin: '0px 0px -25% 0px' });
     mounts.forEach(m => io.observe(m.app.querySelector('.vnGo')));
-    const away = new IntersectionObserver(es => { if (over || !v[K.on] || es.some(e => e.intersectionRatio > .15)) return; parked = true; v[K.on] = 0; push(); hint(false); }, { threshold: [0, .15] });
+    const away = new IntersectionObserver(es => { if (dayOn && !es.some(e => e.intersectionRatio > .15)) { day.off(); return; } if (over || !v[K.on] || es.some(e => e.intersectionRatio > .15)) return; parked = true; v[K.on] = 0; push(); hint(false); }, { threshold: [0, .15] });
     mounts.forEach(m => away.observe(m.app));
     mounts.forEach(m => m.app.querySelector('.vnGo').addEventListener('click', () => { parked = false; })); }
   paint(); requestAnimationFrame(tick);
