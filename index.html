@@ -33,9 +33,10 @@ nav b{font-weight:400;font-size:26px;letter-spacing:-.03em;margin-right:auto}
 @media(max-width:760px){.prod~a .i{display:inline}nav.in{position:relative;z-index:30;gap:16px;font-size:15px;white-space:nowrap}nav.in .w{display:none}.prod{position:static}.prod div{left:0;right:0;width:auto;top:calc(100% - 12px)}}
 
 .hero{background:radial-gradient(60% 55% at 50% 42%,#5b3716 0,#23190f 45%,var(--bg) 100%);transition:background .5s}
-.show{height:clamp(196px,54vw,380px);display:grid;place-items:center;padding-top:4px;padding-bottom:26px}
-.show img{grid-area:1/1;display:block;max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;border-radius:10px;box-shadow:0 12px 40px #000a}
-.off .show img{filter:brightness(.22)}
+.show{--h:min((100vw - 24px) / 1.776,100vh - 96px);height:var(--h);margin:0 12px;padding-bottom:20px;box-sizing:content-box;display:grid;grid-template:100%/100%;place-items:center}
+@supports(height:1svh){.show{--h:min((100vw - 24px) / 1.776,100svh - 96px)}}
+.show img,.show video{grid-area:1/1;display:block;width:min(100%,var(--h) * var(--a));height:auto;aspect-ratio:var(--a);border-radius:clamp(6px,1vw,16px);box-shadow:0 12px 40px #000a;opacity:0;transition:opacity .2s .18s,filter .4s}.show .on{opacity:1;z-index:1;transition:opacity .2s,filter .4s}
+.off .show img,.off .show video{filter:brightness(.22)}
 .face{position:relative;background:linear-gradient(#40434b,#25272b);border-top:2px solid #7b7f88}
 .face .in{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,56px);padding:clamp(28px,4vw,48px) 0 clamp(36px,5vw,60px);align-items:start}
 .lede{max-width:40em;margin:16px 0 28px;font-size:19px;color:#dfe0e2}
@@ -138,7 +139,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <div id="amp">
 <header class="hero">
   <nav class="in"><b>SVE</b><details class="prod"><summary>Products</summary><div><a href="#sve">Single View Effects<small>The amp and all the effects, for Mac</small></a><a href="turntable.html">Turntable<small>Any sound, played off a record, for Mac</small></a><a href="#iphone">Vinyl Night<small>A record to fall asleep to, for iPhone</small></a></div></details><a href="#download">Download</a><a href="#install" aria-label="How to install"><span class="w">How to i</span><span class="i">I</span>nstall</a></nav>
-  <div class="in show"><picture><source media="(max-width:760px)" srcset="img/s/hero-rev2.jpg?7"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAOABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwAhlVVyuCe3IpwvFZCQo4PTHPFcqsjfNn14rWaAm081sF8AZ9h04qGrApN9C7czKUBbAJ646VQ86H1rHaWXG3sfejc/tT5PMn2j7H//2Q==) 0 0/100% 100%" fetchpriority="high" width="1400" height="790" src="img/hero/rev2.jpg?7" alt="The main screen of each effect in turn, one every two seconds: reverbs, delays, modulation, compressors, EQs, tuners, the sequencer, the turntable, pedals, the cab and two amps"></picture></div>
+  <div class="show" role="img" aria-label="A short film of the effects at work. The Chamber reverb: Diffusion goes up and the empty seats fill with people, then the floor turns from wood to tile. The Program EQ: its knobs turn and the line showing the sound bends. The ping-pong delay: a ball crosses the table. The rotary speaker: the horn and drum spin while Horn Pan slides left. The turntable: one big warp lifts half of the record, then 16 small ones ripple around it"><picture><source media="(max-width:760px)" srcset="img/hdr/s/ch.jpg?1"><img class="on" style="--a:1.7811;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAANABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwCzFcCNSVIJ7ZI/WnC/JTO0DnODiuKW6dS6+px1rfcH+zcnkjv3rNpIFKUjQubgPGGyM9yCKzvNX1P5/wD165trmQ4X1NO3v61XJ5k+1fY//9k=) 0 0/100% 100%" fetchpriority="high" width="1920" height="1078" src="img/hdr/ch.jpg?1" alt=""></picture></div>
 </header>
 <div class="face" id="sve"><div class="in">
   <button class="sw" id="power" aria-pressed="true" aria-label="Amp power"><i><span>I</span><span>O</span></i></button>
@@ -347,13 +348,21 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <script>
 {const b=document.getElementById('power'),a=document.getElementById('amp');
 b.onclick=()=>{const off=a.classList.toggle('off');b.setAttribute('aria-pressed',!off)};
-// the header: a still of every module's main screen, a new one every 2 seconds; the power switch stops it
-const L='rev2 del4 ampkt cmp3 mod1 turn eq1 rev4 del0 mod4 cmp1 seq rev1 eq2 mod5 del1 cmp4 board rev3 mod2 eq3 del2 cmp0 tune1 rev0 mod6 ampac cmp2 eq0 mod3 rev5 cab del5 cmp5 mod0 tune2 met'.split(' ');
-const S=matchMedia('(max-width:760px)').matches?'img/s/hero-':'img/hero/';
-let cur=document.querySelector('.show img'),n=0,next=null;
-const load=()=>{const im=new Image();im.alt=cur.alt;im.src=S+L[(n+1)%L.length]+'.jpg?7';im.decode().then(()=>{next=im}).catch(()=>{n++;setTimeout(load,1000)})};
-if(document.readyState==='complete')load();else addEventListener('load',load,{once:true});      // the pictures on screen come first
-setInterval(()=>{if(!next||document.hidden||a.classList.contains('off')||cur.getBoundingClientRect().bottom<0)return;(cur.closest('picture')||cur).replaceWith(next);cur=next;next=null;n++;load()},2000)}
+// the header: a short film, one scene after another, each as wide as the screen allows; the power switch stops it. The first picture stands there until the film has loaded
+const box=document.querySelector('.show'),pic=box.querySelector('img'),S=matchMedia('(max-width:760px)').matches?'img/hdr/s/':'img/hdr/';
+const V=[["ch",1.7811],["pu",3.4846],["pi",3.5424],["ro",3.4595],["tt",1.9492]].map(([k,r])=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='none';v.disableRemotePlayback=true;v.style.setProperty('--a',r);v.dataset.f=S+k+'.mp4?1';return v});
+let n=0,cur=pic,seen=true,wait=false;
+const get=i=>{const v=V[i];if(!v.src){v.src=v.dataset.f;v.preload='auto';box.append(v);v.load()}return v};
+const may=()=>seen&&!document.hidden&&!a.classList.contains('off');
+const go=()=>{const v=V[n];if(!v.src)return;if(!may()){v.pause();return}if(v.ended)return;const p=v.play();if(p)p.catch(()=>{})};
+V.forEach((v,i)=>{
+v.addEventListener('playing',()=>{if(i!==n||cur===v)return;cur.classList.remove('on');v.classList.add('on');cur=v;get((n+1)%V.length)});
+v.addEventListener('ended',()=>{n=(i+1)%V.length;const w=get(n);if(w.readyState)w.currentTime=0;go()});
+v.addEventListener('error',()=>{if(i===n&&!wait){wait=true;setTimeout(()=>{wait=false;n=(i+1)%V.length;get(n);go()},1500)}})});
+const start=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;get(0);go()};
+if(document.readyState==='complete')start();else addEventListener('load',start,{once:true});      // the pictures on screen come first
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;go()}).observe(box);
+document.addEventListener('visibilitychange',go);b.addEventListener('click',go);addEventListener('pointerdown',go,{passive:true})}      // a tap starts it where the phone would not play by itself
 </script>
 <script>
 // the module bar: lights up the module on screen and keeps its name in view
