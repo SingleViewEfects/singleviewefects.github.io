@@ -76,10 +76,15 @@
       const C = [[53, 57, 60, 64], [53, 57, 59, 64], [52, 55, 59, 62], [49, 55, 58, 65]][b], B = [38, 43, 36, 33][b]; C.forEach((m, j) => { ep(o + j * .012, 1.6, m, .13, -.4 + j * .27); ep(o + 2.5 + sw / 2, 1.1, m, .085, .4 - j * .27); });
       bass(o, 1.2, B); bass(o + 1.5 + sw, .45, B + 12); bass(o + 2.5 + sw / 2, .9, B); bass(o + 3.5 + sw, .4, B + 7); if (b % 2) stab(o + 1.75, [69, 72, 76]); }
     return [L, R]; }
+  // the song is made beside the page, not on it, so the record never hitches when the sound is first turned on; where that is not allowed, the page makes it itself
+  const song = sr => new Promise(ok => { const here = () => ok(groove(sr)); try { const u = URL.createObjectURL(new Blob([`const TAU=${TAU};${groove};const m=groove(${sr});postMessage(m,[m[0].buffer,m[1].buffer])`], { type: 'text/javascript' })), w = new Worker(u); let done = false; const end = f => { if (done) return; done = true; w.terminate(); URL.revokeObjectURL(u); f(); };
+    w.onmessage = e => end(() => ok(e.data)); w.onerror = e => { e.preventDefault(); end(here); }; setTimeout(() => end(here), 4000); } catch (_) { here(); } });
   let ready = null, asleep = 0;
   // An iPhone lets a page make sound only once it has seen a quick tap; a drag never counts. So any first tap on the page gets the sound ready (quietly),
   // and until then the record says so.
   let out = null; const hint = document.createElement('div'); hint.className = 'tthint'; hint.textContent = touch ? 'Tap for sound' : 'Click for sound'; root.querySelector('.ttdeck').append(hint);
+  // it is a button of its own: it starts the sound and leaves the record turning, and never takes hold of the record under it (Keith, Dec 18)
+  hint.tabIndex = 0; hint.setAttribute('role', 'button'); { const go = e => { e.preventDefault(); e.stopPropagation(); if (!on) { on = true; dir = 1; } audio(); state(); last = ''; place(); }; hint.addEventListener('click', go); hint.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); }); }
   // a hand-drawn note that points at play/stop, like the one by the cab's zoom (Keith, Dec 18). It goes away with the first sound
   const note = document.createElement('div'); note.className = 'ttnote'; note.setAttribute('aria-hidden', 'true');
   note.innerHTML = `<svg viewBox="0 0 170 96"><g transform="rotate(-5 50 50)"><text x="4" y="40">Press</text><text x="14" y="72">here</text></g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${['h', 'l'].map(w => `<path class="${w}" d="M88 58C114 52 134 62 133 88M120 77L133 92L146 78"/>`).join('')}</g></svg>`;
@@ -97,7 +102,7 @@
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; }
       try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too, as it does music
       out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running' && !heard) asleep = 0; lively(); };
-      ready = (async () => { const mus = groove(ctx.sampleRate);
+      ready = (async () => { const mus = await song(ctx.sampleRate);
         try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?7'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); node.port.onmessage = e => { heads.push(e.data); if (heads.length > 90) heads.shift(); }; }
         catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => { snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); heads.push([(e.playbackTime || ctx.currentTime) + e.outputBuffer.duration, snd.ph, snd.vel * snd.turn()]); if (heads.length > 90) heads.shift(); }; sp.connect(out); root._sp = sp; }
         send({ mus, ph: needleAt() + lag() * RPM[sel] / 60 * cur, cur }); state(); if (inst && window.ttInstr && ttInstr.bend) send({ bend: off[7] ? null : ttInstr.bend() }); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
