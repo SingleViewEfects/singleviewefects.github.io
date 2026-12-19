@@ -5,7 +5,7 @@ const N = 22, FLAT = [1, 0, 0, 0, 0];
 class EQVoice {
   constructor() { this.cur = new Float64Array(N * 5); this.to = new Float64Array(N * 5); this.st = new Float64Array(N * 2); for (let i = 0; i < N; i++) { this.cur[i * 5] = 1; this.to[i * 5] = 1; } this.buf = null; this.pos = 0; this.on = false; this.env = 0; this.g = this.gTo = 1; this.vol = 1; }
   msg(m) {
-    if (m.buf) { this.buf = m.buf; let p = 0; for (const v of m.buf) p = Math.max(p, Math.abs(v)); this.vol = .45 / (p || 1); }
+    if (m.buf) { this.buf = m.buf; let p = 0; for (const v of m.buf) p = Math.max(p, Math.abs(v)); this.vol = .45 / (p || 1); this.pos = 0; }
     if (m.c) { for (let i = 0; i < N; i++) for (let j = 0; j < 5; j++) this.to[i * 5 + j] = (m.c[i] || FLAT)[j]; this.gTo = m.g; }
     if ('on' in m) { if (m.on && !this.on && this.env < .01) { this.pos = 0; this.cur.set(this.to); this.g = this.gTo; this.st.fill(0); } this.on = m.on; }
   }

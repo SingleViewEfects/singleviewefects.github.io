@@ -20,10 +20,14 @@
   const video = cv => {
     const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.disableRemotePlayback = true;
     v.className = cv.className; v.style.cssText = cv.style.cssText; v.style.objectFit = 'fill'; v.dataset.s = cv.dataset.s; for (const a of ['role', 'aria-label', 'aria-hidden']) if (cv.hasAttribute(a)) v.setAttribute(a, cv.getAttribute(a));
-    let gone = false; const back = () => { if (gone) return; gone = true; cv.style.backgroundImage = v.style.backgroundImage; v.replaceWith(cv); frames(cv); };      // no video here (Low Power Mode, or it can't be played)
+    let gone = false; const back = () => { if (gone) return; gone = true; cv.style.backgroundImage = v.style.backgroundImage; v.replaceWith(cv); if (cv.dataset.src) frames(cv); else tap(cv); };      // no video here (Low Power Mode, or it can't be played)
     v.onerror = () => { if (v.error && v.error.code !== 2) back(); };
     cv.replaceWith(v); still(v);
-    near(v, 300, on => { if (gone) return; if (!on) { v.pause(); return; } if (!v.src) v.src = cv.dataset.v; const p = v.play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError' || e.name === 'NotSupportedError') back(); }); });
+    near(v, 300, on => { if (gone) return; if (!on) { v.pause(); return; } if (!v.src) v.src = phone ? cv.dataset.v : cv.dataset.film; const p = v.play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError' || e.name === 'NotSupportedError') back(); }); });
   };
-  document.querySelectorAll('canvas.strip').forEach(cv => { if (phone && cv.dataset.v) video(cv); else { still(cv); frames(cv); } });
+  const tap = cv => {      // a film with no stacked picture, where it may not start by itself: its still, with a Play button
+    const b = document.createElement('button'), w = document.createElement('div'); w.className = 'filmbox'; b.type = 'button'; b.className = 'plays'; b.textContent = 'Play'; cv.replaceWith(w); w.append(cv, b); still(cv);
+    b.onclick = () => { b.remove(); const v = document.createElement('video'); v.muted = v.loop = v.playsInline = v.controls = true; v.className = cv.className; v.style.cssText = cv.style.cssText; v.src = phone ? cv.dataset.v : cv.dataset.film; cv.replaceWith(v); v.play().catch(() => {}); }; };
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.querySelectorAll('canvas.strip').forEach(cv => { if (cv.dataset.film && calm) tap(cv); else if ((phone || cv.dataset.film) && cv.dataset.v) video(cv); else { still(cv); frames(cv); } });
 }

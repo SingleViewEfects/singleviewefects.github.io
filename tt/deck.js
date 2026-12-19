@@ -103,9 +103,9 @@
       try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too, as it does music
       out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running' && !heard) asleep = 0; lively(); };
       ready = (async () => { const mus = await song(ctx.sampleRate);
-        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?7'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); node.port.onmessage = e => { heads.push(e.data); if (heads.length > 90) heads.shift(); }; }
+        try { await ctx.audioWorklet.addModule('vn/core.js'); await ctx.audioWorklet.addModule('tt/engine.js?8'); node = new AudioWorkletNode(ctx, 'sve-turntable', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(out); node.port.onmessage = e => { heads.push(e.data); if (heads.length > 90) heads.shift(); }; }
         catch (_) { node = null; snd = new TTDeckSound(ctx.sampleRate); const sp = ctx.createScriptProcessor(1024, 0, 2); sp.onaudioprocess = e => { snd.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), e.outputBuffer.length); heads.push([(e.playbackTime || ctx.currentTime) + e.outputBuffer.duration, snd.ph, snd.vel * snd.turn()]); if (heads.length > 90) heads.shift(); }; sp.connect(out); root._sp = sp; }
-        send({ mus, ph: needleAt() + lag() * RPM[sel] / 60 * cur, cur }); state(); if (inst && window.ttInstr && ttInstr.bend) send({ bend: off[7] ? null : ttInstr.bend() }); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
+        send({ mus, ph: needleAt() + lag() * RPM[sel] / 60 * cur, cur }); state(); if (inst && window.ttInstr && ttInstr.bend) send({ bend: off[7] ? null : ttInstr.bend(), loud: off[7] ? null : ttInstr.loud() }); if (held) send({ scr: true, pos: pos * ctx.sampleRate }); })(); }
     if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!quiet) heard = true; asleep = 0; lively(); }
   function press(id) {
     if (id === 'reset') { off.fill(false); flat = 1; sel = 0; if (cue) { cue = false; liftW = .25; } root.querySelectorAll('fieldset.off').forEach(f => { f.classList.remove('off'); f.querySelector('.sw').setAttribute('aria-checked', true); }); audio(); state(); last = ''; place(); return; }
@@ -171,6 +171,9 @@
       for (let q = 0; q < NA; q++) { if (Math.max(hw[q], hw[q + 1]) < .4) { pl([at3(Rr - 1, q, -1.6), at3(Rr + 3.5, q, -1.6), at3(Rr + 3.5, q + 1, -1.6), at3(Rr - 1, q + 1, -1.6)]); fill(`rgba(${INK},.12)`); continue; } any = true;
         for (let j = 0; j <= NR; j++) { const r0 = j < NR ? rr[j] : Rr, r1 = j < NR ? rr[j + 1] : Rr + 3.5, t = (sh(r0, q) + sh(Math.min(r1, Rr), q + 1)) / 2; pl([at3(r0, q, -1.6), at3(r1, q, -1.6), at3(r1, q + 1, -1.6), at3(r0, q + 1, -1.6)]); if (j < NR) { c.fillStyle = c.strokeStyle = mat(t); c.lineWidth = .7; c.fill(); c.stroke(); } else fill(`rgba(${INK},${t * .4})`); } }
       if (any) { const q = P(cxP, yP + .2, czP), Rm = Rp - 3; for (const f of [.93, .71, .47, .26]) { const r = Rm * f; c.beginPath(); c.ellipse(q[0], q[1], r * k, r * se * k, 0, 0, TAU); ink(.7, .3); c.beginPath(); c.ellipse(q[0], q[1], (r + .8) * k, (r + .8) * se * k, 0, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .6 * w1; c.stroke(); } } }
+    // (app, Dec 19) THE RECORD, darker, with the Warp Mixer on it: loud warps darker with bolder grooves, silent ones fading to bare. The warps' tops catch the light, a warp bent down is in shade
+    const onMix = inst && !off[7] && window.ttInstr && ttInstr.dark, top = Math.max(1e-6, ...hw.map(Math.abs)), ld = hw.map((_, q) => onMix ? ttInstr.dark((((q / NA + rot) % 1) + 1) % 1) : 1);
+    const skin = hw.map((_, q) => { const n = Math.min(NA, q + 1), v = (ld[q] + ld[n]) / 2, l = top > .6 ? Math.max(-1, Math.min(1, (hw[q] + hw[n]) / (2 * top) * 1.25)) : 0, col = [203, 209, 224], to = (t, a) => t.forEach((x, i) => { col[i] += (x - col[i]) * a; }); if (v < 1) to([252, 252, 248], .88 * (1 - v)); else to([30, 47, 107], .42 * (v - 1)); if (l > 0) to([255, 255, 255], .6 * l); else to([30, 47, 107], Math.min(.3, -.3 * l)); return { c: `rgb(${col.map(Math.round).join()})`, g: v }; });
     const bits = [], dep = p => p[2] * ce - p[1] * se, area = t => (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1]);
     for (let q = 0; q < NA; q++) for (let j = 0; j < NR; j++) { const w = [at3(rr[j], q, lift3(rr[j], q)), at3(rr[j + 1], q, lift3(rr[j + 1], q)), at3(rr[j + 1], q + 1, lift3(rr[j + 1], q + 1)), at3(rr[j], q + 1, lift3(rr[j], q + 1))];
       const fl = [at3(rr[j], q, 0), at3(rr[j + 1], q, 0), at3(rr[j + 1], q + 1, 0)].map(p => P(...p)), s = w.map(p => P(...p)), under = area(s.slice(0, 3)) * area(fl) < 0;
@@ -183,9 +186,9 @@
     bits.sort((a, b) => b.d - a.d); const mid = czP * ce - yR * se;
     const mix = t => `rgb(${[252, 252, 248].map((p, i) => Math.round(p + ([30, 47, 107][i] - p) * t)).join()})`;
     const piece = b => { if (b.mark) { seg(b.mark[0], b.mark[1], 1.1, .6); return; } if (b.rim) { path(b.rim); c.fillStyle = c.strokeStyle = '#4a5378'; c.lineWidth = .6; c.fill(); c.stroke(); seg(b.rim[2], b.rim[3], .7, .6); return; }
-      path(b.s); c.fillStyle = b.under ? mix(.5 + .18 * Math.max(0, 1 - b.h / 22)) : b.band ? '#f1f3f9' : '#e6e9f1'; c.fill(); c.strokeStyle = c.fillStyle; c.lineWidth = .7; c.stroke();
+      path(b.s); c.fillStyle = b.under ? mix(.5 + .18 * Math.max(0, 1 - b.h / 22)) : skin[b.q].c; c.fill(); c.strokeStyle = c.fillStyle; c.lineWidth = .7; c.stroke();
       if (b.under) { c.beginPath(); c.moveTo(...b.s[1]); c.lineTo(...b.s[2]); ink(b.edge ? 1.3 : .4, b.edge ? .95 : .25); return; }
-      if (b.groove || b.edge) { c.beginPath(); c.moveTo(...b.s[1]); c.lineTo(...b.s[2]); ink(b.edge ? 1.3 : .5, b.edge ? .92 : .3); } };
+      if (b.groove || b.edge) { c.beginPath(); c.moveTo(...b.s[1]); c.lineTo(...b.s[2]); { const g = skin[b.q].g; ink(b.edge ? 1.3 : .35 + .35 * g, b.edge ? .92 : Math.min(.85, .08 + .34 * g)); } } };
     const back = bits.filter(b => b.d >= mid), front = bits.filter(b => b.d < mid); back.forEach(piece);
     c.beginPath(); for (let a = 2.05; a < 2.62; a += .05) { const r = Rr * .86; c.lineTo(...P(cxP + r * Math.cos(a), yR + .7 * warpAt(a / TAU + rot), czP + r * Math.sin(a))); } c.strokeStyle = `rgba(${INK},.13)`; c.lineWidth = 4 * k; c.stroke();
     c.save(); c.translate(o[0], o[1]); c.scale(k, se * k); c.rotate(TAU * rot);      // on the record itself
@@ -297,7 +300,7 @@
   document.addEventListener('pointerdown', e => { if (!root.contains(e.target)) say(null); });
   // ---------- Instrument Mode and Music Mode, as the app's switch ----------
   const ib = root.querySelector('.ttinst'), mo = root.querySelector('.ttmode'), MODE = ['Instrument Mode or Music Mode', 'Music Mode is for playing songs on the record. Instrument Mode is for playing through it: a guitar, keys or a voice, and each warp becomes a note.'];
-  const bendOut = () => send({ bend: inst && !off[7] ? ttInstr.bend() : null });
+  const bendOut = () => send(inst && !off[7] ? { bend: ttInstr.bend(), loud: ttInstr.loud() } : { bend: null, loud: null });
   const mode = m => { inst = m; root.classList.toggle('inst', !!m); mo.querySelectorAll('button').forEach(b => { const o = +b.dataset.m === m; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); }); bendOut(); last = ''; };
   mo.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode(+b.dataset.m); say('mode', MODE); });
   mo.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') say('mode', MODE); });

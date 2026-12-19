@@ -1,10 +1,11 @@
 // The working Parametric EQ on the home page (Keith, Dec 18). Drawn and calculated like the app's own: src/eq.h (the filters) and KBAmp3_Curve / KBAmp3_PxSlide in src/ui.mm (the look).
 // Drag a dot: sideways for the frequency, up or down for more or less. Drag a fader: how narrow (Q). 
-// Silent until TRY IT is pressed; then a drum beat plays through it only while something is held (Keith, Dec 19: scrolling past must never make a sound).
+// Silent until a button is pressed. TRY IT: a drum beat plays through it only while something is held (Keith, Dec 19: scrolling past must never make a sound).
+// SONG: our own funk band (render/hear_dead.cpp) plays through it until SONG is pressed again, with a button that takes the EQ out and puts it back, to compare (Keith, Dec 19).
 (() => {
 const box = document.querySelector('.eqlive'); if (!box || !box.getContext && !document.createElement('canvas').getContext) return;
 const cv = document.createElement('canvas'), c = cv.getContext('2d'); if (!c) return;
-const note = box.querySelector('.eqnote'), bar = document.querySelector('.eqtry'), tryB = bar && bar.querySelector('button'), hint = bar && bar.querySelector('span'), say = box.querySelector('.eqsay'), reset = document.querySelector('.eqreset');
+const note = box.querySelector('.eqnote'), bar = document.querySelector('.eqtry'), tryB = bar && bar.querySelector('button'), songB = bar && bar.querySelector('.song'), eqB = bar && bar.querySelector('.eqin'), hint = bar && bar.querySelector('span'), say = box.querySelector('.eqsay'), reset = document.querySelector('.eqreset');
 const SR = 48000, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // ---- the filters, as in src/eq.h: [b0, b1, b2, a1, a2]
@@ -192,21 +193,31 @@ function place() {      // the hand-drawn arrow, from the Try it button down to 
 // ---- the sound: off until Try it is pressed, and then only while something is held
 let ctx = null, vo = null, live = false, holding = false, sent = '', keyT = 0;
 const send = m => { if (vo) vo(m); };
-function filters() { if (!live) return; const m = []; S.b.forEach((b, i) => bandFilters(b).forEach((f, j) => m[i * 2 + j] = f)); S.cut.forEach((q, i) => { if (q.on) cutFilters(i === 1, q.t, q.f).forEach((f, j) => m[14 + i * 4 + j] = f); }); const c = Array.from({ length: 22 }, (_, i) => m[i] || null), g = 10 ** (S.out / 20), key = JSON.stringify([c, g]); if (key !== sent) { sent = key; send({ c, g }); } }
-function hear(on) { on = on && live; if (on && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); if (on === holding) return; holding = on; if (on) filters(); send({ on }); }
-function words() { if (!bar) return; tryB.textContent = live ? 'Stop' : 'Try it'; tryB.setAttribute('aria-pressed', live); hint.textContent = !live ? 'Hear it work' : touched ? 'Hold a dot or a fader to hear it' : 'Now hold a dot'; }
+let song = false, inn = true, want2 = '', has = ''; const files = {};      // song: the band plays on by itself. inn: the EQ is in (off only to compare)
+function filters() { if (!live) return; const m = []; if (inn || !song) { S.b.forEach((b, i) => bandFilters(b).forEach((f, j) => m[i * 2 + j] = f)); S.cut.forEach((q, i) => { if (q.on) cutFilters(i === 1, q.t, q.f).forEach((f, j) => m[14 + i * 4 + j] = f); }); } const c = Array.from({ length: 22 }, (_, i) => m[i] || null), g = inn || !song ? 10 ** (S.out / 20) : 1, key = JSON.stringify([c, g]); if (key !== sent) { sent = key; send({ c, g }); } }
+function hear(on) { on = on && live; if (on && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); if (on === holding) return; holding = on; if (on) { filters(); window.dispatchEvent(new CustomEvent('sve-sound', { detail: 'eq' })); } if (has === want2) send({ on }); }
+function words() { if (!bar) return; const t = live && !song; tryB.textContent = t ? 'Stop' : 'Try it'; tryB.setAttribute('aria-pressed', t); if (songB) { songB.textContent = song ? 'Song: ON' : 'Song: OFF'; songB.setAttribute('aria-pressed', song); } if (eqB) { eqB.hidden = !song; eqB.textContent = inn ? 'EQ: ON' : 'EQ: OFF'; eqB.setAttribute('aria-pressed', inn); }
+  hint.textContent = !live ? 'Hear it work' : song ? inn ? 'Move any dot' : 'This is without the EQ' : touched ? 'Hold a dot or a fader to hear it' : 'Now hold a dot'; }
+const SOUNDS = { beat: ['live/beat.m4a?1', 460800], song: ['live/song.m4a?1', 921600] };      // cut exactly, so the loops have no gap
+const file = k => files[k] || (files[k] = fetch(SOUNDS[k][0]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => new Promise((ok, no) => ctx.decodeAudioData(d, ok, no))).then(b => b.getChannelData(0).slice(0, SOUNDS[k][1])).catch(e => { files[k] = null; throw e; }));
 async function startSound() {
   try { ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR }); } catch (_) { return false; }
   try { navigator.audioSession.type = 'playback'; } catch (_) {}      // an iPhone with its ring switch on silent plays it too
-  ctx.resume().catch(() => {}); const file = fetch('live/beat.m4a?1').then(r => r.arrayBuffer()).then(d => new Promise((ok, no) => ctx.decodeAudioData(d, ok, no)));
-  try { await ctx.audioWorklet.addModule('tt/eqvoice.js?1'); const n = new AudioWorkletNode(ctx, 'sve-eqvoice', { numberOfInputs: 0, outputChannelCount: [1] }); n.connect(ctx.destination); vo = m => n.port.postMessage(m); }
-  catch (_) { await new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'tt/eqvoice.js?1'; t.onload = ok; t.onerror = no; document.head.append(t); }); const v = new EQVoice(), n = box._sp = ctx.createScriptProcessor(1024, 0, 1); n.onaudioprocess = e => v.render(e.outputBuffer.getChannelData(0)); n.connect(ctx.destination); vo = m => v.msg(m); }
-  /* four bars, cut exactly so the loop has no gap */ const b = (await file).getChannelData(0); send({ buf: b.slice(0, 460800) }); sent = ''; filters(); if (holding) send({ on: true }); return true;
-}
+  ctx.resume().catch(() => {}); file(want2).catch(() => {});
+  try { await ctx.audioWorklet.addModule('tt/eqvoice.js?2'); const n = new AudioWorkletNode(ctx, 'sve-eqvoice', { numberOfInputs: 0, outputChannelCount: [1] }); n.connect(ctx.destination); vo = m => n.port.postMessage(m); }
+  catch (_) { await new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'tt/eqvoice.js?2'; t.onload = ok; t.onerror = no; document.head.append(t); }); const v = new EQVoice(), n = box._sp = ctx.createScriptProcessor(1024, 0, 1); n.onaudioprocess = e => v.render(e.outputBuffer.getChannelData(0)); n.connect(ctx.destination); vo = m => v.msg(m); }
+  return true; }
+async function load() { const k = want2, d = await file(k); if (want2 !== k || !live) return; if (has !== k) { send({ on: false }); await new Promise(r => setTimeout(r, has ? 90 : 0)); if (want2 !== k || !live) return; send({ buf: d }); has = k; } sent = ''; filters(); send({ on: holding }); }
 let making = null;
-function setLive(on) { if (on === live) return; if (!on) hear(false); live = on; if (on) { touched = false; if (note) note.hidden = false; if (!making) making = startSound().catch(() => false).then(ok => { if (!ok) { live = false; making = null; vo = null; if (ctx) ctx.close().catch(() => {}); ctx = null; words(); hint.textContent = 'The sound could not load. Press again.'; } }); else ctx && ctx.resume().catch(() => {}); filters(); place(); } words(); }
-if (tryB) { bar.hidden = false; words(); tryB.addEventListener('click', () => setLive(!live)); }
-for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, () => hear(false)); document.addEventListener('visibilitychange', () => { if (document.hidden) setLive(false); });
+function setLive(on, asSong) {
+  asSong = !!(on && asSong); if (on === live && asSong === song) return; hear(false); live = on; song = asSong; inn = true;
+  if (on) { touched = false; want2 = song ? 'song' : 'beat'; if (note) note.hidden = false; if (!making) making = startSound(); else if (ctx) ctx.resume().catch(() => {}); holding = song; if (song) window.dispatchEvent(new CustomEvent('sve-sound', { detail: 'eq' }));
+    making.then(ok => { if (!ok) throw 0; return load(); }).catch(() => { live = song = holding = false; making = null; has = ''; vo = null; for (const k in files) delete files[k]; if (ctx) ctx.close().catch(() => {}); ctx = null; words(); hint.textContent = 'The sound could not load. Press again.'; }); place(); }
+  words(); }
+if (tryB) { bar.hidden = false; words(); tryB.addEventListener('click', () => setLive(!live || song, false)); }
+if (songB) songB.addEventListener('click', () => setLive(!song, true)); if (eqB) eqB.addEventListener('click', () => { inn = !inn; filters(); words(); });
+window.addEventListener('sve-sound', e => { if (e.detail !== 'eq') setLive(false); });      // one sound at a time on the page
+for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, () => { if (!song) hear(false); }); document.addEventListener('visibilitychange', () => { if (document.hidden) setLive(false); });
 if (window.IntersectionObserver) new IntersectionObserver(e => { if (!e[e.length - 1].isIntersecting) setLive(false); }).observe(cv);      // scrolled away: off again
 
 // ---- the mouse, a finger, the keys
@@ -230,7 +241,7 @@ function down(e) {
   else if (h.a === 'dot' && twice) S.b[h.k].g = 0; else if (h.a === 'dia' && twice) S.cut[h.k - 7].on = !S.cut[h.k - 7].on; else if (h.a === 'fad' && twice) { const f = faders(h.k); f.set(f.def); }
   else if (h.a !== 'pad') { D = { ...h, id: e.pointerId, x, y, x0: x, y0: y }; held = h.k; linkWas = h.k; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     if (h.a === 'dot') [D.px, D.py] = dot(h.k); if (h.a === 'dia') D.px = cutDot(h.k - 7)[0]; if (h.a === 'fad') { if (Math.abs(y - capY(h.k)) > 9) put(h.k, clamp(1 - (y - L.p[h.k].f.y - 8) / (L.p[h.k].f.h - 18), 0, 1)); D.n = norm(h.k); } cv.style.cursor = 'grabbing'; }
-  if (h.a !== 'pad') hear(true); tell(); ask();
+  if (h.a !== 'pad' && !song) hear(true); tell(); ask();
 }
 function move(e) {
   if (!D || e.pointerId !== D.id) { if (!D && e.pointerType !== 'touch') { const h = find(...at(e), false); cv.style.cursor = !h || h.a === 'pad' ? 'default' : h.a === 'btn' ? 'pointer' : h.a === 'fad' ? 'ns-resize' : h.a === 'dia' ? 'ew-resize' : 'grab'; } return; }
@@ -244,7 +255,7 @@ function up(e) { if (!D || e.pointerId !== D.id) return; D = null; held = -1; li
 cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
 cv.addEventListener('touchstart', e => { const t = e.changedTouches[0], h = find(...at(t), true); if (h && h.a !== 'pad') e.preventDefault(); }, { passive: false });      // a finger on a dot or a fader moves it; anywhere else the page scrolls as always
 cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'The Parametric EQ, working. Number keys 1 to 7 pick a band. Left and right arrows change its frequency, up and down change how much, and the plus and minus keys change how narrow it is.');
-cv.addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const n = +e.key, b = S.b[pick > 6 ? 0 : pick]; if (n >= 1 && n <= 7) pick = n - 1; else if (pick > 6) return; else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const [lo, hi] = room(pick); b.f = clamp(b.f * (e.key === 'ArrowLeft' ? 1 / 1.06 : 1.06), lo, hi); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { b.on = true; b.g = clamp(Math.round((b.g + (e.key === 'ArrowUp' ? .5 : -.5)) * 2) / 2, -15, 15); } else if (e.key === '+' || e.key === '=' || e.key === '-') b.q = clamp(b.q * (e.key === '-' ? 1 / 1.1 : 1.1), .3, 8); else return; e.preventDefault(); touched = true; if (note) note.hidden = true; words(); hear(true); clearTimeout(keyT); keyT = setTimeout(() => hear(false), 1200); tell(); ask(); });
+cv.addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const n = +e.key, b = S.b[pick > 6 ? 0 : pick]; if (n >= 1 && n <= 7) pick = n - 1; else if (pick > 6) return; else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const [lo, hi] = room(pick); b.f = clamp(b.f * (e.key === 'ArrowLeft' ? 1 / 1.06 : 1.06), lo, hi); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { b.on = true; b.g = clamp(Math.round((b.g + (e.key === 'ArrowUp' ? .5 : -.5)) * 2) / 2, -15, 15); } else if (e.key === '+' || e.key === '=' || e.key === '-') b.q = clamp(b.q * (e.key === '-' ? 1 / 1.1 : 1.1), .3, 8); else return; e.preventDefault(); touched = true; if (note) note.hidden = true; words(); if (!song) { hear(true); clearTimeout(keyT); keyT = setTimeout(() => { if (!song) hear(false); }, 1200); } tell(); ask(); });
 if (reset) { reset.hidden = false; reset.addEventListener('click', () => { S = start(); AB = [null, null]; ab = 0; pick = 1; tell(); ask(); }); }
 const still = box.querySelector('img'); if (still) still.closest('picture') ? still.closest('picture').remove() : still.remove(); box.prepend(cv); if (note) note.hidden = !bar; size(); new ResizeObserver(size).observe(box);
 })();

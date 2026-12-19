@@ -37,8 +37,9 @@
       send({ v: v.slice() }); return true;
     })();
   }
+  window.addEventListener('sve-sound', e => { if (e.detail !== 'vinyl' && sounding() && !dayOn) { v[K.on] = 0; push(); } });      // another sound on the page started: the record stops (one sound at a time)
   function audio() {      /* called straight from a tap: wake the sound in that same moment, before anything waits */
-    if (!ctx) init(); if (!ctx) return Promise.resolve(false);
+    if (!ctx) init(); if (!ctx) return Promise.resolve(false); window.dispatchEvent(new CustomEvent('sve-sound', { detail: 'vinyl' }));
     if (ctx.state !== 'running') { ctx.resume();
       try { const b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (_) {} }
     return ready.then(ok => { if (ok) { send({ v: v.slice() }); if (ctx.state !== 'running') ctx.resume(); } return ok; });
