@@ -19,31 +19,33 @@
   const posOf = v => v < 2 ? v / 2 * .5 : .5 + (v - 2) / 8 * .5, valAt = t => t < .5 ? t / .5 * 2 : 2 + (t - .5) / .5 * 8;      // SHAPE: 0 to 2 (flat to round) takes the first half, as in the app
   const pos = k => k === 'shape' ? posOf(S.shape) * 10 : S[k], tall = H => H * (8 + 14 * H);
   const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };      // the same "random" every time
-  // one warp, u from -1 to 1 across it: the app's shape (flat -> gentle bump -> round -> square) and width (point -> flat top)
-  function hump(u) { const plat = S.width / 10 * .82, a = Math.abs(u); if (a >= 1) return 0; if (a <= plat * .999 && plat > 0) return 1; const x = (a - plat) / (1 - plat), s = posOf(S.shape);
-    if (s < .34) { const t = s / .34; return Math.pow(.5 + .5 * Math.cos(Math.PI * x), 1 + (1 - t) * 3) * (.35 + .65 * t); }
-    if (s < .67) return .5 + .5 * Math.cos(Math.PI * x);
-    const q = 2 + (s - .67) / .33 * 14; return 1 - Math.pow(x, q); }
+  // THE WARP'S SHAPE, the app's own rule (warpForm and warpRise in src/turntable.h). f: SHAPE, w: WIDTH, both 0 to 1; n warps; full: with notes, the widest runs into the next.
+  // Flat at 0, a round hill with no flat top at .2, square at 1. At round, WIDTH makes the hill wider; towards square, more of it is a flat top
+  function form(f, w, n, full) { const sg = Math.min(.0329, .14 / n), a = clamp(f / .2, 0, 1), q = clamp((f - .2) / .8, 0, 1), nar = clamp(w / .3, 0, 1), z = { half: 1.17741 * sg * (1 + 1.3 * (1 - a)) * (.1 + .9 * nar * nar), p: 2.6 * Math.pow(23, q), amp: a * a * (3 - 2 * a) };
+    z.on = clamp((w - .3) / .7, 0, 1) * Math.max(0, .5 / n - (full ? 1 : 2.4) * z.half); z.hold = q * z.on; z.half += (1 - q) * z.on / 2.4; return z; }
+  function rise(d, z, wide = 1) { const x = Math.abs(d) - z.hold; if (x <= 0) return z.amp; const u = x / (z.half * wide); return u >= 6 ? 0 : z.amp * Math.exp(-.693147 * Math.pow(u, z.p)) * Math.min(1, (6 - u) * .5); }
+  const now = () => form(S.shape / 10, S.width / 10, S.n, S.note.slice(0, S.n).some(v => v));
   // where each warp sits and how big it is (Random moves them about)
-  const lay = () => { const n = S.n, r = S.random / 10; return Array.from({ length: n }, (_, i) => ({ c: (i + .5 + (rnd(i + 1) - .5) * .7 * r) / n, w: .46 / n * (1 + (rnd(i + 9) - .5) * .9 * r), g: S.mix[i] / 64 * (1 + (rnd(i + 17) - .5) * r) })); };
+  const lay = () => { const n = S.n, r = S.random / 10; return Array.from({ length: n }, (_, i) => ({ c: (i + .5 + (rnd(i + 1) - .5) * .7 * r) / n, w: 1 + (rnd(i + 9) - .5) * .9 * r, g: S.mix[i] / 64 * (1 + (rnd(i + 17) - .5) * r) })); };
   // the record at turn th (0..1): its height and the pitch in semitones
-  function at(th, L) { let h = 0, p = 0; for (let i = 0; i < L.length; i++) { let d = th - L[i].c; d -= Math.round(d); const f = hump(d / L[i].w); if (f > 0) { h += f * L[i].g; p += f * Math.min(1, L[i].g) * S.note[i]; } } return [h * S.size / 5, p]; }
+  function at(th, L, z) { let h = 0, p = 0, sum = 0; for (let i = 0; i < L.length; i++) { let d = th - L[i].c; d -= Math.round(d); const f = rise(d, z, L[i].w); if (f > 0) { sum += f; h += f * L[i].g; p += f * Math.min(1, L[i].g) * S.note[i]; } } if (sum > 1) { h /= sum; p /= sum; } return [h * S.size / 5, p]; }
 
   window.ttInstr = function (el, hook) {
     // ---------- the pictures over the sliders ----------
     const W = 168, H = 62, base = 52;
-    const curve = (f, x0 = 6, x1 = W - 6, top = 14) => { let d = ''; for (let i = 0; i <= 80; i++) { const x = x0 + (x1 - x0) * i / 80, y = base - (base - top) * f(i / 80 * 2 - 1); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return d; };
+    const curve = (f, x0 = 6, x1 = W - 6, top = 14) => { let d = ''; for (let i = 0; i <= 240; i++) { const x = x0 + (x1 - x0) * i / 240, y = base - (base - top) * f(i / 240 * 2 - 1); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return d; };
     const fillOf = d => `${d}L${W - 6} ${base}L6 ${base}z`;
+    const SZ = form(.2, .5, 2);      // each picture shows only its own slider, as in the app: SHAPE at one width, WIDTH at one shape, WARP SIZE and RANDOM as a round hill
     const PIC = {
-      size: () => { const t = 14 + (base - 14) * (1 - S.size / 10), d = curve(u => hump(u * 1.6) * S.size / 10, 6, W - 6, 10); return `<line x1="6" x2="${W - 6}" y1="${base}" y2="${base}" stroke="rgba(${INK},.5)"/><line x1="6" x2="${W - 6}" y1="10" y2="10" stroke="rgba(${INK},.25)" stroke-dasharray="3 3"/><path d="${fillOf(d)}" fill="rgba(${INK},.2)"/><path d="${d}" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/><path d="M22 ${base}V${Math.min(base - 4, t + 4)}" stroke="rgb(${INK})" stroke-width="1.3"/><path d="M18 ${t + 9}L22 ${t + 2}L26 ${t + 9}" fill="none" stroke="rgb(${INK})" stroke-width="1.3"/>`; },
-      shape: () => { const d = curve(u => hump(u * 1.25)); return `<line x1="6" x2="${W - 6}" y1="${base}" y2="${base}" stroke="rgba(${INK},.5)"/><path d="${fillOf(d)}" fill="rgba(${INK},.2)"/><path d="${d}" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/>`; },
-      width: () => { const d = curve(u => hump(u * 1.25)), pl = S.width / 10 * .82 / 1.25 * (W - 12) / 2; return `<line x1="6" x2="${W - 6}" y1="${base}" y2="${base}" stroke="rgba(${INK},.5)"/><path d="${fillOf(d)}" fill="rgba(${INK},.2)"/><path d="${d}" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/><path d="M${W / 2 - pl - 6} 7H${W / 2 + pl + 6}M${W / 2 - pl} 3L${W / 2 - pl - 6} 7L${W / 2 - pl} 11M${W / 2 + pl} 3L${W / 2 + pl + 6} 7L${W / 2 + pl} 11" fill="none" stroke="rgb(${INK})" stroke-width="1.2"/>`; },
-      random: () => { const n = 2, r = S.random / 10; let d = ''; for (let i = 0; i <= 120; i++) { const t = i / 120; let h = 0; for (let j = 0; j < n; j++) { const c = (j + .5 + (rnd(j + 1) - .5) * .7 * r) / n, w = .42 / n * (1 + (rnd(j + 9) - .5) * .9 * r), g = 1 + (rnd(j + 17) - .5) * r; let q = t - c; q -= Math.round(q); h = Math.max(h, hump(q / w) * g); } d += (i ? 'L' : 'M') + (6 + (W - 12) * t).toFixed(1) + ' ' + (base - 36 * Math.min(1.2, h)).toFixed(1); }
+      size: () => { const t = 14 + (base - 14) * (1 - S.size / 10), d = curve(u => rise(u * .25, SZ) * S.size / 10, 6, W - 6, 10); return `<line x1="6" x2="${W - 6}" y1="${base}" y2="${base}" stroke="rgba(${INK},.5)"/><line x1="6" x2="${W - 6}" y1="10" y2="10" stroke="rgba(${INK},.25)" stroke-dasharray="3 3"/><path d="${fillOf(d)}" fill="rgba(${INK},.2)"/><path d="${d}" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/><path d="M22 ${base}V${Math.min(base - 4, t + 4)}" stroke="rgb(${INK})" stroke-width="1.3"/><path d="M18 ${t + 9}L22 ${t + 2}L26 ${t + 9}" fill="none" stroke="rgb(${INK})" stroke-width="1.3"/>`; },
+      shape: () => { const z = form(S.shape / 10, .7, 2), d = curve(u => rise(u * .25, z)); return `<line x1="6" x2="${W - 6}" y1="${base}" y2="${base}" stroke="rgba(${INK},.5)"/><path d="${fillOf(d)}" fill="rgba(${INK},.2)"/><path d="${d}" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/>`; },
+      width: () => { const z = form(.35, S.width / 10, 2), d = curve(u => rise(u * .25, z)), pl = z.on / .25 * (W - 12) / 2; return `<line x1="6" x2="${W - 6}" y1="${base}" y2="${base}" stroke="rgba(${INK},.5)"/><path d="${fillOf(d)}" fill="rgba(${INK},.2)"/><path d="${d}" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/><path d="M${W / 2 - pl - 6} 7H${W / 2 + pl + 6}M${W / 2 - pl} 3L${W / 2 - pl - 6} 7L${W / 2 - pl} 11M${W / 2 + pl} 3L${W / 2 + pl + 6} 7L${W / 2 + pl} 11" fill="none" stroke="rgb(${INK})" stroke-width="1.2"/>`; },
+      random: () => { const n = 2, r = S.random / 10; let d = ''; for (let i = 0; i <= 120; i++) { const t = i / 120; let h = 0; for (let j = 0; j < n; j++) { const c = (j + .5 + (rnd(j + 1) - .5) * .7 * r) / n, w = 1 + (rnd(j + 9) - .5) * .9 * r, g = 1 + (rnd(j + 17) - .5) * r; let q = t - c; q -= Math.round(q); h = Math.max(h, rise(q, SZ, w) * g); } d += (i ? 'L' : 'M') + (6 + (W - 12) * t).toFixed(1) + ' ' + (base - 42 * Math.min(1.5, h) / 1.5).toFixed(1); }
         return `<line x1="6" x2="${W - 6}" y1="${base}" y2="${base}" stroke="rgba(${INK},.5)"/>${[.25, .75].map(x => `<line x1="${6 + (W - 12) * x}" x2="${6 + (W - 12) * x}" y1="${base}" y2="${base + 6}" stroke="rgba(${INK},.5)"/>`).join('')}<path d="${fillOf(d)}" fill="rgba(${INK},.2)"/><path d="${d}" fill="none" stroke="rgb(${INK})" stroke-width="1.6"/>`; } };
     const WORDS = { size: ['flat', 'medium', 'high'], shape: ['flat', 'round', 'square'], width: ['point', 'medium', 'flat'], random: ['off', 'some', 'anywhere'] };
     const NAMEOF = { size: 'WARP SIZE', shape: 'SHAPE', width: 'WIDTH', random: 'RANDOM' };
     // (app, Dec 18) a number first, then what it means
-    const sec = () => { const n = S.n, w = .46 / n, pl = S.width / 10 * .82, rpm = window.ttDeck ? [100 / 3, 45, 78][ttDeck().sel] : 100 / 3; return .45 * (2 * pl * w + 1.2 * (1 - pl) * w) * 60 / rpm; };
+    const sec = () => { const z = now(), rpm = window.ttDeck ? [100 / 3, 45, 78][ttDeck().sel] : 100 / 3; return (2 * z.hold + 2.4 * z.half) * 60 / rpm; };
     const valOf = { size: () => S.size < .05 ? '0.0 · flat' : `${S.size.toFixed(1)} · ${(tall(S.size / 10) / (140 / 6) * 25.4 * .25).toFixed(1)} mm up`,
       shape: () => `${S.shape.toFixed(1)} · ${S.shape < .05 ? 'flat' : S.shape < 1.5 ? 'gentle bump' : S.shape < 3.5 ? 'round hill' : S.shape < 6 ? 'rounded' : S.shape < 8.5 ? 'flat-topped' : 'square'}`,
       width: () => { const t = sec(); return `${S.width.toFixed(1)} · ${t < .995 ? Math.round(t * 1000) + ' ms' : t.toFixed(2) + ' s'} long`; },
@@ -57,7 +59,7 @@
     const $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)];
 
     // ---------- drawing it all again ----------
-    let L = lay();
+    let L = lay(), Z = now();
     const nn = s => { const v = s + S.key, o = Math.round(v), n = NAMES[((o % 12) + 12) % 12]; return S.free && Math.abs(v - o) > .04 ? n + '~' : n; };
     // THE KEYBOARD (app, Dec 18): one octave standing on its side, C at the bottom, the black keys on the left; a row for each note in every warp's slot
     const BLK = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0], WHITE = [0, 2, 4, 5, 7, 9, 11];
@@ -73,7 +75,7 @@
       dot(); }
     function dot() { const u = el.querySelector('.pno u'); if (!u) return; const r = rowOf(Math.round(S.note[pick] || 0)); u.style.bottom = (r + .5) / 12 * 100 + '%'; u.style.left = BLK[r] ? '29%' : '79%'; u.classList.toggle('w', !!BLK[r]); }
     function paint(full) {
-      L = lay(); for (const k of ['size', 'shape', 'width', 'random']) { const c = el.querySelector(`.ip[data-t="${k}"]`); c.querySelector('svg').innerHTML = PIC[k](); c.querySelector('small').textContent = valOf[k](); c.querySelector('input').value = pos(k); }
+      L = lay(); Z = now(); for (const k of ['size', 'shape', 'width', 'random']) { const c = el.querySelector(`.ip[data-t="${k}"]`); c.querySelector('svg').innerHTML = PIC[k](); c.querySelector('small').textContent = valOf[k](); c.querySelector('input').value = pos(k); const v = S[k], home = k === 'shape' ? [0, 2, 10] : [0, 5, 10]; c.querySelectorAll('.iw span').forEach((w, i) => w.classList.toggle('m', Math.abs(v - home[i]) < (k === 'shape' && i < 2 ? .6 : 1.3))); }
       $('.ikeys').style.setProperty('--x', 0); $$('.ikeys button').forEach(b => { const on = +b.dataset.n === S.n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       $('.imk em').textContent = S.n; $('.kn').textContent = NAMES[S.key]; const fr = $('.ifr'); fr.classList.toggle('on', S.free); fr.setAttribute('aria-pressed', S.free);
       const bd = $('.ibd'); bd.classList.toggle('on', S.beat); bd.setAttribute('aria-pressed', S.beat); bd.querySelector('.ol').lastChild.textContent = S.beat ? 'ON' : 'OFF';
@@ -81,8 +83,8 @@
         $$('.inote .sl').forEach((s, i) => { const v = S.note[i]; s.querySelector('.rw i').style.top = rowTop(v) + '%'; s.querySelector('.nb').textContent = tag(v); s.classList.toggle('pk', i === pick); s.setAttribute('aria-valuenow', Math.round(v)); s.setAttribute('aria-valuetext', tag(v)); }); dot(); }
       hook.changed(); }
     // the record, for the drawing (height) and the sound (a table of semitones round one turn)
-    ttInstr.height = th => at(th, L)[0];
-    ttInstr.bend = () => { const T = new Float32Array(1024); for (let i = 0; i < 1024; i++) T[i] = at(i / 1024, L)[1]; return T; };
+    ttInstr.height = th => at(th, L, { ...Z, half: Math.max(Z.half, .011) })[0];      // the drawn record bends in short steps, so a warp thinner than a step is drawn one step wide; the sound has its true width
+    ttInstr.bend = () => { const T = new Float32Array(1024); for (let i = 0; i < 1024; i++) T[i] = at(i / 1024, L, Z)[1]; return T; };
     ttInstr.state = S;
 
     // ---------- playing with it ----------
