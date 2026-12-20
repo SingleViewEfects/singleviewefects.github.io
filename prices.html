@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prices · Single View Effects</title>
+<link rel="icon" href="img/icon.png?2">
+<style>
+:root{--bg:#121212;--card:#1c1c1c;--line:#333;--tx:#e9e8e4;--dim:#a9a7a1;--gold:#e2b64a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,Helvetica,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:34px;margin:0 0 6px}h2{font-size:24px;margin:44px 0 6px}p.lead{color:var(--dim);margin:0 0 18px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:140px;object-fit:cover;display:block;background:#000}
+.card .b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font-size:18px}.card ul{margin:2px 0 0;padding-left:18px;color:var(--dim);font-size:14px}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:999px}
+.tag.core{border:2px solid var(--tx)}            /* outlined = in the Core */
+.tag.add{background:var(--gold);color:#111}       /* filled = add-on */
+.price{margin-top:auto;font-size:22px;font-weight:700}.price small{font-size:13px;color:var(--dim);font-weight:400}
+.core-box{border:2px solid var(--tx);border-radius:14px;padding:18px}
+.bundle{background:linear-gradient(135deg,#2a2416,#1c1c1c);border:2px solid var(--gold);border-radius:14px;padding:20px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.bundle .big{font-size:40px;font-weight:800}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.slot{border:1px solid var(--line);border-radius:8px;padding:10px 4px;text-align:center;font-size:13px}
+.slot.own{border:2px solid var(--tx)}.slot.lock{color:var(--dim);border-style:dashed}
+.slot .s{display:block;font-size:11px;letter-spacing:.05em;margin-top:2px}
+@media(max-width:600px){.slots{grid-template-columns:repeat(3,1fr)}h1{font-size:27px}}
+</style></head><body><div class="wrap">
+
+<p style="margin:0 0 22px"><a href="index.html" style="color:var(--tx)">← Single View Effects</a></p>
+
+<h1>One rack. Start with the Core. Add what you love.</h1>
+<p class="lead">Download the Core and play. It is a complete guitar rig you can use forever. When you want more, add one piece at a time. Pay once, keep it, no subscription.</p>
+
+<h2>The Core</h2>
+<div class="core-box">
+<span class="tag core">FREE WITH CORE</span>
+<div class="grid" style="margin-top:14px">
+ <div class="card"><img src="img/p/ampnam.jpg?1" alt=""><div class="b"><h3>Clean amp</h3><ul><li>All the tube keys and power switches</li></ul></div></div>
+ <div class="card"><img src="img/p/cab-big.jpg?1" alt=""><div class="b"><h3>Cab sim</h3><ul><li>Mics you drag, stereo cab</li></ul></div></div>
+ <div class="card"><img src="img/p/board.jpg?1" alt=""><div class="b"><h3>6 pedals</h3><ul><li>Klone, Scream, Mouse, Muff 1973, Delay, Reverb</li></ul></div></div>
+ <div class="card"><img src="img/p/eq1.jpg?1" alt=""><div class="b"><h3>EQ</h3><ul><li>Parametric and Graphic (Smooth is an add-on)</li></ul></div></div>
+ <div class="card"><img src="img/p/tune1.jpg?1" alt=""><div class="b"><h3>Big tuner</h3><ul><li>Needle or strobe</li></ul></div></div>
+ <div class="card"><img src="img/p/seq.jpg?1" alt=""><div class="b"><h3>Hear It, sequencer, metronome</h3><ul><li>Play every effect without plugging in, even the ones you don't own yet</li></ul></div></div>
+</div></div>
+
+<h2>Add-ons</h2>
+<p class="lead">Each one drops into the rack you already have.</p>
+<div class="grid">
+ <div class="card"><img src="img/p/rev1.jpg?1" alt=""><div class="b"><span class="tag add">ADD-ON</span><h3>Reverb + Delay</h3><ul><li>Hall, Room, Stadium, Spring, Plate</li><li>Analog, tape, digital, slapback, ping-pong, reverse</li></ul><div class="price">$79</div></div></div>
+ <div class="card"><img src="img/p/tt.jpg?1" alt=""><div class="b"><span class="tag add">ADD-ON</span><h3>Turntable</h3><ul><li>Instrument Mode and Music Mode</li></ul><div class="price">$99</div></div></div>
+ <div class="card"><img src="img/p/mod5.jpg?1" alt=""><div class="b"><span class="tag add">ADD-ON</span><h3>Modulation</h3><ul><li>Flanger, chorus, phaser, granular, tremolo, vibrato, rotary</li></ul><div class="price">$29</div></div></div>
+ <div class="card"><img src="img/p/ampnam.jpg?1" alt=""><div class="b"><span class="tag add">ADD-ON</span><h3>Amp Collection</h3><ul><li>AC, Brown, Silver, Marsh, Special, Bright</li><li>or one amp for $12</li></ul><div class="price">$49</div></div></div>
+ <div class="card"><img src="img/p/board.jpg?1" alt=""><div class="b"><span class="tag add">ADD-ON</span><h3>Pedal Six</h3><ul><li>Bliss Bird, Dark Speed, Shine, Muff 1983, Muff 2011, Chorus</li><li>or one pedal for $6</li></ul><div class="price">$29</div></div></div>
+ <div class="card"><img src="img/p/cmp1.jpg?1" alt=""><div class="b"><span class="tag add">ADD-ON</span><h3>Compressors</h3><ul><li>Six, from gentle glue to all-out squash</li></ul><div class="price">$39</div></div></div>
+ <div class="card"><img src="img/p/ampnam.jpg?1" alt=""><div class="b"><span class="tag add">ADD-ON</span><h3>NAM Capture</h3><ul><li>Load captured amps into the rack</li></ul><div class="price">$29</div></div></div>
+ <div class="card"><img src="img/p/eq1.jpg?1" alt=""><div class="b"><span class="tag add">ADD-ON</span><h3>Smooth EQ</h3><ul><li>64-band automatic cutting EQ</li></ul><div class="price">$19</div></div></div>
+</div>
+
+<h2>Your pedalboard</h2>
+<p class="lead">The app shows every slot. Pieces you don't own yet stay on the board and can be heard with Hear It.</p>
+<div class="slots">
+ <div class="slot own">Klone<span class="s">OWNED</span></div><div class="slot own">Scream<span class="s">OWNED</span></div><div class="slot own">Mouse<span class="s">OWNED</span></div><div class="slot own">Muff 1973<span class="s">OWNED</span></div><div class="slot own">Delay<span class="s">OWNED</span></div><div class="slot own">Reverb<span class="s">OWNED</span></div>
+ <div class="slot lock">Bliss Bird<span class="s">LOCKED · TRY</span></div><div class="slot lock">Dark Speed<span class="s">LOCKED · TRY</span></div><div class="slot lock">Shine<span class="s">LOCKED · TRY</span></div><div class="slot lock">Muff 1983<span class="s">LOCKED · TRY</span></div><div class="slot lock">Muff 2011<span class="s">LOCKED · TRY</span></div><div class="slot lock">Chorus<span class="s">LOCKED · TRY</span></div>
+</div>
+
+<h2>Everything</h2>
+<div class="bundle">
+ <div><h3 style="margin:0 0 4px;font-size:22px">The whole rack</h3><div style="color:var(--dim)">Every add-on above, plus every new piece added this year.<br>What you already paid counts toward it.</div></div>
+ <div style="text-align:right"><div style="color:var(--dim);text-decoration:line-through">$372 apart</div><div class="big">$199</div></div>
+</div>
+
+<p class="lead" style="margin-top:30px">Prices are not final yet. Nothing is for sale today.</p>
+</div></body></html>
