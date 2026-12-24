@@ -2,9 +2,9 @@
 // by tools/webshots/live/ into live/*.webp, with live/data.json saying where each one goes. It shows; it makes no sound. The Pedals' Mixer is drawn here, like src/mixer_ui.mm.
 (() => {
 const els = [...document.querySelectorAll('[data-live]')]; if (!els.length || !document.createElement('canvas').getContext) return;
-const DIR = 'live/', VER = '?6', S = 1.5, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const DIR = 'live/', VER = '?7', S = 1.5, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let DATA = null, dataP = null, anyTouched = false;
-const getData = () => dataP || (dataP = fetch(DIR + 'data.json?8').then(r => r.json()).then(d => DATA = d));
+const getData = () => dataP || (dataP = fetch(DIR + 'data.json?9').then(r => r.json()).then(d => DATA = d));
 const pics = {}, pic = (n, then) => { let p = pics[n]; if (!p) { p = pics[n] = { im: new Image(), ok: false, w: [] }; p.im.onload = () => { p.ok = true; p.w.splice(0).forEach(f => f()); }; p.im.src = DIR + n + VER; } if (then && !p.ok) p.w.push(then); return p.ok ? p.im : null; };
 
 // ---- which modules there are. t: the type keys' id; map: what each key shows; go: a key that jumps to another part of the page instead
@@ -22,7 +22,7 @@ const MODS = {
   eq: { pow: 55, t: 56, first: 2, order: [2, 3], name: v => 'eq' + v, say: 'The EQ module', go: { 1: '#eq', 0: '#eq-graphic' } },
   hall: { pow: 24, t: 25, first: 3, order: [3], name: () => 'rev3', say: 'The Hall reverb', go: { 0: '#rv-spring', 1: '#rv-room', 4: '#rv-plate', 6: '#rv-stadium' }, room: { fl: 339, df: 287, pre: 'rm3_' } },
   room: { pow: 24, t: 25, first: 1, order: [1], name: () => 'rev1', say: 'The Room reverb', go: { 0: '#rv-spring', 3: '#rv-hall', 4: '#rv-plate', 6: '#rv-stadium' }, room: { fl: 263, df: 255, pre: 'rm1_' } },
-  spring: { pow: 24, t: 25, first: 0, order: [0], mode: '', name() { return 'spr' + this.mode; }, modes: V => V[251] ? 'm' : V[250] ? 'l' : '', say: 'The Spring reverb', go: { 1: '#rv-room', 3: '#rv-hall', 4: '#rv-plate', 6: '#rv-stadium' } },
+  spring: { pow: 24, t: 25, first: 0, order: [0], mode: '', name() { return 'spr' + this.mode; }, modes: V => V[251] ? 'm' : V[250] ? 'l' : '', say: 'The Spring reverb', go: { 1: '#rv-room', 2: '#rv-aud', 7: '#rv-hallway', 3: '#rv-hall', 4: '#rv-plate', 6: '#rv-stadium' } },
   stadium: { pow: 24, t: 25, first: 6, order: [6], name: () => 'rev6', say: 'The Stadium reverb', go: { 0: '#rv-spring', 1: '#rv-room', 3: '#rv-hall', 4: '#rv-plate' }, room: { fl: 686, df: 682, pre: 'rm6_', keys: [417, 537.5], kw: 112, kv: [1, 0] } } };
 
 // ---- shared by all of them: one photographed control, drawn and worked
@@ -102,8 +102,8 @@ function Module(el) {
     const plt = arm && name === 'eq2' && [pic('plate.webp', ask), pic('plt.webp', ask)]; if (plt && (!plt[0] || !plt[1])) return; if (plt) g.drawImage(plt[0], 178 * S, 12 * S, 703 * S, 395 * S, 178 * S, 12 * S, 703 * S, 395 * S);
     const sheet = arm ? pic(name + '_s.webp', ask) : null; let more = false;
     if (sheet) { for (const c of d.c) if (c.t === 'f') { if (c.p === M.pow) { if (!on) blit(g, sheet, c, 0); continue; } if (!on) continue; const k = d.c.find(q => q.t === 'k' && q.p === c.p); if (!k) continue; const v = value(k, st.N[c.p]), a = c.vs, to = clamp((v - a[0]) / (a[a.length - 1] - a[0]), 0, 1) * (a.length - 1), id = name + c.b[1] + c.b[0]; let m = meter[id]; if (m === undefined) m = to; m += clamp(to - m, -.45, .45); meter[id] = m; if (Math.abs(to - m) > .02) more = true; blit(g, sheet, c, Math.round(m)); }      // a meter follows its knob, not all at once
-      for (const c of d.c) if ((c.t === 'k' && st.N[c.p] !== c.v || c.t === 'b') && c.p !== M.t && !(plt && c.t === 'k')) blit(g, sheet, c, frame(c, st)); if (el.dataset.live === 'amp') watts(); }
-    if (plt) program(g, d, st, plt[0], plt[1]);
+      for (const c of d.c) if ((on || c.p === M.pow || !pill) && (c.t === 'k' && st.N[c.p] !== c.v || c.t === 'b') && c.p !== M.t && !(plt && c.t === 'k')) blit(g, sheet, c, frame(c, st)); if (el.dataset.live === 'amp') watts(); }
+    if (plt && on) program(g, d, st, plt[0], plt[1]);
     for (const c of d.c) if (isFad(c)) fader(g, d, name, c, st.N[c.p], ask);
     if (el.dataset.live === 'mod' && on && sheet && (cur === 3 || cur === 4)) { const V = p => value(d.c.find(q => q.t === 'k' && q.p === p), st.N[p]); if (cur === 3) trem(g, V(35), V(36) / 100, V(156) / 100); else { vib(g, V(35), V(36) / 100, V(145) / 100, st.V[146] / 100, V(147) / 100, V(148)); if (vis && !calm) more = true; } }
     if (sel >= 0 && document.activeElement === cv) { const r = list()[sel].r || list()[sel].hit[0][0]; g.strokeStyle = '#ffab4a'; g.lineWidth = 4; g.setLineDash([10, 6]); g.strokeRect(r[0] * S, r[1] * S, r[2] * S, r[3] * S); g.setLineDash([]); }
@@ -120,18 +120,20 @@ function Module(el) {
   function type(x, y) { if (M.tv && (cur === 3 || cur === 4) && inR(M.tv, x, y, 3)) return cur === 3 ? 4 : 3; for (const c of keys(d)) if (inR(c.hit[0][0], x, y, 1)) { const v = c.hit[0][2]; return M.order.includes(v) || M.go && M.go[v] ? v : null; } return null; }
   const floor = (x, y) => { if (!M.room || y < 356 || y > 386) return -1; const i = (M.room.keys || [289, 388.4, 487.8, 587.2, 686.6]).findIndex(a => x >= a && x <= a + (M.room.kw || 91)); return i >= 0 && M.room.kv ? M.room.kv[i] : i; };
   function tell(c) { const t = c.a + (c.t === 'b' ? keyOn(c) ? ' on' : ': ' + (frame(c, st) + 1) + ' of ' + c.vs.length : c.t === 'step' ? '' : ' ' + Math.round(st.N[c.p] * 100) + '%'); say.textContent = t; }
+  // switched off, the module goes dark and shows the app's "turn module on" key in the middle: that key, the switch and the TYPE keys are all that work
+  const pill = el.dataset.live !== 'amp', asleep = c => pill && !on && c.p !== M.pow && c.p !== M.t, onKey = (x, y) => pill && !on && x > 435 && x < 677 && Math.abs(y - d.h / 2) < 24, wake = () => { const c = d.c.find(q => q.t === 'b' && q.p === M.pow); took(); sel = -1; set(c, c.hit[0], c.hit[0][0][0] + 1, c.hit[0][0][1] + 1); };
   const set = (c, h, x, y) => { press(c, h, st, x, y, d); if (c.p === M.pow) on = st.V[M.pow]; if (M.modes && M.modes(st.V) !== M.mode) { M.mode = M.modes(st.V); d = DATA[M.name(cur)]; } tell(c); ask(); };
   hands(cv, { w: () => d.w, h: () => d.h,
-    cursor: (x, y) => { if (type(x, y) !== null || floor(x, y) >= 0) return 'pointer'; const f = find(d, x, y, M.t); return !f ? '' : f.h || f.c.t === 'step' ? 'pointer' : f.c.h ? 'ew-resize' : 'grab'; },
-    holds: (x, y) => { const f = find(d, x, y, M.t); return !!f && isFad(f.c); },
-    down: (x, y, e, twice) => { const v = type(x, y), fl = floor(x, y), f = find(d, x, y, M.t); if (v === null && fl < 0 && !f) return; took(); sel = -1;
+    cursor: (x, y) => { if (type(x, y) !== null || floor(x, y) >= 0) return 'pointer'; if (onKey(x, y)) return 'pointer'; const f = find(d, x, y, M.t); return !f || asleep(f.c) ? '' : f.h || f.c.t === 'step' ? 'pointer' : f.c.h ? 'ew-resize' : 'grab'; },
+    holds: (x, y) => { const f = find(d, x, y, M.t); return !!f && !asleep(f.c) && isFad(f.c); },
+    down: (x, y, e, twice) => { if (onKey(x, y)) { wake(); return true; } const v = type(x, y), fl = floor(x, y), f = find(d, x, y, M.t); if (v === null && fl < 0 && (!f || asleep(f.c))) return; took(); sel = -1;
       if (v !== null) { if (M.go && M.go[v]) { const q = document.querySelector(M.go[v]); if (q) q.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: v === 1 && el.dataset.live === 'eq' ? 'start' : 'center' }); } else show(v === 4 && cur === 3 && el.dataset.live === 'mod' ? 4 : v); return true; }
       if (fl >= 0) { st.V[M.room.fl] = fl; for (let q = 0; q < 7; q++) pic(M.room.pre + (fl * 7 + q) + '.webp'); ask(); return true; }
       if (f.h || f.c.t === 'step') { set(f.c, f.h, x, y); if (f.c.t !== 'step') return true; let t = setTimeout(function again() { set(f.c); t = setTimeout(again, 70); }, 380); return { cur: 'pointer', move() {}, up: () => clearTimeout(t) }; }
       const D = dragger(f.c, st, y, () => cv.clientWidth / d.w, () => { tell(f.c); ask(); }, twice); return D; } });
   // the keyboard: left and right choose a control, up and down turn it, space presses it
   const list = () => d.c.filter(c => c.t !== 'f' && c.t !== 'step' && !c.x && (c.t !== 'b' || c.hit.length)).map(c => c); cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', M.say + ', working. Left and right arrows choose a knob or key, up and down turn it, Space presses it.');
-  cv.addEventListener('keydown', e => { const L = list(), k = e.key; if (e.metaKey || e.ctrlKey || e.altKey) return; if (k === 'ArrowLeft' || k === 'ArrowRight') { sel = sel < 0 ? 0 : (sel + (k === 'ArrowRight' ? 1 : L.length - 1)) % L.length; tell(L[sel]); } else if (sel < 0) return; else { const c = L[sel]; if (k === 'ArrowUp' || k === 'ArrowDown') { if (c.t === 'b') return; st.N[c.p] = clamp(st.N[c.p] + (k === 'ArrowUp' ? 1 : -1) / Math.max(20, c.n - 1), 0, 1); tell(c); } else if ((k === ' ' || k === 'Enter') && c.t === 'b') { if (c.p === M.t) { const v = c.hit[0][2]; if (!(M.go && M.go[v])) show(v); } else set(c, c.hit[0], c.hit[0][0][0] + 1, c.hit[0][0][1] + 1); } else return; } took(); e.preventDefault(); ask(); }); cv.addEventListener('blur', ask);
+  cv.addEventListener('keydown', e => { const L = list(), k = e.key; if (e.metaKey || e.ctrlKey || e.altKey) return; if (k === 'ArrowLeft' || k === 'ArrowRight') { sel = sel < 0 ? 0 : (sel + (k === 'ArrowRight' ? 1 : L.length - 1)) % L.length; tell(L[sel]); } else if (sel < 0) return; else { const c = L[sel]; if (asleep(c)) return; if (k === 'ArrowUp' || k === 'ArrowDown') { if (c.t === 'b') return; st.N[c.p] = clamp(st.N[c.p] + (k === 'ArrowUp' ? 1 : -1) / Math.max(20, c.n - 1), 0, 1); tell(c); } else if ((k === ' ' || k === 'Enter') && c.t === 'b') { if (c.p === M.t) { const v = c.hit[0][2]; if (!(M.go && M.go[v])) show(v); } else set(c, c.hit[0], c.hit[0][0][0] + 1, c.hit[0][0][1] + 1); } else return; } took(); e.preventDefault(); ask(); }); cv.addEventListener('blur', ask);
   el.prepend(cv); el.append(say); if (figcap && cap) figcap.innerHTML = cap[cur]; ask();
   el.sveNow = () => ({ on: !!on, V: st.V, get: (p, def) => { const c = d.c.find(q => q.p === p && (q.t === 'k' || isFad(q))); return c && st.N[p] !== undefined ? value(c, st.N[p]) : def; } });      // where the controls stand, for the reverbs' preview (tt/hear.js)
   return { see: v => { vis = v; if (v) { ask(); next(); } else clearTimeout(timer); }, swap: () => scene(M.name(cur)), cv };
