@@ -57,7 +57,7 @@ section{padding:clamp(56px,8vw,104px) 0}
 .rig>.txt{position:sticky;top:32px}
 .eqlive{position:relative}.eqlive canvas{display:block;width:100%;border-radius:6px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:pan-x pan-y}.eqnote{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 1px 3px #000)}.eqnote svg{display:block;fill:none;stroke:#f4efe0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.eqtry{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-bottom:12px}.eqtry span{color:#f4efe0;font:700 clamp(17px,2vw,24px)/1.2 Noteworthy,"Bradley Hand","Segoe Print",cursive;text-align:right}.eqtry button{flex:none;min-width:92px;padding:11px 20px;border:0;border-radius:24px;background:var(--amber);color:#211405;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;cursor:pointer}.eqtry[hidden]{display:none}.eqsay{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}.eqreset{display:block;margin-top:12px;padding:6px 14px;border:1px solid #6a6e78;border-radius:8px;background:none;color:var(--ink);font:inherit;cursor:pointer}.eqnote[hidden],.eqreset[hidden]{display:none}
 .live{position:relative}.live canvas{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 14px 40px #0009;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:pan-y;outline:0}.live canvas[hidden]{display:none}.works{margin:0;padding:16px 20px;text-align:center;background:var(--amber);color:#211405;font-size:clamp(17px,1.9vw,21px);line-height:1.4}
-.gtr{margin:14px 0 4px;padding:22px 20px;border:2px dashed #7d828c;border-radius:14px;text-align:center;font-size:18px;line-height:1.4;color:#d3d5d9}.gtr b{display:block;color:#f3f3f0;font-size:21px;font-weight:500}
+
 .face .in.top{grid-template-columns:auto minmax(0,1.35fr) minmax(0,1fr) auto;gap:clamp(18px,2.2vw,36px);width:min(1400px,100% - 40px);align-items:start;padding:14px 0 16px}.rack{margin:0}.rack img{display:block;width:auto;height:max(560px,calc(100svh - 128px));max-height:1100px;border-radius:7px;box-shadow:0 0 0 1px #6b6f78,0 18px 50px #000c}.onewin h2{font-size:clamp(22px,1.9vw,27px);margin:8px 0 12px}.onewin dl>div{padding:9px 0}.onewin dt{font-size:16px}.onewin dd{font-size:15px;line-height:1.4}.face .top h1.sv{font-size:clamp(38px,4vw,58px)}.face .top .lede .big{font-size:1.06em}header.hero nav.in{padding-top:8px;padding-bottom:8px}.isfree{font-size:32px;font-weight:700;line-height:1;color:#ffab4a;margin:22px 0 0}.isfree+.btns{margin-top:14px}.needle{max-width:640px;margin-top:28px}
 @media(max-width:1180px){.face .in.top{grid-template-columns:auto minmax(0,1fr) auto}.onewin{grid-column:2;grid-row:2}.rack{grid-column:3;grid-row:1/3}}
 @media(max-width:760px){.face .in.top{grid-template-columns:minmax(0,1fr)}.onewin,.rack{grid-column:1;grid-row:auto}.rack{order:1}.onewin{order:2}.rack img{height:calc(100svh - 40px);margin:0 auto}}
@@ -229,7 +229,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
   </div>
   <div class="bigs" style="margin-top:40px">
     <figure><p class="livenote" hidden>This cab works. Slide the light at the top, from morning to night.</p><div class="live" data-live="cab"><picture><img src="live/cab.webp?8" width="1440" height="912" loading="lazy" alt="The Cab Simulator seen from above: a speaker cabinet with two microphones on a wood floor, and keys for the cab, speaker, magnet, mic, room and floor"></picture></div>
-      <div class="gtr" role="note"><b>Hear a guitar through it</b><span>A guitar sound goes right here soon.</span></div>
       <figcaption><strong>The stereo cab.</strong> You look down into the room. Slide the light at the top from morning to night and watch the sun come through the windows. Pick the cab, speaker size, magnet and mic for each side. Drag the mics where you want them. Press <b>Mono</b> to use just one. Or load your own speaker file (IR). Make the room bigger or smaller, and choose from five floors.</figcaption></figure>
   </div>
 </div></section>
@@ -355,7 +354,7 @@ addEventListener('scroll',()=>{if(!w)w=requestAnimationFrame(go)},{passive:true}
 </script>
 <script src="tt/strips.js?4"></script>
 <script src="tt/eq.js?6" defer></script>
-<script src="tt/geq.js?1" defer></script><script src="tt/live.js?11" defer></script><script src="tt/play.js?1" defer></script><script src="tt/hear.js?2" defer></script><script src="tt/look.js?1" defer></script><script src="tt/pedals.js?2" defer></script>
+<script src="tt/geq.js?1" defer></script><script src="tt/live.js?11" defer></script><script src="tt/play.js?2" defer></script><script src="tt/hear.js?2" defer></script><script src="tt/look.js?1" defer></script><script src="tt/pedals.js?2" defer></script>
 <script src="vn/core.js?4"></script>
 <script src="vn/day/clips.js"></script>
 <script src="vn/day.js?1"></script>
