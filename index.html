@@ -156,8 +156,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <a href="https://singleviewefects.github.io/moonplatter/" style="display:block;position:relative;z-index:5;padding:7px 20px;font:14px/1.3 system-ui,sans-serif;text-align:left;color:#c3d2ea;background:#040d1f;text-decoration:none">&larr; Back to Moonplatter</a>
 <div id="amp">
 <header class="hero">
-  <nav class="in"><b>SVE</b><details class="prod"><summary>Products</summary><div><a href="#sve">Single View Effects<small>The amp and all the effects, for Mac</small></a><a href="turntable.html">Turntable<small>Any sound, played off a record, for Mac</small></a><a href="#iphone">Vinyl Night<small>A record to fall asleep to, for iPhone</small></a><a href="prices.html">Core and add-ons<small>Start with the Core, add what you love</small></a></div></details><a href="#download">Download</a><a href="#install" aria-label="How to install"><span class="w">How to i</span><span class="i">I</span>nstall</a></nav>
-  <div class="show" role="img" aria-label="A short film of the effects at work. The Graphic EQ: 64 sliders over a moving picture of the music, a few pulled down around 4k; then halfway through the Smooth button is pressed and its Cut Up To knob turns up, so Smooth cuts the loudest notes harder. The rotary speaker: the horn and drum spin while Horn Pan slides left. The Cab Simulator at the size it has in the app: every control takes a turn, the cabinets, speaker sizes, magnets and mics change, the mics move back, the pans come in, the room grows, the floor turns to tile, it zooms in on the speakers, then the light goes from afternoon to night"><picture><source media="(max-width:760px)" srcset="img/hdr/s/gq.jpg?1"><img class="on" style="--a:1.7763" fetchpriority="high" width="1920" height="1078" src="img/hdr/gq.jpg?1" alt=""></picture></div>
+  <nav class="in"><b>SVE</b><details class="prod"><summary>Products</summary><div><a href="#sve">Single View Effects<small>The amp and all the effects, for Mac</small></a><a href="#iphone">Vinyl Night<small>A record to fall asleep to, for iPhone</small></a><a href="prices.html">Core and add-ons<small>Start with the Core, add what you love</small></a></div></details><a href="#download">Download</a><a href="#install" aria-label="How to install"><span class="w">How to i</span><span class="i">I</span>nstall</a></nav>
 </header>
 <div class="face" id="sve"><div class="in">
   <button class="sw" id="power" aria-pressed="true" aria-label="Amp power"><i><span>I</span><span>O</span></i></button>
@@ -324,7 +323,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
     <div><h3>The plugin, for recording</h3><p>It opens inside Logic Pro, or another Mac program that uses Audio Unit plugins.</p><a class="btn" href="https://github.com/SingleViewEfects/single-view-effects/releases/latest/download/Single-View-Effects-Plugin.pkg" target="_blank" rel="noopener">Download the plugin - DAW</a></div>
     <div><h3>The app, for playing</h3><p>Plug in and play. No other program needed. A Buffer menu keeps slower computers from crackling, and <b>No Input</b> lets you play the Sequencer through the effects on a laptop without any feedback.</p><a class="btn" href="https://github.com/SingleViewEfects/single-view-effects/releases/latest/download/Single-View-Effects-App.pkg" target="_blank" rel="noopener">Download the Desktop App</a></div>
   </div>
-  <p class="cap" style="margin:34px 0 0">Just want the turntable? It comes on its own too, as an app and a plugin. <a href="turntable.html">See SVE Turntable</a></p>
 </div></section>
 <section id="install"><div class="in">
   <h2>How to install</h2>
@@ -352,32 +350,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <script>
 {const b=document.getElementById('power'),a=document.getElementById('amp');
 b.onclick=()=>{const off=a.classList.toggle('off');b.setAttribute('aria-pressed',!off)};
-// the header: a short film, one scene after another, each as wide as the screen allows; the power switch stops it. The first picture stands there until the film has loaded
-const box=document.querySelector('.show'),pic=box.querySelector('img'),S=matchMedia('(max-width:760px)').matches?'img/hdr/s/':'img/hdr/';
-const V=[["gq",1.7763],["ro",1.7763],["ca",1.5789]].map(([k,r])=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='none';v.disableRemotePlayback=true;v.style.setProperty('--a',r);v.dataset.f=S+k;return v});
-let n=0,cur=pic,seen=true,wait=false,H=V[0].canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"')?'.h':'';      // .h: the same film at half the size, where the browser can play it
-const get=i=>{const v=V[i];if(!v.src){v.src=v.dataset.f+H+'.mp4?12';v.preload='auto';box.append(v);v.load()}return v};
-const may=()=>seen&&!document.hidden&&!a.classList.contains('off');
-const go=()=>{const v=V[n];if(!v.src||flipping)return;if(!may()){v.pause();return}if(v.ended)return;const p=v.play();if(p)p.catch(e=>{if(e.name==='NotAllowedError')flip()})};
-// where the phone will not let a film start by itself (Low Power Mode on an iPhone), the same scenes as pictures, 12 a second. F: frames, height of one; 640 wide, 4 across, 24 to a sheet
-const F={ch:[80,360],gq:[54,360],pi:[87,360],ro:[30,360],tt:[90,328],ca:[166,406]};let flipping=false;
-const O={};      // a scene with its own order of frames would go here
-const sheets=i=>{const v=V[i];if(!v.sh){v.sh=[];const k=v.dataset.f.slice(-2);for(let q=0;q*24<F[k][0];q++){const m=new Image();m.src='img/hdr/s/flip_'+k+q+'.webp?8';v.sh.push(m)}}return v.sh};
-const flip=()=>{if(flipping)return;flipping=true;let i=n,f=0,c=null;sheets(i);
-setInterval(()=>{if(!may())return;const k=V[i].dataset.f.slice(-2),h=F[k][1],N=O[k]?O[k].length:F[k][0],g=O[k]?O[k][f]:f,m=sheets(i)[g/24|0];if(!m.complete)return;if(!m.naturalWidth){i=(i+1)%V.length;f=0;return}
-if(!V[i].cv){const d=V[i].cv=document.createElement('canvas');d.width=640;d.height=h;d.style.setProperty('--a',V[i].style.getPropertyValue('--a'));box.append(d)}
-c=V[i].cv;const j=g%24;c.getContext('2d').drawImage(m,j%4*640,(j/4|0)*h,640,h,0,0,640,h);
-if(cur!==c){cur.classList.remove('on');c.classList.add('on');cur=c;sheets((i+1)%V.length)}
-if(++f>=N){f=0;i=(i+1)%V.length}},1000/12)};
-V.forEach((v,i)=>{
-v.addEventListener('playing',()=>{if(i!==n||cur===v||flipping)return;cur.classList.remove('on');v.classList.add('on');cur=v;get((n+1)%V.length)});
-v.addEventListener('ended',()=>{n=(i+1)%V.length;const w=get(n);if(w.readyState)w.currentTime=0;go()});
-v.addEventListener('error',()=>{if(H||v.src.includes('.h.')){H='';v.src=v.dataset.f+'.mp4?12';v.load();if(i===n)go();return}if(i===n&&!wait){wait=true;setTimeout(()=>{wait=false;n=(i+1)%V.length;get(n);go()},1500)}})});
-const film=()=>{get(0);go();let k=0;const w=setInterval(()=>{if(cur!==pic||flipping)clearInterval(w);else if(may()&&++k>7){clearInterval(w);V[n].pause();flip()}},1000)};      // not moving after 8 seconds: the pictures take over
-const start=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches){film();return}const y=document.createElement('button');y.type='button';y.className='plays';y.textContent='Play';y.onclick=()=>{y.remove();film()};box.append(y)};      // Reduce Motion is on: it waits to be asked
-if(pic.complete)start();else{pic.addEventListener('load',start,{once:true});pic.addEventListener('error',start,{once:true})}      // the first picture comes first
-if('IntersectionObserver' in window)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;go()}).observe(box);
-document.addEventListener('visibilitychange',go);b.addEventListener('click',go);['pointerdown','touchend','click'].forEach(t=>addEventListener(t,go,{passive:true}))}      // a tap starts it where the phone would not play by itself
+}
 </script>
 <script>
 // the module bar: lights up the module on screen and keeps its name in view
