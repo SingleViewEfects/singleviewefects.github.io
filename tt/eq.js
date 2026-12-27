@@ -51,7 +51,7 @@ const copy = s => JSON.parse(JSON.stringify(s));
 // ---- where everything is, in the app's own points; a phone gets a narrower layout with the same parts, bigger under a finger
 let L = null, scale = 1, caps = new Image(), touched = false, want = 0; caps.src = 'img/eqcaps.png'; caps.onload = () => ask();
 function layout(cssW) {
-  const small = cssW < 600, W = small ? 390 : 668, l = { small, W, sx: 2, sy: 2, sw: W - 4, sh: small ? 262 : 276, r: small ? 10 : 8.5, r1: small ? 12 : 10 };
+  const small = cssW < 480, W = small ? 390 : 668, l = { small, W, sx: 2, sy: 2, sw: W - 4, sh: small ? 262 : box.dataset.tall ? +box.dataset.tall : 276, r: small ? 10 : 8.5, r1: small ? 12 : 10 };
   l.rowY = l.sy + l.sh + 4; l.rowH = small ? 136 : 138; l.H = l.rowY + l.rowH + 2; l.p = [];
   const order = [7, 0, 1, 2, 3, 4, 5, 6, 8, 9]; let x = 2;
   for (const k of order) { const w = small ? (W - 4 - 18) / 10 : k === 9 ? 52 : 66, y = l.rowY; const o = { k, x, y, w, h: l.rowH };
@@ -90,7 +90,7 @@ function panels() {      // the worn grey rack panels: drawn once, then kept
   return b;
 }
 // what is playing, faint behind the curve: a guitar chord, shaped by the EQ as you move it
-const sound = f => { let d = -60 - 14 * Math.max(0, Math.log2(f / 1100)) - 7 * Math.max(0, Math.log2(90 / f)); for (const [h, a] of [[110, 33], [165, 20], [220, 29], [330, 25], [440, 24], [554, 18], [660, 20], [880, 17], [1100, 13], [1320, 10], [1760, 14], [2200, 12]]) d = Math.max(d, -60 + a - 14 * Math.max(0, Math.log2(f / 1100)) * .6 - (Math.log2(f / h) * 7.5) ** 2 * 2.4); return d; };
+const sound = f => { if (box.sveAt) { const v = box.sveAt(f); return v === null ? -200 : v; } let d = -60 - 14 * Math.max(0, Math.log2(f / 1100)) - 7 * Math.max(0, Math.log2(90 / f)); for (const [h, a] of [[110, 33], [165, 20], [220, 29], [330, 25], [440, 24], [554, 18], [660, 20], [880, 17], [1100, 13], [1320, 10], [1760, 14], [2200, 12]]) d = Math.max(d, -60 + a - 14 * Math.max(0, Math.log2(f / 1100)) * .6 - (Math.log2(f / h) * 7.5) ** 2 * 2.4); return d; };
 const oct = q => 2 * Math.asinh(1 / (2 * Math.max(q, .1))) / Math.LN2;
 function stretch(i) { const b = S.b[i], o = oct(b.q), w = L.sw, cx = X(b.f), e0 = X(b.f * 2 ** (-o / 2)), e1 = X(b.f * 2 ** (o / 2)), h = Math.max(16, (e1 - e0) * .8), t = []; t[1] = b.sh && b.low ? 0 : Math.max(e0, cx - h + 1); t[0] = b.sh && b.low ? -1 : Math.min(t[1] - 1, cx - h); t[2] = b.sh && !b.low ? w : Math.min(e1, cx + h - 1); t[3] = b.sh && !b.low ? w + 1 : Math.max(t[2] + 1, cx + h); return { t, cx, e0, e1, h }; }
 const near = (t, x) => { const u = clamp(Math.min((x - t[0]) / (t[1] - t[0]), (t[3] - x) / (t[3] - t[2])), 0, 1); return u * u * (3 - 2 * u); };
@@ -105,7 +105,7 @@ function screen() {
   for (const d of [-25, -20, -15, -10, -5, 0, 5, 10, 15, 20, 25]) if (Math.abs(d - S.out) < 14.4) text('' + Math.abs(d), 11, Y(d) - 5.5, fz - .5, '#c9ccd2', 600);
   const own = S.b.map(bandFilters), cuts = S.cut.map((q, i) => q.on ? cutFilters(i === 1, q.t, q.f) : []), all = own.concat(cuts).flat(), tot = P.map(p => sum(all, p[2], p[3], p[4], p[5]) + S.out);
   {      // the sound coming out
-    c.beginPath(); let open = false; P.forEach((p, i) => { if (p[1] < 40 || p[1] > 14000) return; const k = clamp((sound(p[1]) + tot[i] + 78) / 66, 0, 1), y = bot - k * (bot - 6); if (!open) { c.moveTo(p[0], bot); open = true; } c.lineTo(p[0], y); }); c.lineTo(X(14000), bot); c.closePath(); c.fillStyle = 'rgba(180,184,192,.14)'; c.fill(); }
+    c.beginPath(); let open = false; P.forEach((p, i) => { if (p[1] < 25 || p[1] > 18000) return; const k = clamp((box.sveAt ? sound(p[1]) + 84 + 3 * Math.log2(p[1] / 1000) : sound(p[1]) + tot[i] + 78) / 66, 0, 1), y = bot - k * (bot - 6); if (!open) { c.moveTo(p[0], bot); open = true; } c.lineTo(p[0], y); }); c.lineTo(X(18000), bot); c.closePath(); c.fillStyle = box.sveAt ? 'rgba(190,206,228,.34)' : 'rgba(180,184,192,.14)'; c.fill(); }
   const st = S.b.map((b, i) => stretch(i));
   for (let j = 0; j <= 7; j++) {      // each band lights its own stretch of the screen; the picked one a little more, with its own curve
     const picked = j === 7, k = picked ? pick : j; if (k > 6 || !picked && k === pick) continue; const b = S.b[k]; if (!b.on && !picked) continue;
@@ -257,5 +257,6 @@ cv.addEventListener('touchstart', e => { const t = e.changedTouches[0], h = find
 cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'The Parametric EQ, working. Number keys 1 to 7 pick a band. Left and right arrows change its frequency, up and down change how much, and the plus and minus keys change how narrow it is.');
 cv.addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const n = +e.key, b = S.b[pick > 6 ? 0 : pick]; if (n >= 1 && n <= 7) pick = n - 1; else if (pick > 6) return; else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const [lo, hi] = room(pick); b.f = clamp(b.f * (e.key === 'ArrowLeft' ? 1 / 1.06 : 1.06), lo, hi); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { b.on = true; b.g = clamp(Math.round((b.g + (e.key === 'ArrowUp' ? .5 : -.5)) * 2) / 2, -15, 15); } else if (e.key === '+' || e.key === '=' || e.key === '-') b.q = clamp(b.q * (e.key === '-' ? 1 / 1.1 : 1.1), .3, 8); else return; e.preventDefault(); touched = true; if (note) note.hidden = true; words(); if (!song) { hear(true); clearTimeout(keyT); keyT = setTimeout(() => { if (!song) hear(false); }, 1200); } tell(); ask(); });
 if (reset) { reset.hidden = false; reset.addEventListener('click', () => { S = start(); AB = [null, null]; ab = 0; pick = 1; tell(); ask(); }); }
+box.sveEq = { now: () => { const m = []; S.b.forEach((b, i) => bandFilters(b).forEach((f, j) => m[i * 2 + j] = f)); S.cut.forEach((q, i) => { if (q.on) cutFilters(i === 1, q.t, q.f).forEach((f, j) => m[14 + i * 4 + j] = f); }); return { c: Array.from({ length: 22 }, (_, i) => m[i] || null), g: 10 ** (S.out / 20) }; }, draw: () => ask(), get: () => copy(S), set: s => { S = s ? copy(s) : start(); AB = [null, null]; ab = 0; pick = 1; ask(); } };
 const still = box.querySelector('img'); if (still) still.closest('picture') ? still.closest('picture').remove() : still.remove(); box.prepend(cv); if (note) note.hidden = !bar; size(); new ResizeObserver(size).observe(box);
 })();
