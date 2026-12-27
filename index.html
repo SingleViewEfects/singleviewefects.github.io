@@ -162,6 +162,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 .ppmh{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,420px);gap:20px 40px;align-items:center;max-width:none}.ppmh>div:first-child{display:grid;gap:14px}.ppfilm canvas{width:100%;display:block}
 @media(max-width:760px){.chips{display:flex}.ppmh{grid-template-columns:1fr}.uface{position:static;width:auto}.live[data-now=face]>canvas{display:none}.playbar button{flex:1 1 100%}}
 .isfree{line-height:1.2;font-size:clamp(27px,2.4vw,32px);margin-bottom:12px}.isfree span{display:block;color:#fff}
+.cabpick{position:absolute;inset:0;pointer-events:none}.cabpick select{position:absolute;opacity:0;pointer-events:auto;cursor:pointer;font-size:16px;margin:0;border:0;padding:0;-webkit-appearance:none;appearance:none}.cabday{display:none}
+@media(max-width:760px){.cabday{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:14px 0 0;font-size:18px;color:#fff}.cabday output{margin-left:auto}.cabday input{flex:1 0 100%;height:40px;accent-color:#ffab4a}}
 </style></head>
 <body id="top">
 <a href="https://singleviewefects.github.io/moonplatter/" style="display:block;position:relative;z-index:5;padding:7px 20px;font:14px/1.3 system-ui,sans-serif;text-align:left;color:#c3d2ea;background:#040d1f;text-decoration:none">&larr; Back to Moonplatter</a>
@@ -226,9 +228,9 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
     <figure><p class="livenote" hidden>This amp works. Click a name to change the amp. Change the tubes, turn the knobs.</p><div class="live" data-live="amp"><picture><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAANABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwCnb+HjJaRsEhDsA29nb06EYqZLS+VTCQrDoAA//wATXNefLJt3nIAGAcnAH405ZJEwVOCO4yDnGM9fx+tTqU9TZuPDM5tWnUKhUFjncOnJ4Irnf7Nn9V/Orb3t2c7pGI54ye/41V+0v6n86q7FZH//2Q==) 0 0/100% 100%" src="live/amp2.webp?1" width="1440" height="806" loading="lazy" alt="The Brown amp: a cream and brown amp head with glowing tubes on top and seven knobs. Keys on its face choose the amp and the tubes"></picture></div><figcaption><span class="livecap"><strong>Brown.</strong></span> Seven amps, all in one place. The top row of keys changes what powers it: <b>SS</b> puts transistors on a heat sink, and KT88, 6550, 6L6, 5881, EL34, 6V6 and EL84 put in those tubes. <b>Full</b> or <b>Half</b> changes how many. The red switch turns it off. <b>Neural</b> loads any Neural Amp Modeler capture (a .nam file) of a real amp.</figcaption></figure>
   </div>
   <div class="bigs" style="margin-top:40px">
-    <figure><p class="livenote" hidden>This cab works. Drag the mics. Slide the room bigger.</p><div class="live" data-live="cab"><picture><img src="live/cab.webp?7" width="1440" height="912" loading="lazy" alt="The Cab Simulator seen from above: a speaker cabinet with two microphones on a wood floor, and keys for the cab, speaker, magnet, mic, room and floor"></picture></div>
+    <figure><p class="livenote" hidden>This cab works. Slide the light at the top, from morning to night.</p><div class="live" data-live="cab"><picture><img src="live/cab.webp?8" width="1440" height="912" loading="lazy" alt="The Cab Simulator seen from above: a speaker cabinet with two microphones on a wood floor, and keys for the cab, speaker, magnet, mic, room and floor"></picture></div>
       <div class="gtr" role="note"><b>Hear a guitar through it</b><span>A guitar sound goes right here soon.</span></div>
-      <figcaption><strong>The stereo cab.</strong> You look down into the room. Pick the cab, speaker size, magnet and mic for each side. Drag the mics where you want them. Press <b>Mono</b> to use just one. Or load your own speaker file (IR). Make the room bigger or smaller, and choose from five floors.</figcaption></figure>
+      <figcaption><strong>The stereo cab.</strong> You look down into the room. Slide the light at the top from morning to night and watch the sun come through the windows. Pick the cab, speaker size, magnet and mic for each side. Drag the mics where you want them. Press <b>Mono</b> to use just one. Or load your own speaker file (IR). Make the room bigger or smaller, and choose from five floors.</figcaption></figure>
   </div>
 </div></section>
 
@@ -353,7 +355,7 @@ addEventListener('scroll',()=>{if(!w)w=requestAnimationFrame(go)},{passive:true}
 </script>
 <script src="tt/strips.js?4"></script>
 <script src="tt/eq.js?6" defer></script>
-<script src="tt/geq.js?1" defer></script><script src="tt/live.js?10" defer></script><script src="tt/play.js?1" defer></script><script src="tt/hear.js?2" defer></script><script src="tt/look.js?1" defer></script><script src="tt/pedals.js?2" defer></script>
+<script src="tt/geq.js?1" defer></script><script src="tt/live.js?11" defer></script><script src="tt/play.js?1" defer></script><script src="tt/hear.js?2" defer></script><script src="tt/look.js?1" defer></script><script src="tt/pedals.js?2" defer></script>
 <script src="vn/core.js?4"></script>
 <script src="vn/day/clips.js"></script>
 <script src="vn/day.js?1"></script>
