@@ -164,22 +164,47 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 .isfree{line-height:1.2;font-size:clamp(27px,2.4vw,32px);margin-bottom:12px}.isfree span{display:block;color:#fff}
 .cabpick{position:absolute;inset:0;pointer-events:none}.cabpick select{position:absolute;opacity:0;pointer-events:auto;cursor:pointer;font-size:16px;margin:0;border:0;padding:0;-webkit-appearance:none;appearance:none}.cabday{display:none}
 @media(max-width:760px){.cabday{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:14px 0 0;font-size:18px;color:#fff}.cabday output{margin-left:auto}.cabday input{flex:1 0 100%;height:40px;accent-color:#ffab4a}}
-</style></head>
+</style><style>
+/* the top: one rack unit, switch on its left ear, words, and the whole rack at the right */
+.face{padding:22px 0 26px}
+.unit1{position:relative;width:min(1240px,100% - 28px);margin:0 auto;display:grid;grid-template-columns:92px minmax(0,1fr) clamp(230px,25vw,300px);align-items:stretch;border:1px solid #000;border-radius:10px;overflow:hidden;background:linear-gradient(#3b3e44,#25272c 30%,#1b1d21);box-shadow:0 18px 50px #000a,inset 0 1px 0 #ffffff3a,inset 0 -2px 0 #0009}
+.unit1::before,.unit1::after,.scr::before,.scr::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:linear-gradient(45deg,#0000 44%,#1a1b1e 44% 56%,#0000 56%),radial-gradient(circle at 35% 30%,#d9dce1,#6d7178 60%,#3a3c41);box-shadow:0 1px 2px #000}
+.scr{display:contents}.unit1::before{left:10px;top:10px}.unit1::after{left:10px;bottom:10px}.scr::before{right:10px;top:10px}.scr::after{right:10px;bottom:10px}
+.ear1{display:flex;flex-direction:column;align-items:center;gap:14px;padding:44px 0;background:repeating-linear-gradient(90deg,#ffffff08 0 1px,#0000 1px 3px),linear-gradient(90deg,#17181b,#2a2c31);border-right:1px solid #000;box-shadow:1px 0 0 #ffffff1c}
+.ear1 .sw{position:static;margin:0;width:54px;height:96px}.ear1 span[aria-hidden]{font-size:21px;font-weight:300;color:#e9eaec}
+.words1{padding:34px clamp(18px,3vw,44px) 34px;align-self:center}
+.face .words1 h1.sv{padding:0;font-size:clamp(34px,5vw,64px);line-height:1.02}.words1 .lede{margin-top:20px}.face .words1 .lede .big{font-size:1em}
+.words1 .btns{flex-direction:column;align-items:flex-start}.words1 .btn{width:auto;min-width:min(290px,100%);text-align:center}
+.face .unit1 .rack{grid-column:auto;grid-row:auto;order:0;width:auto;max-width:none;margin:0;padding:34px 30px 34px 0;align-self:center}
+.unit1 .rack img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 0 0 1px #000,0 10px 30px #000c}
+@media(min-width:1000px){.words1 .lede{font-size:21px;line-height:1.5}}@media(max-width:760px){.unit1{grid-template-columns:66px minmax(0,1fr) 188px}.ear1 .sw{width:46px;height:82px}.words1{padding:32px 16px 30px}.words1 .lede{font-size:17px;line-height:1.4}.face .unit1 .rack{padding:30px 18px 30px 0}.words1 .btn{font-size:16px;padding:14px 12px;width:100%;min-width:0}.words1 .isfree{font-size:25px}}
+@media(max-width:560px){.unit1{grid-template-columns:58px minmax(0,1fr)}.ear1{grid-column:1;grid-row:1/span 2}.words1{grid-column:2;grid-row:1}.face .unit1 .rack{grid-column:2;grid-row:2;padding:0 30px 34px 16px;justify-self:center;width:230px}}
+.onewin{padding:0}.face+main .onewin h2,main .onewin h2{font-size:clamp(28px,4vw,44px);margin:0 0 20px}
+.onewin dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 36px}.onewin dl>div{padding:14px 0}.onewin dt{font-size:18px}.onewin dd{margin:4px 0 0;font-size:16px;line-height:1.45}
+</style>
+</head>
 <body id="top">
 <a href="https://singleviewefects.github.io/moonplatter/" style="display:block;position:relative;z-index:5;padding:14px 20px;font:14px/1.3 system-ui,sans-serif;text-align:left;color:#c3d2ea;background:#040d1f;text-decoration:none">&larr; Back to Moonplatter</a>
 <div id="amp">
 <header class="hero">
   <nav class="in"><b>SVE</b><details class="prod"><summary>Products</summary><div><a href="#sve">Single View Effects<small>The amp and all the effects, for Mac</small></a><a href="#iphone">Vinyl Night<small>A record to fall asleep to, for iPhone</small></a></div></details><a href="#download">Download</a><a href="#install" aria-label="How to install"><span class="w">How to i</span><span class="i">I</span>nstall</a></nav>
 </header>
-<div class="face" id="sve"><div class="in top">
-  <button class="sw" id="power" aria-pressed="true" aria-label="Amp power"><i><span>I</span><span>O</span></i></button>
-  <div>
+<div class="face" id="sve"><div class="unit1"><b class="scr" aria-hidden="true"></b>
+  <div class="ear1"><button class="sw" id="power" aria-pressed="true" aria-label="Amp power"><i><span>I</span><span>O</span></i></button><span aria-hidden="true">SVE</span></div>
+  <div class="words1">
     <h1 class="sv">Single View Effects</h1>
     <p class="lede"><span class="big">Studio effects built by hand: delays, compressors, modulation, and a 64-band EQ that smooths itself. Guitar amps and pedals are in there too. It is made to be simpler than most: you can see what every control does.</span> <strong>Play guitar through it, or mix with it.</strong></p>
     <p class="isfree">Yours for free. No catch. <span>No ads. No data.</span></p>
     <div class="btns"><a class="btn" href="https://github.com/SingleViewEfects/single-view-effects/releases/latest/download/Single-View-Effects-Plugin.pkg" target="_blank" rel="noopener">Download the plugin - DAW</a><a class="btn" href="https://github.com/SingleViewEfects/single-view-effects/releases/latest/download/Single-View-Effects-App.pkg" target="_blank" rel="noopener">Download the Desktop App</a></div>
     <p class="fine">For Macs with an Apple chip (M1 or later), macOS 13 or later.</p>
   </div>
+  <figure class="rack"><picture><source media="(max-width:760px)" srcset="img/s/rack.jpg?4"><img src="img/rack.jpg?4" width="1180" height="3612" alt="The Single View Effects window, open from top to bottom: sound in and out, presets, Hear It, the strobe tuner, six pedals, the tube amp head, the Ping-pong delay, the Program EQ, the Vary II compressor and the Cab Simulator"></picture></figure>
+</div></div>
+</div>
+<main>
+<p class="works"><b>This page works like the app.</b> Turn the knobs, press the keys, slide the faders. Look for the handwriting: it shows what you can try.</p>
+<nav class="mods" aria-label="Modules"><div class="in"><a href="#eq">EQ</a><a href="#hear">Hear It</a><a href="#tuner">Tuner</a><a href="#pedals">Pedals</a><a href="#amps">Amps and cab</a><a href="#delay">Ping Pong</a><a href="#compressor">Compressors</a><a href="#modulation">Modulation</a><a href="#sequencer">Sequencer</a></div></nav>
+<section class="mod alt" id="onewindow"><div class="in">
   <div class="onewin"><h2>All of it in one window.</h2>
     <dl>
       <div><dt>Made for a mouse or trackpad</dt><dd>Small round knobs are no fun on a computer. The pedals, the cab and the Parametric EQ now use faders you can grab and slide.</dd></div>
@@ -188,13 +213,15 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
       <div><dt>Presets</dt><dd>Built-in sounds to start from. Save your own, and send a sound to a friend as one small file they can open. The app opens just as you left it, effects and all.</dd></div>
       <div><dt>Tubes or transistors</dt><dd>EL84, 6V6, EL34, 5881, 6L6, 6550 and KT88 tubes, plus solid state, at full or half power. The picture changes with them.</dd></div>
     </dl>
-    </div>
-  <figure class="rack"><picture><source media="(max-width:760px)" srcset="img/s/rack.jpg?4"><img src="img/rack.jpg?4" width="1180" height="3612" alt="The Single View Effects window, open from top to bottom: sound in and out, presets, Hear It, the strobe tuner, six pedals, the tube amp head, the Ping-pong delay, the Program EQ, the Vary II compressor and the Cab Simulator"></picture></figure>
-</div></div>
 </div>
-<main>
-<p class="works"><b>This page works like the app.</b> Turn the knobs, press the keys, slide the faders. Look for the handwriting: it shows what you can try.</p>
-<nav class="mods" aria-label="Modules"><div class="in"><a href="#hear">Hear It</a><a href="#tuner">Tuner</a><a href="#pedals">Pedals</a><a href="#amps">Amps and cab</a><a href="#delay">Ping Pong</a><a href="#eq">EQ</a><a href="#compressor">Compressors</a><a href="#modulation">Modulation</a><a href="#sequencer">Sequencer</a></div></nav>
+</div></section>
+<section class="mod" id="eq"><div class="in">
+  <div class="mh"><h2>EQ</h2><p>Three EQs in one, with up to 64 bands.</p></div>
+  <div class="bigs">
+    <figure><p class="livenote" hidden>Pick your EQ <svg class="turn" viewBox="0 0 60 46" aria-hidden="true"><path d="M4 11C28 3 45 13 45 37M33 27l12 13 11-14"/></svg></p><div class="live" data-live="eq"><picture><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAHABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwDG+0vG45JXHTjqf8KQXjDHU7eDnHzE9+naq7/eH4fzqIfxfWgRO90+zDknAOenOfX6VR+0D0p8v3apUAf/2Q==) 0 0/100% 100%" src="live/eq2.webp?3" width="1440" height="628" loading="lazy" alt="The Program EQ: a grey-green panel with black and red pointer knobs. Keys at the left change it to the Parametric or the Graphic EQ"></picture><div class="uface"><div class="eqlive" data-tall="228" hidden></div><div class="geq" hidden></div></div></div><figcaption><span class="livecap"></span></figcaption></figure>
+  </div>
+</div></section>
+
 <section class="mod alt" id="hear"><div class="in">
   <div class="mh"><h2>Hear It</h2><p>No guitar in your hands? Press <b>Play</b>. Hear It sits at the top of the window and plays a sound through everything you have switched on, so you can hear what each effect really does.</p></div>
   <figure><picture><source media="(max-width:760px)" srcset="img/s/hearit.jpg?2"><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAkACQAAD/4QCARXhpZgAATU0AKgAAAAgABAEaAAUAAAABAAAAPgEbAAUAAAABAAAARgEoAAMAAAABAAIAAIdpAAQAAAABAAAATgAAAAAAAACQAAAAAQAAAJAAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAACCgAwAEAAAAAQAAAAIAAAAA/8AAEQgAAgAgAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMAAgICAgICAwICAwUDAwMFBgUFBQUGCAYGBgYGCAoICAgICAgKCgoKCgoKCgwMDAwMDA4ODg4ODw8PDw8PDw8PD//bAEMBAgICBAQEBwQEBxALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/dAAQAAv/aAAwDAQACEQMRAD8A/JLw9dXQuYAJnwJoh94+gq5e+I/EOi67qN1o2qXVhMQVL287xNjb0yhBxWZ4e/4+Yf8ArtF/IVD4g/5Cuo/j/wCg1uSeuaZ4i8Qa34I0281nU7q/nGobRJcTPK4XDcbnJOK8n1m6ujdSgzPgmTPzH1NegeGf+Sf6d/2ET/Jq841j/j7l+sn8zXNhfterNavT0P/Z) 0 0/100% 100%;width:100%;height:auto;border-radius:14px" src="img/hearit.jpg?2" width="1840" height="136" alt="The Hear It strip: a power switch, a Play button, a list of sounds showing Funk band, a Loop button, and a Mute Effects button with the word Reverb beside it"></picture></figure>
@@ -240,35 +267,28 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
   </div>
 </div></section>
 
-<section class="mod" id="eq"><div class="in">
-  <div class="mh"><h2>EQ</h2><p>Three EQs in one, with up to 64 bands.</p></div>
-  <div class="bigs">
-    <figure><p class="livenote" hidden>Pick your EQ <svg class="turn" viewBox="0 0 60 46" aria-hidden="true"><path d="M4 11C28 3 45 13 45 37M33 27l12 13 11-14"/></svg></p><div class="live" data-live="eq"><picture><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAHABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwDG+0vG45JXHTjqf8KQXjDHU7eDnHzE9+naq7/eH4fzqIfxfWgRO90+zDknAOenOfX6VR+0D0p8v3apUAf/2Q==) 0 0/100% 100%" src="live/eq2.webp?3" width="1440" height="628" loading="lazy" alt="The Program EQ: a grey-green panel with black and red pointer knobs. Keys at the left change it to the Parametric or the Graphic EQ"></picture><div class="uface"><div class="eqlive" data-tall="228" hidden></div><div class="geq" hidden></div></div></div><figcaption><span class="livecap"></span></figcaption></figure>
-  </div>
-</div></section>
-
-<section class="mod alt" id="compressor"><div class="in">
+<section class="mod" id="compressor"><div class="in">
   <div class="mh"><h2>Compressors</h2><p>Six of them, from gentle glue to all-out squash.</p></div>
   <div class="bigs">
     <figure><p class="livenote" hidden>Pick your compressor <svg class="turn" viewBox="0 0 60 46" aria-hidden="true"><path d="M4 11C28 3 45 13 45 37M33 27l12 13 11-14"/></svg></p><div class="live" data-live="comp"><picture><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAGABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwDjI7mFEQGPcR1q7/aC7Avl/KCMjPBHfjFYnYVP/AaANrUNX0+4gaG3s1idujALx+Qrn91MbqKWkkNn/9k=) 0 0/100% 100%" src="live/cmp2.webp?2" width="1440" height="336" loading="lazy" alt="The Vary II compressor: a grey-green panel with a meter in the middle and a curve across it. Keys at the left change it to another compressor"></picture></div><figcaption><span class="livecap"><strong>Vary II.</strong></span> The meter shows how much it is turning the sound down. Turn it off and on to hear the difference.</figcaption></figure>
   </div>
 </div></section>
 
-<section class="mod" id="modulation"><div class="in">
+<section class="mod alt" id="modulation"><div class="in">
   <div class="mh"><h2>Modulation</h2><p>Seven ways to make a sound move.</p></div>
   <div class="bigs">
     <figure><p class="livenote" hidden>All seven are in here. Press a key, then play the song.</p><div class="live" data-live="mod"><picture><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAHABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwBnmR+ThAN4HGR/OoC0hUZVc4569e9IlOavVa1PIT0K7M5JBC7c8fT/ABpuI6c/SoqYrn//2Q==) 0 0/100% 100%" src="live/mod1.webp?3" width="1440" height="396" loading="lazy" alt="The Flanger: a bright blue panel with five black knobs. Keys at the left change it to Chorus, Phaser, Granular, Tremolo, Vibrato or Rotary"></picture></div><figcaption><span class="livecap"><strong>Flanger.</strong></span> </figcaption></figure>
   </div>
 </div></section>
 
-<section class="mod alt" id="sequencer"><div class="in">
+<section class="mod" id="sequencer"><div class="in">
   <div class="mh"><h2>Sequencer and metronome</h2><p>A beat to play into the effects, at any tempo from 30 to 300. Drag it above any module to hear what that module does to a drum hit.</p></div>
   <div class="bigs">
     <figure><p class="livenote" hidden>Tap the squares to build a beat.</p><div class="live" data-live="seq"><picture><img style="background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAALABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAMDAwMDAwUDAwUHRQUFB0nHR0dHScxJycnJycxOzExMTExMTs7Ozs7Ozs7R0dHR0dHU1NTU1NdXV1dXV1dXV1d/9sAQwEODw8YFhgoFhYoYUI2QmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh/90ABAAC/9oADAMBAAIRAxEAPwDkh5YgRsDnj9KtS3S7fs+WCKeAMY/z+NYgZtoGeBTs8Uwuy3NJCQSo5PsMVS3D0pGY0zNAH//Z) 0 0/100% 100%" src="live/sq1.webp?1" width="1440" height="621" loading="lazy" alt="The Sequencer: seven drums, each with its own color and its name at the left, and 16 steps across"></picture></div><figcaption>Click the squares to build your own beat, or press <b>Metronome</b>. The <b>Effects</b> keys along the bottom pick which modules your drums go through in the app.</figcaption></figure>
   </div>
 </div></section>
 
-<section class="mod" id="monitor-type"><div class="in">
+<section class="mod alt" id="monitor-type"><div class="in">
   <div class="mh"><h2>Why do amp plugins and presets sound bad when you first open them?</h2><p>Most of the time it isn't the plugin, and it isn't you. It's the speakers.</p></div>
   <div style="max-width:46em;font-size:18px;line-height:1.6;color:#d3d5d9">
     <p>A guitar preset is made by one person, in one room, on one pair of speakers. You open it on a different pair. Laptop speakers play almost no low end. Studio monitors on a desk or near a wall play extra. A PA system is built to push the lows hard and play loud. So the same guitar preset can sound thin on one, muddy on the next and harsh on the third, even though not one knob has moved. That is why amp sims and plugin presets that sound great in the demo can sound wrong at home.</p>
