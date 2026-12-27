@@ -4,7 +4,7 @@
 const els = [...document.querySelectorAll('[data-live]')]; if (!els.length || !document.createElement('canvas').getContext) return;
 const DIR = 'live/', VER = '?7', S = 1.5, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let DATA = null, dataP = null, anyTouched = false;
-const getData = () => dataP || (dataP = fetch(DIR + 'data.json?9').then(r => r.json()).then(d => DATA = d));
+const getData = () => dataP || (dataP = fetch(DIR + 'data.json?10').then(r => r.json()).then(d => DATA = d));
 const pics = {}, pic = (n, then) => { let p = pics[n]; if (!p) { p = pics[n] = { im: new Image(), ok: false, w: [] }; p.im.onload = () => { p.ok = true; p.w.splice(0).forEach(f => f()); }; p.im.src = DIR + n + VER; } if (then && !p.ok) p.w.push(then); return p.ok ? p.im : null; };
 
 // ---- which modules there are. t: the type keys' id; map: what each key shows; go: a key that jumps to another part of the page instead
@@ -17,12 +17,12 @@ const CAP = {
 const MODS = {
   amp: { pow: 21, t: 0, first: 2, order: [2, 6, 3, 5, 0, 1, 4], name: v => 'amp' + v, say: 'The amp' },
   mod: { pow: 33, t: 34, first: 1, order: [1, 4, 2, 5, 0, 3, 6], name: v => 'mod' + v, say: 'The Modulation module', tv: [761.7, 17, 103.6, 17] },
-  delay: { pow: 40, t: 41, first: 1, order: [1, 0, 2, 5, 4], name: v => 'del' + v, say: 'The Delay module' },
+  delay: { pow: 40, t: 41, first: 1, order: [1, 0, 2, 5], name: v => 'del' + v, say: 'The Delay module' },
   comp: { pow: 47, t: 48, first: 1, order: [1, 0, 2, 3, 5, 4], name: v => 'cmp' + v, say: 'The Compressor module' },
   eq: { pow: 55, t: 56, first: 2, order: [2, 3], name: v => 'eq' + v, say: 'The EQ module', go: { 1: '#eq', 0: '#eq-graphic' } },
   hall: { pow: 24, t: 25, first: 3, order: [3], name: () => 'rev3', say: 'The Hall reverb', go: { 0: '#rv-spring', 1: '#rv-room', 4: '#rv-plate', 6: '#rv-stadium' }, room: { fl: 339, df: 287, pre: 'rm3_' } },
   room: { pow: 24, t: 25, first: 1, order: [1], name: () => 'rev1', say: 'The Room reverb', go: { 0: '#rv-spring', 3: '#rv-hall', 4: '#rv-plate', 6: '#rv-stadium' }, room: { fl: 263, df: 255, pre: 'rm1_' } },
-  spring: { pow: 24, t: 25, first: 0, order: [0], mode: '', name() { return 'spr' + this.mode; }, modes: V => V[251] ? 'm' : V[250] ? 'l' : '', say: 'The Spring reverb', go: { 1: '#rv-room', 2: '#rv-aud', 7: '#rv-hallway', 3: '#rv-hall', 4: '#rv-plate', 6: '#rv-stadium' } },
+  spring: { pow: 24, t: 25, first: 0, order: [0], mode: '', name() { return 'spr' + this.mode; }, modes: V => V[251] ? 'm' : V[250] ? 'l' : '', say: 'The Spring reverb', go: { 4: '#rv-plate' } },
   stadium: { pow: 24, t: 25, first: 6, order: [6], name: () => 'rev6', say: 'The Stadium reverb', go: { 0: '#rv-spring', 1: '#rv-room', 3: '#rv-hall', 4: '#rv-plate' }, room: { fl: 686, df: 682, pre: 'rm6_', keys: [417, 537.5], kw: 112, kv: [1, 0] } } };
 
 // ---- shared by all of them: one photographed control, drawn and worked
