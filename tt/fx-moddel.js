@@ -100,6 +100,7 @@ const echoSet = () => ({
     floor: 0,           // Ping-pong: 0 Wood, 1 Tile, 2 Carpet
     turn: 0,            // Ping-pong PAN: -100..100
     play: 0,            // Ping-pong: 0 Bounce, 1 2 Players, 2 Doubles, 3 Drop (put away in the app for now)
+    game: false, learn: false, roll: false,      // Ping-pong: GAME MODE, LEARN and ROLLING
     rnd: false,         // Ping-pong: Random (put away too)
     drop: 50,           // Ping-pong: Drop Height 0..100
     touch: 0 });        // -1 echoes bloom when you ease off .. 1 louder when you dig in
@@ -396,6 +397,48 @@ class TapeTone {
     run(c, x) { if (this.on <= 0) return x; this.used = true; const { d, sr, hum } = this; d[c].push(x); let y = d[c].at(max(1, (.003 + .0007 * sin(this.a1 + .5 * c) + .00006 * sin(this.a2)) * sr)); y = (tanh(4.2 * y + .12) - .1194273) / 4.2 * 1.3; hum[c] += TAU * 12 / sr * (y - hum[c]); y = this.f.run(c, y - hum[c]); return x + this.on * (y - x); }
     calm() { this.f.calm(); for (let c = 0; c < 2; c++) if (abs(this.hum[c]) < 1e-150) this.hum[c] = 0; } }
 const kTap = .25, kSoft = .68, kMute = 420, kThump = 2.2, kThumpHz = 105;      // PADDLES MODE: a quarter of the way to the next landing the ball meets the paddle, and you hear that echo again, softer and muted, on the same side
+// GAME MODE (Keith, Dec 28): how the players change speed. Every hit asks for the next gap. Wild: anywhere from about a third of the SPEED fader to twice it, a few quick hits, then a few slow ones. With Sync the gap is a half, a quarter or double the note, so it stays on the beat
+class Pace {
+    constructor(seed) { this.s = seed >>> 0; this.reset(); } reset() { this.v = 0; this.to = .1; this.left = 0; this.k = .4; }
+    u() { this.s = imul(this.s, 1664525) + 1013904223 >>> 0; return (this.s >>> 8) / 16777216; }
+    next(T, beat, slow = 1) { if (--this.left <= 0) { const a = this.u(); const up = this.to >= 0; this.to = a < (up ? .74 : .3) ? -(.75 + .95 * this.u()) : a < .9 ? .35 + .6 * this.u() : 0; this.left = (this.to < 0 ? 4 : 2) + floor(4 * this.u()); this.k = .42 + .5 * this.u(); }
+        this.v = clamp(this.v + this.k * (this.to - this.v) + .16 * (this.u() - .5), -1.7, 1); return T * pow(2, beat ? clamp(round(1.35 * this.v), -2, slow) : this.v); } }
+// ROLLING (Keith, Dec 28): no echoes. The note comes back swelling up from silence, backwards, is held out as a long pad, then dies away, swirling after the two balls that roll around, one on each half of the table
+const rollAt = (ph, k) => k ? [.6 * sin(ph + 2.1) + .4 * sin(1.618 * ph + .4), .6 * cos(.83 * ph + 1.3) + .4 * sin(1.37 * ph + 2.6)] : [.6 * sin(1.07 * ph) + .4 * sin(1.71 * ph + 1.9), .6 * cos(.79 * ph + .5) + .4 * sin(1.46 * ph + .2)];      // each from -1 to 1: along its own half, and across
+// BOUNCE in GAME MODE (Keith, Dec 28): the ball hops straight up off the table. While it is in the air the game and its echoes wait, and go on from there when it lands. In time with the note when Sync is on. As hopAir in fx.h
+const hopAir = (v, T, synced) => { const a = .36 * pow(2, -1.6 * clamp(v, -100, 100) / 100); if (!synced || T <= 0) return a; let q = T * pow(2, floor(Math.log2(a / T) + .5)); while (q > 1.6) q *= .5; while (q < .08) q *= 2; return q; };      // seconds
+// GAME MODE's loudness (Keith, Dec 28): MIX all the way up is about as loud as the sound by itself, with less low end. Up to 25% nothing is touched. As Even in fx.h
+class Even {
+    constructor() { this.hd = new Float64Array(2); this.hw = new Float64Array(2); this.lo = new Float64Array(2); this.h1 = new Float64Array(2); this.h2 = new Float64Array(2); this.sr = 48000; this.clear(); }
+    prepare(sr) { this.sr = sr; this.kh = 1 - exp(-2 * PI * 150 / sr); this.kl = 1 - exp(-2 * PI * 260 / sr); this.kt = 1 - exp(-2 * PI * 95 / sr); this.ks = 1 - exp(-1 / (6 * sr)); this.kf = 1 - exp(-1 / (.05 * sr)); this.clear(); }
+    clear() { this.d = this.w = this.t = this.f = this.cut = this.near = 0; this.thin = 0; this.g = 1; this.hd.fill(0); this.hw.fill(0); this.lo.fill(0); this.h1.fill(0); this.h2.fill(0); }
+    block(n, on, mix, share) { const u = on ? clamp((mix - .25) / .25, 0, 1) : 0, s = u * u * (3 - 2 * u), c = min(this.t / this.sr, 20), r = this.d > 1e-12 && this.w > 1e-12 ? 10 * Math.log10(this.w / this.d) : 3, k = 1 - exp(-n / (.25 * this.sr));
+        const to = pow(10, s * clamp((10 * Math.log10(clamp(share, .02, 1)) - (3 * .7 + r * c) / (.7 + c)) / 20, -1.4, .2 * clamp((mix - .84) / .16, 0, 1)) - .05 * s * clamp((mix - .5) / .34, 0, 1)); this.g += k * (to - this.g); const z = on ? clamp((mix - .25) / .4, 0, 1) : 0; this.cut += k * (1 - pow(10, -.3 * z) - this.cut); this.thin += k * (z - this.thin); }      // the echoes roll off from about 100 Hz down as MIX goes up
+    dry(l, r) { const h = this.hd; h[0] += this.kh * (l - h[0]); h[1] += this.kh * (r - h[1]); l -= h[0]; r -= h[1]; const p = l * l + r * r; this.f += this.kf * (p - this.f); if (this.f > 1e-8 && this.f > .04 * this.d) this.near = 2.5 * this.sr; else if (this.near > 0) this.near -= 1; if (this.near > 0) { this.d += this.ks * (p - this.d); this.t += 1; } }
+    low(c, x) { this.lo[c] += this.kl * (x - this.lo[c]); x -= this.cut * this.lo[c]; this.h1[c] += this.kt * (x - this.h1[c]); x -= this.thin * this.h1[c]; this.h2[c] += this.kt * (x - this.h2[c]); return x - this.thin * this.h2[c]; }
+    wet(l, r) { const h = this.hw; h[0] += this.kh * (l - h[0]); h[1] += this.kh * (r - h[1]); l -= h[0]; r -= h[1]; if (this.near > 0) this.w += this.ks * (l * l + r * r - this.w); } }
+const kPan = [1, .8, .35, -.1], kLines = [61.3, 73.7, 89.9, 101.1, 113.9, 131.3, 149.7, 167.9], kApL = [[7.1, 13.3, 21.7], [8.3, 14.9, 19.3]];
+class Roll {
+    constructor() { this.gr = []; for (let i = 0; i < 24; i++) this.gr.push({ on: false, d: 0, inc: 0, age: 0, len: 1, l: 0, r: 0 }); this.ln = kLines.map(() => new Delay()); this.ap = [0, 1].map(() => [0, 1, 2].map(() => new Delay())); this.lp = new Float64Array(8); this.hz = new Float64Array(8); this.o = new Float64Array(8); this.gn = new Float64Array(8); this.t0 = new Float64Array(8); this.t1 = new Float64Array(8); this.a0 = new Float64Array(16); this.a1 = new Float64Array(16); this.out = new Float64Array(2); this.ph = 0; this.lfo = 0; this.s = 91823; this.wait = 0; this.first = true; this.used = false; }
+    u() { this.s = imul(this.s, 1664525) + 1013904223 >>> 0; return (this.s >>> 8) / 16777216; }
+    prepare(sr) { this.sr = sr; this.ln.forEach((d, i) => d.size((kLines[i] + 8) * .001 * sr)); this.ap.forEach((a, c) => a.forEach((d, i) => d.size(kApL[c][i] * .001 * sr + 4))); this.kd = 1 - exp(-TAU * 5200 / sr); this.ka = 1 - exp(-1 / (.05 * sr)); this.kr = 1 - exp(-1 / (.5 * sr)); this.kh = 1 - exp(-TAU * 70 / sr); this.clear(); }
+    clear() { for (const q of this.gr) q.on = false; for (const d of this.ln) d.clear(); for (const a of this.ap) for (const d of a) d.clear(); this.lp.fill(0); this.hz.fill(0); this.ev = 0; this.wait = 0; this.first = true; this.used = false; }
+    // fb 0..1 how long it lasts; T the SPEED in samples: one turn takes eight; bounce: up swells in sooner, down later; back: all of it backwards
+    block(k, fb, T, bounce, back) { const sr = this.sr, rt = 1.6 * pow(13, fb), ms = .001 * sr; this.used = true; this.back = back; this.sw = .5 * pow(2, -clamp(bounce, -100, 100) / 55) * sr; this.hold = (.7 + 2.2 * fb) * sr; this.lift = 2 * pow(3 / rt, .35);
+        this.ph += TAU * k / max(sr, 8 * T); if (this.ph > 1e5) this.ph -= 1e5; this.lfo += k / sr; const A = rollAt(this.ph, 0), B = rollAt(this.ph, 1);
+        for (let i = 0; i < 8; i++) { const q = i & 1 ? B : A, side = i & 1 ? 1 : -1; this.t0[i] = this.t1[i]; this.a0[2 * i] = this.a1[2 * i]; this.a0[2 * i + 1] = this.a1[2 * i + 1]; this.gn[i] = pow(10, -3 * kLines[i] * .001 / rt); this.t1[i] = (kLines[i] + 2.4 * (q[0] + 1) * .5 + .7 * sin(TAU * (.23 + .071 * i) * this.lfo + i)) * ms;
+            const p = clamp(side * kPan[i >> 1] + .8 * q[0], -1, 1), z = 1 + .4 * q[1]; this.a1[2 * i] = z * sqrt((1 - p) / 2); this.a1[2 * i + 1] = z * sqrt((1 + p) / 2); }
+        if (this.first) { this.first = false; this.t0.set(this.t1); this.a0.set(this.a1); } }
+    spawn() { let q = null; for (const g of this.gr) if (!g.on) { q = g; break; } if (!q) return; const sr = this.sr, len = (.24 + .2 * this.u()) * sr, R = this.sw + this.hold, at = this.u() * R, rev = this.back || this.u() < .72 || at < this.sw, p = this.u(), g = min(1, .15 + at / this.sw); q.on = true; q.age = 0; q.len = len; q.d = min(11.5 * sr - 2 * len, 2 + at); q.inc = rev ? 2 : 0; q.l = g * cos(p * PI / 2); q.r = g * sin(p * PI / 2); }
+    run(h, f) {      // h: what was played; f: 0..1, how far we are through this block
+        if (--this.wait <= 0) { this.spawn(); this.wait = .032 * this.sr; } let L = 0, R = 0; const { o, ln, lp, hz, gn, t0, t1, a0, a1, kd, kh } = this;
+        for (const q of this.gr) if (q.on) { const w = sin(PI * q.age / q.len), v = w * w * h.at(q.d); L += v * q.l; R += v * q.r; q.d += q.inc; if (++q.age >= q.len) q.on = false; }
+        for (let j = 0; j < 3; j++) { const a = this.ap[0][j], b = this.ap[1][j], za = a.at(kApL[0][j] * .001 * this.sr), zb = b.at(kApL[1][j] * .001 * this.sr), va = L - .62 * za, vb = R - .62 * zb; a.push(va); b.push(vb); L = za + .62 * va; R = zb + .62 * vb; }
+        let sum = 0, x = 0, y = 0; for (let i = 0; i < 8; i++) { let v = ln[i].at(t0[i] + (t1[i] - t0[i]) * f); lp[i] += kd * (v - lp[i]); hz[i] += kh * (lp[i] - hz[i]); v = lp[i] - hz[i]; o[i] = gn[i] * v; sum += o[i]; x += v * (a0[2 * i] + (a1[2 * i] - a0[2 * i]) * f); y += v * (a0[2 * i + 1] + (a1[2 * i + 1] - a0[2 * i + 1]) * f); } sum *= .25;
+        if (!fin(sum)) { this.clear(); this.out[0] = this.out[1] = 0; return; } for (let i = 0; i < 8; i++) ln[i].push((i & 1 ? R : L) * .5 + o[i] - sum); const e = .5 * (x * x + y * y); this.ev += (e > this.ev ? this.ka : this.kr) * (e - this.ev); const G = this.lift * (this.ev > 4e-3 ? pow(this.ev / 4e-3, -.33) : 1); this.out[0] = G * x; this.out[1] = G * y; }      // held at an even level, however much is played into it
+    calm() { for (let i = 0; i < 8; i++) { if (abs(this.lp[i]) < 1e-150) this.lp[i] = 0; if (abs(this.hz[i]) < 1e-150) this.hz[i] = 0; } }
+}
+const kLead = .022;      // GAME and LEARN: the speed changes this long before the ball lands, so that a whole echo goes at one speed
 class Echo {
     // for a picture: cur (the type sounding), dNow (the time now, samples), dNext xf (a new time crossfading in), w1 w2 w3 (wow and flutter, 0..2 pi), hm (which tape heads play, bits 1 2 4), rvS (Reverse, 0..1), gr[0..1].age/.len and gAt (reverse playback's two slices, samples),
     // nSince (samples since the last note began, -1 none yet), nCount (notes so far), gNow (what each bounce keeps), tNow (the time asked for, seconds): give these to a PingBall; rally.voice().p (the plan when play or rnd is on), rally.id, bq[0].t/.w/.n (BOUNCE: each landing, samples, loudness), duck.up duck.dn, onMix, fade
@@ -405,16 +448,21 @@ class Echo {
         this.nEnvF = 0; this.nEnvS = 0; this.nHold = 0; this.nSince = -1; this.nCount = 0; this.rally = new PingRally(); this.evOn = 0; this.evKey = -1; this.d = two(() => new Delay()); this.tilt = two(() => new Tilt()); this.lp = two(() => new Low2()); this.lp2 = two(() => new Low2()); this.hp = two(() => new OnePole()); this.duck = new Duck();
         this.spr = two(() => new Spring()); this.bLo = two(() => new OnePole()); this.tHi = two(() => new OnePole()); this.tBass = 1; this.tTreb = 1; this.tVerb = 0; this.tDry = 1; this.tIn = 1; this.tMic = 0; this.tOut = 1; this.tEcho = 1;
         this.gr = two(() => ({ age: -1, len: 1 })); this.gAt = 0; this.bOut = new Float64Array(2); this.gi = 0; this.x = new Float64Array(2); this.y = new Float64Array(2); this.xr = new Float64Array(2); this.hm = 1; this.gNow = 0; this.tNow = 0;
+        this.even = new Even(); this.hopClear(); this.roll = new Roll(); this.rS = 0; this.pace = new Pace(20261228); this.gl = two(() => new Float32Array(16)); this.gm = 15; this.gp = 0; this.gT = this.gU = 0; this.gx = 1; this.gWait = 0; this.gS = 0; this.gUsed = false; this.tk = 0; this.ch = []; for (let i = 0; i < 8; i++) this.ch.push({ at: 0, k: 0, lev: 0, on: false }); this.hop = { i: 0, a: 0, b: 0, k: 0, on: false }; this.hc = null; this.hEnd = 0; this.lead_ = null;
         this.all = [this.duck]; for (const p of [this.tilt, this.lp, this.lp2, this.hp, this.spr, this.bLo, this.tHi]) this.all.push(p[0], p[1]); this.bAll = [...this.bLp, ...this.bHp]; }
+    hopClear() { this.hT = this.hAt = this.hLen = 0; this.hG = 1; this.hS = 0; }      // the hop: hS 0 on the table, 1 the echoes fade (12 ms), 2 in the air
     bounces(q, T, r) { let t = 0, gap = T; q.n = 0;
         for (let k = 0; k < kBounces; k++) { t += gap; let w = k ? clamp((gap / this.sr - .012) / .03, 0, 1) : 1; w *= clamp((11.9 - t / this.sr) / 1.5, 0, 1) * min(1, (kBounces - k) / 8); if (w <= 0) break; q.t[k] = floor(t + .5); q.w[k] = w; q.n = k + 1; gap *= r; } }      // the ball comes to rest when the gaps get tiny; the oldest and the last ones ease out
     bAt(z, q, wo) { if (q >= z.n) return 0; const k = this.bkS; let h = k < 1 ? this.hist.at(max(1, z.t[q] + wo)) : 0; if (k > 0) h += k * (this.histR.at(z.t[q] - z.t[0] + 1) - h); return z.w[q] * h; }
     bounceClear() { for (let k = 0; k < kBounces; k++) for (let c = 0; c < 2; c++) { const j = 2 * k + c; this.bLp[j].from(this.lp[c]); this.bHp[j].a = this.hp[c].a; this.bHp[j].z = 0; } }
-    prepare(sr) { this.sr = sr; this.duck.prepare(sr); this.hist.size(12 * sr); this.histR.size(12 * sr); this.tapeT.prepare(sr); for (const x of this.tap) x.size(1.02 * sr); this.tkl = 1 - exp(-TAU * kMute / sr); this.tkh = 1 - exp(-TAU * 35 / sr); { const w = TAU * kThumpHz / sr, al = Math.sin(w) / (2 * 1.7), a0 = 1 + al; this.tb0 = al / a0; this.tb1 = -2 * Math.cos(w) / a0; this.tb2 = (1 - al) / a0; } this.rally.prepare(sr); for (const x of this.d) x.size(6.2 * sr);      // room for head 3 at three times a 2 s Time
+    prepare(sr) { this.sr = sr; this.duck.prepare(sr); this.hist.size(12 * sr); this.histR.size(12 * sr); this.roll.prepare(sr); this.even.prepare(sr); { let n = 16; while (n < 4.1 * sr) n *= 2; this.gl = two(() => new Float32Array(n)); this.gm = n - 1; } this.tapeT.prepare(sr); for (const x of this.tap) x.size(1.02 * sr); this.tkl = 1 - exp(-TAU * kMute / sr); this.tkh = 1 - exp(-TAU * 35 / sr); { const w = TAU * kThumpHz / sr, al = Math.sin(w) / (2 * 1.7), a0 = 1 + al; this.tb0 = al / a0; this.tb1 = -2 * Math.cos(w) / a0; this.tb2 = (1 - al) / a0; } this.rally.prepare(sr); for (const x of this.d) x.size(6.2 * sr);      // room for head 3 at three times a 2 s Time
         for (const t of this.tilt) t.prepare(sr); this.spr[0].prepare(sr, 37.3); this.spr[1].prepare(sr, 45.1); for (let c = 0; c < 2; c++) { this.bLo[c].set(140, sr); this.tHi[c].set(2600, sr); } this.reset(); }
     reset() { this.clear(); this.duck.clear(); this.cur = -1; this.onMix = -1; this.fade = 1; this.primed = false; }
     tapClear() { if (this.tapUsed) { this.tap[0].clear(); this.tap[1].clear(); this.tapUsed = false; } this.tz[0].fill(0); this.tz[1].fill(0); this.tapAt = 0; this.tapX = 1; }
-    clear() { this.tapClear(); this.floorT.clear(); this.tapeT.clear(); this.bkS = this.bkAt = 0; this.bk[0].age = this.bk[1].age = -1; if (this.histUsed) { this.hist.clear(); this.histR.clear(); this.histUsed = false; } this.bOn = 0; this.bXf = 1; this.bT = -1; this.rally.clear(); this.evOn = 0; this.evKey = -1; this.gAt = 0; this.xf = 1; this.in = 0;
+    // the ball's next flight in GAME and LEARN: from this landing to the next real echo, of the newest note if it has one coming up on the other side
+    follow(now, k0) { let best = null, old = null; const T = this.gx < 1 ? this.gU : this.gT; for (const c of this.ch) if (c.on && c.at > now + .45 * T) { if (!old || c.id > old.id) old = c; if ((c.k & 1) !== (k0 & 1) && (!best || c.id > best.id)) best = c; } const c = best || old, h = this.hop; h.i++; h.a = now; if (c) { h.b = c.at; h.k = c.k; h.on = true; this.hc = c; } else { h.on = false; this.hc = null; this.hEnd = now; } }
+    planClear() { if (this.gUsed) { this.gl[0].fill(0); this.gl[1].fill(0); this.gUsed = false; } this.gS = 0; this.gT = 0; this.gx = 1; this.gWait = 0; for (const c of this.ch) c.on = false; if (this.hop.on) { this.hop.on = false; this.hop.i++; this.hop.a = this.tk; } this.hc = null; this.pace.reset(); }
+    clear() { this.planClear(); this.hopClear(); this.even.clear(); if (this.roll.used) this.roll.clear(); this.rS = 0; this.tapClear(); this.floorT.clear(); this.tapeT.clear(); this.bkS = this.bkAt = 0; this.bk[0].age = this.bk[1].age = -1; if (this.histUsed) { this.hist.clear(); this.histR.clear(); this.histUsed = false; } this.bOn = 0; this.bXf = 1; this.bT = -1; this.rally.clear(); this.evOn = 0; this.evKey = -1; this.gAt = 0; this.xf = 1; this.in = 0;
         for (let c = 0; c < 2; c++) { this.d[c].clear(); this.tilt[c].clear(); this.lp[c].clear(); this.lp2[c].clear(); this.hp[c].z = 0; this.gr[c].age = -1; this.spr[c].clear(); this.bLo[c].z = this.tHi[c].z = 0; } }
     setType(t) { this.cur = t; this.clear(); this.bbdFc = 0; this.flNow = this.flKey = 0; for (let c = 0; c < 2; c++) { const hz = t === kPing ? kToneHz[0] : 1200; this.tilt[c].p0.set(hz, this.sr); this.tilt[c].p1.set(hz, this.sr); this.lp[c].set(t === kPing ? fTop[0] : eTop[t], .62, this.sr); this.lp2[c].set(t === kAnalog ? 3200 : 18000, .6, this.sr); this.hp[c].set(eLow[t], this.sr); } }
     color(c, x) {      // what one trip through this kind of delay does to the sound
@@ -455,15 +503,23 @@ class Echo {
             const ev = cur === kPing && (s.play > 0 || !!s.rnd);
             if (ev) { const key = s.play * 2 + (s.rnd ? 1 : 0); if (key !== this.evKey) { this.evKey = key; this.plan(s, target, g); rally.start(false); } } else if (this.evOn <= 0 && this.evKey >= 0) { this.evKey = -1; rally.clear(); }      // a key pressed: what is still sounding finishes as it was
             if (ev || this.evOn > 0) rally.block(k, fTop[this.flNow], 1);
-            const bn = cur === kPing && !ev && abs(s.bounce) >= .5;
-            const pads = cur === kPing && !!s.pads && !ev && !bn;      // BOUNCE away from the middle: the ball goes straight up and down, and no paddle meets it
-            if (cur === kPing) { this.floorT.set(this.flNow, sr, kb); const w = clamp(kTap * target, 1, 1.01 * sr); if (this.tapAt <= 0) { this.tapAt = this.tapTo = w; this.tapX = 1; } else if (this.tapX >= 1 && abs(w - this.tapAt) > .5) { this.tapTo = w; this.tapX = 0; } }
+            const roll = cur === kPing && !!s.roll && !ev, bn = cur === kPing && !ev && !roll && !s.hop && abs(s.bounce) >= .5, pl = cur === kPing && !ev && !roll && !bn && !!(s.game || s.learn);
+            if (roll || this.rS > 0) this.roll.block(k, clamp(s.rpt, 0, 100) / 100, target, s.hop ? 0 : s.bounce, !!s.back);
+            if (pl && this.gT <= 0) { this.gT = this.gU = target; this.gx = 1; this.gWait = target; } else if (!pl && this.gS <= 0 && this.gT > 0) this.planClear(); const nT = pl ? this.gx < 1 ? this.gU : this.gT : target; if (pl) this.tNow = nT / sr;
+            const pads = cur === kPing && !!s.pads && !ev && !bn && !roll;      // BOUNCE away from the middle: the ball goes straight up and down, and no paddle meets it
+            if (cur === kPing) { this.floorT.set(this.flNow, sr, kb); const w = clamp(kTap * nT, 1, 1.01 * sr); if (this.tapAt <= 0) { this.tapAt = this.tapTo = w; this.tapX = 1; } else if (this.tapX >= 1 && abs(w - this.tapAt) > .5) { this.tapTo = w; this.tapX = 0; } }
+            const even = this.even, hopping = !!s.hop && (roll || pl), hopA = hopping ? hopAir(s.hop, target / sr, !!(s.snap == null ? s.synced : s.snap)) * sr : 0; if (cur === kPing) even.block(k, !!s.even, this.mix, s.share == null ? 1 : s.share); if (!hopping && this.hS) { this.hS = 0; this.hT = 0; }
             if (bn || this.bOn > 0) { if (this.bOn <= 0) { this.bounceClear(); this.bT = -1; this.bXf = 1; }
                 const br = bn ? bounceRatio(s.bounce) : this.bR;
                 if (this.bT < 0) { this.bounces(bq[0], target, br); this.bT = target; this.bR = br; }
                 else if (this.bXf >= 1 && (abs(target - this.bT) > .5 || br !== this.bR)) { this.bounces(bq[1], target, br); this.bT = target; this.bR = br; this.bXf = 0; } }      // a new Speed or Bounce: crossfade to the new places
             for (let i = i0; i < end; i++) {
                 this.fade = clamp(this.fade + (want === cur ? kf : -kf), 0, 1); this.onMix = clamp(this.onMix + (on ? kOn : -kOn), 0, 1);
+                if (this.hS === 2) {      // in the air: the playing goes on, everything else waits
+                    if (++this.hAt >= this.hLen) { this.hS = 0; this.hT = 0; this.hAt = 0; } const v = abs(.5 * (l[i] + (r ? r[i] : l[i]))); this.nEnvF += (v - this.nEnvF) * (v > this.nEnvF ? nFu : nFd); this.nEnvS += (v - this.nEnvS) * (v > this.nEnvS ? nSu : nSd); if (this.nSince >= 0) this.nSince += 1; if (this.nHold > 0) this.nHold -= 1; else if (this.nEnvF > .008 && this.nEnvF > 1.8 * this.nEnvS + .004) { this.nSince = 0; this.nCount += 1; this.nHold = .09 * sr; }
+                    for (let c = 0; c < nc; c++) { const io = c ? r : l; io[i] = s.only ? 0 : io[i] * (1 + this.onMix * (dry - 1)); } continue; }
+                this.hT += 1; if (hopping && this.hS === 0) { const h = this.hop; if (this.hT >= max(hopA, .3 * sr) && (roll || h.on && this.tk - h.a >= min(.12 * sr, .35 * (h.b - h.a)) && this.tk - h.a < .5 * (h.b - h.a))) this.hS = 1; }      // from the table: just after a landing
+                this.hG = clamp(this.hG + (this.hS === 1 ? -1 : 1) / (.012 * sr), 0, 1); if (this.hS === 1 && this.hG <= 0) { this.hS = 2; this.hAt = 0; this.hLen = hopA; }
                 this.w1 = wrap(this.w1 + TAU * .7 / sr); this.w2 = wrap(this.w2 + TAU * 1.13 / sr); this.w3 = wrap(this.w3 + TAU * 6.3 / sr);
                 const wo = wob ? wob * sr * (.0016 * (1 + .6 * sin(this.w1) + .4 * sin(this.w2)) + .00006 * sin(this.w3)) : 0;
                 if (glide) { this.dNow += kg * (target - this.dNow); this.dNext = this.dNow; this.xf = 1; }      // tape-style: the pitch bends as the time moves
@@ -481,21 +537,23 @@ class Echo {
                 }
                 if (tr) for (let c = 0; c < 2; c++) { let a = 0; if (rvS < 1) for (let h = 0; h < 3; h++) if (hm >> h & 1) a += d[c].at(clamp((h + 1) * dNow + wo * (h === 0 ? 1 : h === 1 ? r2 : r3), 1, 6.15 * sr)); y[c] = rvS * y[c] + (1 - rvS) * a / nh; }      // each playback head further down the loop
                 else if (cur !== kReverse) for (let c = 0; c < 2; c++) { let a = d[c].at(max(1, dNow + wo)); if (this.xf < 1) a += this.xf * (d[c].at(max(1, this.dNext + wo)) - a); y[c] = a; }
+                if (pl || this.gS > 0) { this.gS = clamp(this.gS + (pl ? kx : -kx), 0, 1); const p = this.gp; for (let c = 0; c < 2; c++) { const b = this.gl[c], v = b[p]; b[p] = 0; y[c] += this.gS * (v - y[c]); } this.gUsed = true; }
                 if (cur === kPing) {      // REVERSE (Keith, Dec 28): every echo is played backwards. Half a bounce of sound is turned around, starting afresh with each note, so it swells up and its attack comes just as the ball lands
                     this.bkS = clamp(this.bkS + (s.back ? kx : -kx), 0, 1); let v = 0; const bk = this.bk;
-                    if (this.bkS > 0) { if (this.bkAt <= 0) { for (let j = 0; j < 2; j++) if (bk[j].age >= 0) bk[j].len = min(bk[j].len, bk[j].age); const q = bk[this.bki ^= 1]; q.len = max(.02 * sr, .5 * target); q.age = 0; this.bkAt = q.len; } this.bkAt -= 1;
+                    if (this.bkS > 0) { if (this.bkAt <= 0) { for (let j = 0; j < 2; j++) if (bk[j].age >= 0) bk[j].len = min(bk[j].len, bk[j].age); const q = bk[this.bki ^= 1]; q.len = max(.02 * sr, .5 * (pl ? this.gx < 1 ? this.gU : this.gT : target)); q.age = 0; this.bkAt = q.len; } this.bkAt -= 1;
                         for (let j = 0; j < 2; j++) { const q = bk[j]; if (q.age < 0) continue; const ed = min(.012 * sr, q.len * .5); if (q.age >= q.len + ed) { q.age = -1; continue; } v += sin(min(min(1, q.age / ed), (q.len + ed - q.age) / ed) * PI / 2) * hist.at(min(11.9 * sr, 2 * q.age + 1)); ++q.age; } }
                     else { bk[0].age = bk[1].age = -1; this.bkAt = 0; }
                     this.histR.push(v); y[0] += this.bkS * v; }
                 y[0] = this.color(0, y[0]); y[1] = this.color(1, y[1]);
                 if (!fin(y[0] + y[1])) { this.clear(); y[0] = y[1] = 0; }
                 this.in = min(1, this.in + 2 * kf); x[0] *= this.in; x[1] *= this.in;      // starts smoothly
-                duck.run(x[0], x[1]); const mIn = .5 * (x[0] + x[1]); x[0] *= duck.up; x[1] *= duck.up; xr[0] = x[0]; xr[1] = x[1];
+                duck.run(x[0], x[1]); const mIn = .5 * (x[0] + x[1]); x[0] *= duck.up * this.hG; x[1] *= duck.up * this.hG; xr[0] = x[0]; xr[1] = x[1];
                 if (tr) for (let c = 0; c < 2; c++) { let v = xr[c];
                     if (re) { v *= this.tIn; const m = this.tMic; if (m > 0) { const q = 1 + 7 * m; v = (1 - m) * v + m * tanh(q * v) / pow(q, .55); } }      // Instrument Volume and the input switch set the record level; Mic Volume adds the preamp's grit
                     xr[c] = tanh(gd * v) / gdn; }      // the record head: driven harder, the tape saturates
                 if (cur === kPing) { const m = .5 * (x[0] + x[1]), v = abs(mIn); this.nEnvF += (v - this.nEnvF) * (v > this.nEnvF ? nFu : nFd); this.nEnvS += (v - this.nEnvS) * (v > this.nEnvS ? nSu : nSd);      // a note starts: the quick follower jumps well above the slow one
-                    if (this.nSince >= 0) this.nSince += 1; if (this.nHold > 0) this.nHold -= 1; else if (this.nEnvF > .008 && this.nEnvF > 1.8 * this.nEnvS + .004) { this.nSince = 0; this.nCount += 1; this.nHold = .09 * sr; this.bkAt = 0; if (ev) { this.plan(s, target, g); rally.start(true); rally.block(end - i, fTop[this.flNow], 1); } }
+                    if (this.nSince >= 0) this.nSince += 1; if (this.nHold > 0) this.nHold -= 1; else if (this.nEnvF > .008 && this.nEnvF > 1.8 * this.nEnvS + .004) { const gap = this.tk - (this.nAt || -1e9); this.nAt = this.tk; this.nSince = 0; this.nCount += 1; this.nHold = .09 * sr; this.bkAt = 0;
+                        if (pl) { if (this.gx < 1) { this.gx = 1; this.gT = this.gU; } const T = this.gT; if (gap > 1.5 * T) this.gWait = T - kLead * sr; else if (this.gWait < .05 * sr) this.gWait = .06 * sr; let c = this.ch[0]; for (const q of this.ch) { if (!q.on) { c = q; break; } if (q.id < c.id) c = q; } c.on = true; c.id = this.nCount; c.at = this.tk + T; c.k = 1; c.lev = 1; if (!this.hop.on) { this.hc = c; const h = this.hop; h.i++; h.a = this.tk; h.b = c.at; h.k = 1; h.on = true; } } if (ev) { this.plan(s, target, g); rally.start(true); rally.block(end - i, fTop[this.flNow], 1); } }
                     if (ev || this.evOn > 0) { this.evOn = clamp(this.evOn + (ev ? kx : -kx), 0, 1); rally.run(m, hist, wo); }
                     if (bn || this.bOn > 0) {      // from the last bounce back to the first: each trip dulls it a little more and swaps sides, as the loop does
                         this.bOn = clamp(this.bOn + (bn ? kx : -kx), 0, 1); let a = 0, b = 0; const b0 = bq[0], b1 = bq[1], bXf = this.bXf;
@@ -505,36 +563,75 @@ class Echo {
                         if (!fin(a + b)) { this.bounceClear(); a = b = 0; }
                         this.bOut[0] = a; this.bOut[1] = b; }
                     hist.push(m); this.histUsed = true; d[0].push((1 - this.bkS) * m + g * y[1]); d[1].push(g * y[0]);      // left, right, left...
+                    if (pl || this.gS > 0) {      // GAME and LEARN write each echo ahead, to the moment it will be heard, so a change of speed never cuts or doubles one
+                        if (pl) { if (--this.gWait <= 0) { const T = clamp(s.lead ? s.lead.gx < 1 ? s.lead.gU : s.lead.gT || target : s.game ? this.pace.next(target, !!s.synced, target > .45 * sr ? 0 : 1) : target, .045 * sr, 4 * sr); if (abs(T - (this.gx < 1 ? this.gU : this.gT)) > 1) { if (this.gx < 1) this.gT = this.gU; this.gU = T; this.gx = 0; } this.gWait = T; }
+                            for (const c of this.ch) if (c.on && this.tk >= c.at) { const k0 = c.k, was = this.hc === c; c.lev *= g; if (c.lev < kFade * 1.0001) c.on = false; else { c.at += this.gx < 1 ? this.gU : this.gT; c.k++; } if (was) this.follow(this.tk, k0); } }
+                        const M = this.gm, p = this.gp, a = (1 - this.bkS) * m + g * y[1], b = g * y[0], t0 = p + round(this.gT) & M, A = this.gl[0], B = this.gl[1];
+                        if (this.gx < 1) { const t1 = p + round(this.gU) & M, z = this.gx; A[t0] += (1 - z) * a; B[t0] += (1 - z) * b; A[t1] += z * a; B[t1] += z * b; this.gx += 1 / (.008 * sr); if (this.gx >= 1) { this.gx = 1; this.gT = this.gU; } } else { A[t0] += a; B[t0] += b; }
+                        this.gp = p + 1 & M; }
+                    this.tk++;
+                    if (roll || this.rS > 0) { this.rS = clamp(this.rS + (roll ? kx : -1 / (.4 * sr)), 0, 1); this.roll.run(hist, (i - i0 + 1) / k); if (this.rS <= 0) this.roll.clear(); }
                     if (this.bOn > 0) for (let c = 0; c < 2; c++) y[c] += this.bOn * (this.bOut[c] - y[c]);
                     if (this.evOn > 0) { y[0] += this.evOn * (rally.outL - y[0]); y[1] += this.evOn * (rally.outR - y[1]); }
+                    if (this.rS > 0) { y[0] += this.rS * (this.roll.out[0] - y[0]); y[1] += this.rS * (this.roll.out[1] - y[1]); }
                     this.swp = clamp(this.swp + (s.serve ? kOn : -kOn), 0, 1);
                     if (!r) y[0] += y[1]; else { const w = this.swp; if (w > 0) { const q = y[1] - y[0]; y[0] += w * q; y[1] -= w * q; } const a = y[0], b = y[1]; y[0] = tnL * (pc * a + ps * b); y[1] = tnR * (pc * b + ps * a); } }      // Pan Amount: less than 100% lets each bounce be heard on the other side too
                 else { d[0].push(xr[0] + g * y[0]); d[1].push(xr[1] + g * y[1]); }
                 const e = this.fade * this.onMix, om = this.onMix;
                 if (cur === kPing) { this.tapeT.tick(!!s.tape, kf); if (pads || this.tapOn > 0) { this.tapOn = clamp(this.tapOn + (pads ? kf : -kf), 0, 1); if (this.tapX < 1) { this.tapX = min(1, this.tapX + kf); if (this.tapX >= 1) this.tapAt = this.tapTo; } } else if (this.tapUsed) this.tapClear(); }
+                let e0 = 0, e1 = 0; if (cur === kPing) even.dry(l[i], r ? r[i] : l[i]);
                 for (let c = 0; c < nc; c++) { const io = c ? r : l;
                     if (cur === kPing) { let w = this.tapeT.run(c, this.tilt[c].run(this.floorT.run(c, y[c]))) * duck.dn;
                         if (this.tapOn > 0) { const tp1 = this.tap[c], z = this.tz[c]; let u = tp1.at(max(1, this.tapAt || 1)); if (this.tapX < 1) u += this.tapX * (tp1.at(max(1, this.tapTo)) - u); tp1.push(w); this.tapUsed = true; z[0] += this.tkl * (u - z[0]); z[1] += this.tkl * (z[0] - z[1]); z[2] += this.tkh * (z[1] - z[2]); const q = abs(u), th = this.tb0 * q + z[3]; z[3] = z[4] - this.tb1 * th; z[4] = -this.tb0 * q - this.tb2 * th; if (!fin(z[0] + z[1] + z[2] + z[3] + z[4])) z.fill(0); w += this.tapOn * (kSoft * (z[1] - z[2]) + kThump * th); }
-                        io[i] = (s.only ? 0 : io[i] * (1 + om * (dry - 1))) + e * wet * w; continue; }
+                        w = even.low(c, w); if (c) e1 = w; else { e0 = w; if (!r) e1 = w; } io[i] = (s.only ? 0 : io[i] * (1 + om * (dry - 1))) + e * wet * even.g * this.hG * w; continue; }
                     if (re) {      // echoes and spring reverb together, through Bass and Treble; From P.A. Volume is the dry guitar; H/M/L the level out
                         const w = y[c] * this.tEcho, v = this.tVerb > 0 ? this.spr[c].run(.5 * (xr[c] + w), .72, 0) : 0; let m = wet * outK * w + 1.6 * this.tVerb * v;
                         m += (this.tBass - 1) * this.bLo[c].lp(m); m += (this.tTreb - 1) * this.tHi[c].hp(m); m *= duck.dn; io[i] = (1 + om * (this.tOut - 1)) * (io[i] * (1 + om * (this.tDry - 1)) + e * m); }
                     else io[i] = io[i] * (1 + om * (dry - 1)) + e * wet * outK * this.tilt[c].run(y[c]) * duck.dn; }
+                if (cur === kPing) even.wet(e0, e1);
             }
             if (want !== cur && this.fade <= 0) { this.setType(want); this.primed = false; }
         }
-        this.floorT.calm(); this.tapeT.calm(); for (const z of this.tz) for (let i = 0; i < 5; i++) if (abs(z[i]) < 1e-150) z[i] = 0; for (let i = 0; i < this.all.length; i++) this.all[i].calm(); if (this.bOn > 0) for (let i = 0; i < this.bAll.length; i++) this.bAll[i].calm();
+        this.floorT.calm(); this.tapeT.calm(); this.roll.calm(); for (const z of this.tz) for (let i = 0; i < 5; i++) if (abs(z[i]) < 1e-150) z[i] = 0; for (let i = 0; i < this.all.length; i++) this.all[i].calm(); if (this.bOn > 0) for (let i = 0; i < this.bAll.length; i++) this.bAll[i].calm();
         if (this.nEnvF < 1e-150) this.nEnvF = 0; if (this.nEnvS < 1e-150) this.nEnvS = 0;
     }
 }
 
-// the ping-pong with DOUBLES (Keith, Dec 28): two whole delays, Red and Blue, each with its own settings; Blue is served from the other end. s: { on, red, blue, dbl } (red and blue: echoSet), or a plain echoSet
+// the ping-pong's whole table (Keith, Dec 28): two whole delays, Red and Blue, each with its own settings; Blue is served from the other end. It is the Moonplatter page's ping-voice.js. s: { on, red, blue, serve, pads, dbl, game, learn, roll, lock } (red and blue: echoSet), or a plain echoSet
 class Pong {
-    constructor() { this.a = new Echo(); this.b = new Echo(); this.l = new Float32Array(128); this.r = new Float32Array(128); }
-    prepare(sr) { this.sr = sr; this.a.prepare(sr); this.b.prepare(sr); } reset() { this.a.reset(); this.b.reset(); this.b.nSince = -1; }
-    get nSince() { return this.a.nSince; } get nCount() { return this.a.nCount; } get gNow() { return this.a.gNow; }
-    process(l, r, n, s) { if (!s.red) return this.a.process(l, r, n, s); const { a, b } = this, two = s.dbl || b.onMix > 0; if (this.l.length < n) { this.l = new Float32Array(n); this.r = new Float32Array(n); }
-        if (two) { for (let i = 0; i < n; i++) { this.l[i] = l[i]; this.r[i] = r[i]; } s.blue.on = s.on && s.dbl; s.blue.only = true; b.process(this.l, this.r, n, s.blue); } else if (b.nCount) { b.reset(); b.nSince = -1; b.nCount = 0; } s.red.on = s.on; a.process(l, r, n, s.red); if (two && b.onMix >= 0) for (let i = 0; i < n; i++) { l[i] += this.l[i]; r[i] += this.r[i]; } } }
+    constructor() { this.a = new Echo(); this.b = new Echo(); this.ln = new Learn(); this.dg = 0; this.dry = 1; this.wet = 1; this.heard = 0; this.was = false; this.size(128); }
+    size(n) { this.x = new Float32Array(n); this.al = new Float32Array(n); this.ar = new Float32Array(n); this.bl = new Float32Array(n); this.br = new Float32Array(n); }
+    prepare(sr) { this.sr = sr; this.a.prepare(sr); this.b.prepare(sr); this.ln.prepare(sr); } reset() { for (const e of [this.a, this.b]) { e.reset(); e.nSince = -1; } this.was = false; }
+    side(e, l, r, n, s, flip, m, lead) { l.set(this.x.subarray(0, n)); r.set(this.x.subarray(0, n)); e.process(l, r, n, Object.assign({}, s, { only: true, serve: m.serve !== flip, pads: m.pads, game: m.game, learn: m.learn, roll: m.roll, lead })); }
+    process(l, r, n, s) { if (!s.red) return this.a.process(l, r, n, s); if (this.x.length < n) this.size(n); const { a, b, x, ln, sr } = this, kf = 1 / (.012 * sr), kw = 1 / (.02 * sr); for (let i = 0; i < n; i++) x[i] = r ? (l[i] + r[i]) / 2 : l[i];
+        if (s.dbl && this.dg <= 0) { b.reset(); b.nSince = -1; } const two = s.dbl || this.dg > 0; this.side(a, this.al, this.ar, n, s.red, false, s); if (two) this.side(b, this.bl, this.br, n, s.blue, true, s, s.lock ? a : null);
+        if (s.learn) { if (!this.was) ln.reset(); ln.run(x, n); if (a.nCount !== this.heard) { this.heard = a.nCount; if (a.nSince >= 0) ln.hit(ln.t - a.nSince); } } this.was = !!s.learn;
+        const dry = min(1, 2 - s.red.mix / 50), on = s.on === false || s.on === 0 ? 0 : 1; for (let i = 0; i < n; i++) { this.dg = s.dbl ? min(1, this.dg + kf) : max(0, this.dg - kf); this.dry += kw * (dry - this.dry); this.wet += kw * (on - this.wet); const w = this.wet, d = 1 + w * (this.dry - 1); l[i] = d * x[i] + w * (this.al[i] + (two ? this.dg * this.bl[i] : 0)); if (r) r[i] = d * x[i] + w * (this.ar[i] + (two ? this.dg * this.br[i] : 0)); } }
+    // for the picture: when each note began, the players' own clocks, the hops and the roll, so the balls land exactly with the echoes
+    news(dbl) { const { a, b, sr } = this, hop = e => ({ i: e.hop.i, a: e.hop.a / sr, b: e.hop.b / sr, k: e.hop.k, on: e.hop.on }), up = e => e.hS === 2 && e.hLen > 0 ? Math.max(1e-4, e.hAt / e.hLen) : 0; return { since: a.nSince < 0 ? -1 : a.nSince / sr, count: a.nCount, T: a.tNow, g: a.gNow, since2: dbl && b.nSince >= 0 ? b.nSince / sr : -1, count2: b.nCount, g2: b.gNow, clk: a.tk / sr, clk2: b.tk / sr, hop: hop(a), hop2: hop(b), ph: a.roll.ph, ph2: b.roll.ph, up: [up(a), up(b)], air: [a.hLen / sr, b.hLen / sr], bpm: this.was ? this.ln.bpm : 0 }; } }
+
+// ---------- LEARN (Keith, Dec 28): the tempo of what is being played. Four even hits are enough; for a whole band, the app's own beat finder (src/beat.h) listens a few seconds ----------
+class Onset {
+    prepare(fs) { const N = 512; this.D = max(1, round(fs / 11025)); const sr = fs / this.D; this.hop = round(sr / 100); this.rate = sr / this.hop; this.dn = this.at = this.fill = 0; this.sum = 0; this.warm = false; this.ring = new Float32Array(N); this.win = new Float32Array(N); this.rev = new Int32Array(N); this.tr = new Float32Array(N / 2); this.ti = new Float32Array(N / 2); this.zr = new Float32Array(N); this.zi = new Float32Array(N); this.prev = new Float64Array(24); this.val = 0;
+        for (let i = 0; i < N; i++) { this.win[i] = .5 - .5 * cos(TAU * i / N); let r = 0; for (let b = 0; b < 9; b++) r |= (i >> b & 1) << 8 - b; this.rev[i] = r; } for (let i = 0; i < N / 2; i++) { this.tr[i] = cos(TAU * i / N); this.ti[i] = -sin(TAU * i / N); }
+        const e = this.edge = new Int32Array(25); for (let b = 0; b <= 24; b++) e[b] = max(b + 1, round(40 * pow(120, b / 24) / (sr / N))); for (let b = 1; b <= 24; b++) e[b] = min(N / 2, max(e[b], e[b - 1] + 1)); }
+    push(x) { this.sum += x; if (++this.dn < this.D) return false; const N = 512, { ring, win, rev, tr, ti, zr, zi } = this; this.dn = 0; ring[this.at] = this.sum / this.D; this.sum = 0; this.at = this.at + 1 & N - 1; if (++this.fill < this.hop) return false; this.fill = 0;
+        for (let i = 0; i < N; i++) { zr[rev[i]] = ring[this.at + i & N - 1] * win[i]; zi[rev[i]] = 0; }
+        for (let len = 2; len <= N; len *= 2) { const h = len / 2, st = N / len; for (let i = 0; i < N; i += len) for (let j = 0; j < h; j++) { const a = i + j, b = a + h, c = tr[j * st], s = ti[j * st], vr = zr[b] * c - zi[b] * s, vi = zr[b] * s + zi[b] * c; zr[b] = zr[a] - vr; zi[b] = zi[a] - vi; zr[a] += vr; zi[a] += vi; } }
+        let v = 0; const e = this.edge; for (let b = 0; b < 24; b++) { let q = 0; for (let i = e[b]; i < e[b + 1]; i++) q += zr[i] * zr[i] + zi[i] * zi[i]; const l = Math.log1p(30 * sqrt(q / (e[b + 1] - e[b]))); v += this.warm ? max(0, l - this.prev[b]) : 0; this.prev[b] = l; } this.warm = true; this.val = v; return true; } }
+class Learn {
+    prepare(fs) { this.fs = fs; this.o = new Onset(); this.o.prepare(fs); this.ring = new Float32Array(900); this.e = new Float32Array(900); this.d = new Float32Array(900); this.a = new Float64Array(901); this.b = new Float64Array(901); this.r = new Float64Array(620); this.reset(); }
+    reset() { this.w = this.have = this.since = this.odd = 0; this.bpm = 0; this.hits = []; this.t = 0; this.even = -1e9; }
+    near(b) { const c = this.bpm; if (c > 0) { while (b > 1.42 * c) b /= 2; while (b < c / 1.42) b *= 2; } while (b < 62) b *= 2; while (b > 176) b /= 2; return b; }
+    // a note began
+    hit(t) { const h = this.hits; if (h.length && t - h[h.length - 1] > 2.2 * this.fs) h.length = 0; h.push(t); if (h.length > 5) h.shift(); if (h.length < 4) return; const n = h.length, a = [h[n - 1] - h[n - 2], h[n - 2] - h[n - 3], h[n - 3] - h[n - 4]], m = (a[0] + a[1] + a[2]) / 3; if (a.some(v => abs(v / m - 1) > .09)) return; this.even = t; const b = 60 * this.fs / m; this.set(m > 1.0 * this.fs ? b * 2 : this.near(b), 1); }
+    set(b, now) { const c = this.bpm; if (c > 0 && abs(b / c - 1) < .008) return; if (c > 0 && !now && abs(log(b / c)) > .05) { if (++this.odd < 3) return; } this.odd = 0; this.bpm = c > 0 && abs(log(b / c)) < .05 ? c + (b - c) * .5 : b; }
+    run(x, n) { for (let i = 0; i < n; i++) if (this.o.push(x[i])) { this.ring[this.w] = this.o.val; this.w = (this.w + 1) % 900; this.have = min(this.have + 1, 900); if (++this.since >= 50) { this.since = 0; this.look(); } } this.t += n; }
+    look() { const n = this.have, rate = this.o.rate; if (n < 400 || this.t - this.even < 3 * this.fs) return; const { e, a, b, d, r } = this; let av = 0; for (let i = 0; i < n; i++) av += e[i] = this.ring[(this.w - n + i + 900) % 900]; if (av / n < .02) return;
+        const w = trunc(.5 * rate), W = trunc(4 * rate); a[0] = b[0] = 0; for (let i = 0; i < n; i++) a[i + 1] = a[i] + e[i]; for (let i = 0; i < n; i++) { const p = max(0, i - w), q = min(n, i + w + 1); d[i] = max(0, e[i] - (a[q] - a[p]) / (q - p)); } for (let i = 0; i < n; i++) b[i + 1] = b[i] + d[i] * d[i]; for (let i = 0; i < n; i++) { const p = max(0, i - W), q = min(n, i + W + 1); e[i] = d[i] / max(.25, sqrt((b[q] - b[p]) / (q - p))); }
+        const lo = trunc(rate * 60 / 210), hi = trunc(rate * 60 / 48), top = min(n >> 1, hi * 4 + 4, 616); if (n < hi * 3) return; r.fill(0); let r0 = 1e-12; for (let i = 0; i < n; i++) r0 += e[i] * e[i]; r0 /= n; for (let l = lo >> 1; l <= top; l++) { let s = 0; for (let i = l; i < n; i++) s += e[i] * e[i - l]; r[l] = s / (n - l) / r0; }
+        const at = x => { const i = trunc(x); return i < 1 || i + 1 > top ? 0 : max(max(r[i], r[i + 1]), i > 1 ? r[i - 1] : 0); }; let best = -1, T = 0; for (let l = lo; l <= hi; l++) { const o = Math.log2(60 * rate / l / 115), s = exp(-.5 * o * o / .5625) * (r[l] + .55 * at(2 * l) + .3 * at(3 * l) + .45 * at(4 * l) + .25 * at(l * .5)); if (s > best) { best = s; T = l; } } if (T <= 0 || r[T] < .12) return;
+        let P = T; for (let m = 1; m <= 4; m++) { const c = round(P * m), z = m === 1 ? 2 : 3; if (c + z + 1 > top) break; let k = c; for (let q = c - z; q <= c + z; q++) if (q > 0 && r[q] > r[k]) k = q; if (r[k] < .4 * r[T]) continue; const x = r[k - 1], y = r[k], q = r[k + 1], v = x - 2 * y + q; P = (k + (v < 0 ? clamp(.5 * (x - q) / v, -.5, .5) : 0)) / m; } this.set(this.near(60 * rate / P), 0); } }
 
 // ---------- the ping-pong's ball for the picture: every landing is a real echo (pingball.h) ----------
 // each frame: ball.step(dt, on, e.nSince < 0 ? -1 : e.nSince / e.sr, e.nCount, e.tNow, ratio, e.gNow), ratio 1 or bounceRatio(bounce) when |bounce| >= .5; then pos(now) -1 left .. 1 right, up(now) height, state 0 rest 1 fly 2 settle, landings, hit hitX (when and where it last landed)
@@ -574,7 +671,7 @@ class PingBall {
     phase() { return this.state === kFly ? clamp((this.now - this.t0) / max(1e-6, this.t1 - this.t0), 0, 1) : 0; }
 }
 
-Object.assign(globalThis.SVEfx = globalThis.SVEfx || {}, { Mod, Echo, Pong, PingBall, modSet, echoSet, grainSet, tapeSet, modNames, echoNames,
+Object.assign(globalThis.SVEfx = globalThis.SVEfx || {}, { Mod, Echo, Pong, PingBall, Pace, Learn, Roll, rollAt, hopAir, kFade, modSet, echoSet, grainSet, tapeSet, modNames, echoNames,
     kChorus, kFlanger, kPhaser, kTremolo, kVibrato, kRotary, kGranular, kAnalog, kTape, kDigital, kSlap, kPing, kReverse,
     syncStep, syncBeats, syncLabel, modSyncStep, delSyncStep, grPosStep, grDensStep, grPosMs, phaserHz, bounceRatio, headMask, tapeModeHeads });
 })();

@@ -35,7 +35,7 @@ class Voice {
     this.run(n); const up = 1 / 400, dn = 1 / 2400;
     for (let i = 0; i < n; i++) { this.env = this.play ? Math.min(1, this.env + up) : Math.max(0, this.env - dn); this.sw = down ? Math.max(0, this.sw - 1 / 500) : Math.min(1, this.sw + 1 / 500); const g = this.env * this.sw; L[i] = this.l[i] * g; R[i] = this.r[i] * g; D[i] = this.dry[i] * this.env; this.a = Math.max(this.a, Math.abs(D[i])); } this.guard.process(L, R); for (let i = 0; i < n; i++) this.b = Math.max(this.b, Math.abs(L[i]), Math.abs(R[i]));
     this.c += n; if (this.c % 512 === 0) { this.pk.push(this.a, this.b); this.a = this.b = 0; } }
-  ping() { const w = this.now; if (!w || w.id !== 'delay:4' || ++this.pc % 3) return null; const e = this.k[w.id]; return e ? { since: e.nSince < 0 ? -1 : e.nSince / this.sr, count: e.nCount, g: e.gNow, since2: e.b && w.s.dbl && e.b.nSince >= 0 ? e.b.nSince / this.sr : -1, count2: e.b ? e.b.nCount : 0, g2: e.b ? e.b.gNow : 0 } : null; }      // when each note began, so the ball lands exactly with an echo
+  ping() { const w = this.now; if (!w || w.id !== 'delay:4' || ++this.pc % 3) return null; const e = this.k[w.id]; return e ? e.news(w.s.dbl) : null; }      // when each note began, so the ball lands exactly with an echo
   news() { if (this.pk.length < 6) return null; const o = { pk: this.pk, gr: this.gr }, w = this.now; this.pk = []; if (w) { const u = this.k[w.id]; if (w.id === 'eq:0') o.cut = Array.from(u.shown); if (w.id === 'comp:4') { o.cut = Array.from(u.smooth.shown.subarray(0, 40)); } } return o; }
 }
 F.Voice = Voice; F.Guard = Guard;
