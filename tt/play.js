@@ -2,7 +2,7 @@
 // One player for the whole page: press the button under a unit and our own funk band plays through THAT unit, with the real sound code of the app and the settings the picture shows. Silent until pressed; stops when you scroll away.
 (() => {
 const units = [...document.querySelectorAll('.live[data-live]')].filter(e => ['eq', 'delay', 'mod', 'comp', 'amp', 'cab'].includes(e.dataset.live)); if (!units.length || !window.AudioContext || !window.AudioWorkletNode) return;
-const SR = 48000, V = '?4', F = () => window.SVEfx, script = s => new Promise((ok, no) => { const q = document.createElement('script'); q.src = s; q.onload = ok; q.onerror = no; document.head.append(q); });
+const SR = 48000, V = '?5', F = () => window.SVEfx, script = s => new Promise((ok, no) => { const q = document.createElement('script'); q.src = s; q.onload = ok; q.onerror = no; document.head.append(q); });
 const gtr = el => el.dataset.live === 'amp' || el.dataset.live === 'cab'; let ctx = null, node = null, making = null, strum = null, an = null, cur = null, last = '', raf = 0; const spec = new Float32Array(4096), rows = [];
 async function make() { ctx = new AudioContext({ sampleRate: SR }); try { navigator.audioSession.type = 'playback'; } catch (_) {} ctx.resume().catch(() => {}); if (!F() || !F().Comp) await script('tt/fx-units.js' + V); if (!F().Echo) await script('tt/fx-moddel.js' + V);
   const song = fetch('live/song.m4a?1').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => ctx.decodeAudioData(d)).then(b => b.getChannelData(0).slice(0, 921600)); for (const f of ['fx-units', 'fx-moddel', 'play-voice']) await ctx.audioWorklet.addModule('tt/' + f + '.js' + V);

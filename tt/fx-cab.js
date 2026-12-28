@@ -10,7 +10,7 @@
 //   size    14  0 8 inch, 1 10 inch, 2 12 inch                         | size2  615
 //   mic     15  0 Dynamic, 1 Ribbon, 2 Condenser                       | mic2   610
 //   pos     16  0 (centre) .. 100 (edge) %                             | pos2   611
-//   dist    17  0 .. 12 inches                                         | dist2  612
+//   dist    17  0 .. 24 inches (the app stops at 12)                                         | dist2  612
 //   magnet  31  0 Alnico, 1 Ceramic, 2 Neo                             | magnet2 617
 //   vol1   618  -40 (off) .. 6 dB, heard in mono too                   | vol2   619
 //   pan1   613  -100 left .. 100 right, stereo only                    | pan2   614
@@ -20,9 +20,9 @@
 (() => {
 const X = globalThis.SVEfx = globalThis.SVEfx || {}, { exp, log, log2, log10, pow, abs, sin, cos, sqrt, min, max, floor, ceil, round, PI, SQRT2, SQRT1_2 } = Math, fr = Math.fround, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const CABS = ['1 Open', '2 Open', '2 Closed', '4 Vintage', '4 Modern', 'My IR'], SIZES = ['8 inch', '10 inch', '12 inch'], MICS = ['Dynamic', 'Ribbon', 'Condenser'], MAGS = ['Alnico', 'Ceramic', 'Neo'], FLOORS = ['Wood', 'Concrete', 'Tile', 'Stone', 'Carpet'];
-const PARAMS = [['on', 12, 'Cab On', 0, 1, 1], ['cab', 13, 'Cabinet', 0, 5, 3, CABS], ['size', 14, 'Speaker Size', 0, 2, 2, SIZES], ['mic', 15, 'Mic', 0, 2, 0, MICS], ['pos', 16, 'Mic Position', 0, 100, 25], ['dist', 17, 'Mic Distance', 0, 12, 1], ['room', 18, 'Room', 0, 100, 10],
+const PARAMS = [['on', 12, 'Cab On', 0, 1, 1], ['cab', 13, 'Cabinet', 0, 5, 3, CABS], ['size', 14, 'Speaker Size', 0, 2, 2, SIZES], ['mic', 15, 'Mic', 0, 2, 0, MICS], ['pos', 16, 'Mic Position', 0, 100, 25], ['dist', 17, 'Mic Distance', 0, 24, 1], ['room', 18, 'Room', 0, 100, 10],
   ['low', 19, 'Low Cut', 20, 500, 70], ['high', 20, 'High Cut', 1500, 20000, 9000], ['magnet', 31, 'Speaker Magnet', 0, 2, 1, MAGS], ['phase', 89, 'Cab Phase', 0, 1, 0], ['stereo', 609, 'Cab Stereo', 0, 1, 0],
-  ['mic2', 610, 'Mic 2', 0, 2, 1, MICS], ['pos2', 611, 'Mic 2 Position', 0, 100, 25], ['dist2', 612, 'Mic 2 Distance', 0, 12, 1], ['pan1', 613, 'Mic 1 Pan', -100, 100, -100], ['pan2', 614, 'Mic 2 Pan', -100, 100, 100],
+  ['mic2', 610, 'Mic 2', 0, 2, 1, MICS], ['pos2', 611, 'Mic 2 Position', 0, 100, 25], ['dist2', 612, 'Mic 2 Distance', 0, 24, 1], ['pan1', 613, 'Mic 1 Pan', -100, 100, -100], ['pan2', 614, 'Mic 2 Pan', -100, 100, 100],
   ['size2', 615, 'Speaker 2 Size', 0, 2, 2, SIZES], ['cab2', 616, 'Cabinet 2', 0, 5, 3, CABS], ['magnet2', 617, 'Magnet 2', 0, 2, 1, MAGS], ['vol1', 618, 'Speaker 1 Volume', -40, 6, 0], ['vol2', 619, 'Speaker 2 Volume', -40, 6, 0], ['floor', 620, 'Cab Floor', 0, 4, 0, FLOORS],
   ['rmSize', 621, 'Cab Room Size', 0, 100, 50], ['rmW', 622, 'Cab Room Width', 0, 100, 50], ['rmH', 623, 'Cab Room Height', 0, 100, 50], ['rmL', 625, 'Cab Room Length', 0, 100, 50]].map(([key, id, name, lo, hi, def, choices]) => ({ key, id, name, lo, hi, def, choices: choices || null }));
 const cabSet = () => { const s = {}; for (const p of PARAMS) s[p.key] = p.def; return s; };
@@ -128,7 +128,8 @@ class Builder {
         for (let e = 0; e < 8; e++) { let t = floor(sr * (.004 + .028 * (e + r[2 * e]) / 8) * size * (e & 1 ? h : e & 2 ? l : w)); if (t >= rl) t = rl - 1; rv[t] += (r[2 * e + 1] > .4 ? 1 : -1) * .9 * flr[3] * pow(.82, e) * sqrt(sr / 48000) * 6; } st.fill(0); this.next(); return 4000; }
   sRV(a) { const { sr, q } = this; let k = this.k; const { rv, st, rl, ring } = this, z = this.nz[a], flr = FLOORSET[q[FLOOR]], end = min(rl, k + 1024), i0 = floor(sr * .01), pole = fc => 1 - exp(-2 * PI * fc / sr), a1 = pole(flr[0]), a2 = pole(260), a3 = pole(1500), k2 = flr[4] !== 0 ? pow(10, flr[4] / 20) - 1 : 0, k3 = flr[5] !== 0 ? pow(10, flr[5] / 20) - 1 : 0; let y = st[0], y2 = st[1], y3 = st[2], e = st[3];      // the noise, the floor's damping, its lows and its highs, all in one pass
         for (; k < end; k++) { let x = rv[k]; if (k >= i0) { const t = k / sr; x += z[k] * exp(-6.9 * t / (.28 * ring)) * min(1, (t - .01) / .02); } y += a1 * (x - y); x = y; if (k2 !== 0) { y2 += a2 * (x - y2); x += k2 * y2; } if (k3 !== 0) { y3 += a3 * (x - y3); x += k3 * (x - y3); } rv[k] = x; e += x * x; }
-        st[0] = y; st[1] = y2; st[2] = y3; st[3] = e; if (k >= rl) { this.rg[a] = flr[2] * .7 * pow(this.room, 1.4) / sqrt(max(e, 1e-12)); this.next(); } else this.k = k; return 1024 * 9; }
+        st[0] = y; st[1] = y2; st[2] = y3; st[3] = e; if (k >= rl) { const far = d => max(1, d / 12), up = this.stereo ? (far(q[DIST]) + far(q[DIST2])) / 2 : far(q[DIST]);      // past a foot the speaker itself gets weaker, so more of the room is heard: twice as much at 2 feet
+          this.rg[a] = up * flr[2] * .7 * pow(this.room, 1.4) / sqrt(max(e, 1e-12)); this.next(); } else this.k = k; return 1024 * 9; }
   sRIN(a) { const { sr, re, im } = this; const { rv, rl, n } = this, d = this.mix[a], F = this.fn = pow2(n + rl), fade = sr * .03; for (let i = 0; i < F; i++) { re[i] = i < n ? d[i] : 0; im[i] = i < rl ? rv[i] * min(1, (rl - i) / fade) : 0; } this.next(); return F * 1.5; }
   sMUL(a) { const { re, im } = this; let k = this.k; const F = this.fn, g = this.rg[a], { pr, pi } = this, end = min(F, k + 4096); for (; k < end; k++) { const o = F - k & F - 1, A = re[k], Bi = im[k], C = re[o], D = im[o], xr = g * .5 * (A * Bi + C * D), xi = -g * .25 * (A * A - Bi * Bi - C * C + D * D); if (a) { pr[k] -= xi; pi[k] += xr; } else { pr[k] = xr; pi[k] = xi; } } if (k >= F) this.next(); else this.k = k; return 4096 * 2.5; }      // cab times room for one channel; the right one goes in the imaginary half
   sRBACK(a) { const { re, im } = this; re.set(this.pr); im.set(this.pi); this.next(); return this.F * .5; }
