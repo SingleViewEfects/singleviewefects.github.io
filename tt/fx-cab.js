@@ -8,10 +8,10 @@
 //   on      12  0 1            the module's power                      | stereo 609  0 1          MONO / STEREO: a second speaker with its own mic
 //   cab     13  0 1 Open, 1 2 Open, 2 2 Closed, 3 4 Vintage, 4 4 Modern, 5 My IR   | cab2   616  the right speaker's
 //   size    14  0 8 inch, 1 10 inch, 2 12 inch                         | size2  615
-//   mic     15  0 Dynamic, 1 Ribbon, 2 Condenser                       | mic2   610
+//   mic     15  0 Dynamic, 1 RC78, 2 U88, 3 RE33, 4 422, 5 RE16                       | mic2   610
 //   pos     16  0 (centre) .. 100 (edge) %                             | pos2   611
 //   dist    17  0 .. 24 inches (the app stops at 12)                                         | dist2  612
-//   magnet  31  0 Alnico, 1 Ceramic, 2 Neo                             | magnet2 617
+//   magnet  31  0 Alnico, 1 Ferrite, 2 Neo                             | magnet2 617
 //   vol1   618  -40 (off) .. 6 dB, heard in mono too                   | vol2   619
 //   pan1   613  -100 left .. 100 right, stereo only                    | pan2   614
 //   room    18  0 .. 100 %                                             | floor  620  0 Wood, 1 Concrete, 2 Tile, 3 Stone, 4 Carpet
@@ -19,10 +19,10 @@
 //   rmSize 621, rmW 622, rmH 623, rmL 625   0 .. 100 %, 50 = 1 x       the room's size, width, height and length (624, the zoom, is only the picture)
 (() => {
 const X = globalThis.SVEfx = globalThis.SVEfx || {}, { exp, log, log2, log10, pow, abs, sin, cos, sqrt, min, max, floor, ceil, round, PI, SQRT2, SQRT1_2 } = Math, fr = Math.fround, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const CABS = ['1 Open', '2 Open', '2 Closed', '4 Vintage', '4 Modern', 'My IR'], SIZES = ['8 inch', '10 inch', '12 inch'], MICS = ['Dynamic', 'Ribbon', 'Condenser'], MAGS = ['Alnico', 'Ceramic', 'Neo'], FLOORS = ['Wood', 'Concrete', 'Tile', 'Stone', 'Carpet'];
-const PARAMS = [['on', 12, 'Cab On', 0, 1, 1], ['cab', 13, 'Cabinet', 0, 5, 3, CABS], ['size', 14, 'Speaker Size', 0, 2, 2, SIZES], ['mic', 15, 'Mic', 0, 2, 0, MICS], ['pos', 16, 'Mic Position', 0, 100, 25], ['dist', 17, 'Mic Distance', 0, 24, 1], ['room', 18, 'Room', 0, 100, 10],
+const CABS = ['1 Open', '2 Open', '2 Closed', '4 Vintage', '4 Modern', 'My IR'], SIZES = ['8 inch', '10 inch', '12 inch'], MICS = ['Dynamic', 'RC78', 'U88', 'RE33', '422', 'RE16'], MAGS = ['Alnico', 'Ferrite', 'Neo'], FLOORS = ['Wood', 'Concrete', 'Tile', 'Stone', 'Carpet'];
+const PARAMS = [['on', 12, 'Cab On', 0, 1, 1], ['cab', 13, 'Cabinet', 0, 5, 3, CABS], ['size', 14, 'Speaker Size', 0, 2, 2, SIZES], ['mic', 15, 'Mic', 0, 5, 0, MICS], ['pos', 16, 'Mic Position', 0, 100, 25], ['dist', 17, 'Mic Distance', 0, 24, 1], ['room', 18, 'Room', 0, 100, 10],
   ['low', 19, 'Low Cut', 20, 500, 70], ['high', 20, 'High Cut', 1500, 20000, 9000], ['magnet', 31, 'Speaker Magnet', 0, 2, 1, MAGS], ['phase', 89, 'Cab Phase', 0, 1, 0], ['stereo', 609, 'Cab Stereo', 0, 1, 0],
-  ['mic2', 610, 'Mic 2', 0, 2, 1, MICS], ['pos2', 611, 'Mic 2 Position', 0, 100, 25], ['dist2', 612, 'Mic 2 Distance', 0, 24, 1], ['pan1', 613, 'Mic 1 Pan', -100, 100, -100], ['pan2', 614, 'Mic 2 Pan', -100, 100, 100],
+  ['mic2', 610, 'Mic 2', 0, 5, 1, MICS], ['pos2', 611, 'Mic 2 Position', 0, 100, 25], ['dist2', 612, 'Mic 2 Distance', 0, 24, 1], ['pan1', 613, 'Mic 1 Pan', -100, 100, -100], ['pan2', 614, 'Mic 2 Pan', -100, 100, 100],
   ['size2', 615, 'Speaker 2 Size', 0, 2, 2, SIZES], ['cab2', 616, 'Cabinet 2', 0, 5, 3, CABS], ['magnet2', 617, 'Magnet 2', 0, 2, 1, MAGS], ['vol1', 618, 'Speaker 1 Volume', -40, 6, 0], ['vol2', 619, 'Speaker 2 Volume', -40, 6, 0], ['floor', 620, 'Cab Floor', 0, 4, 0, FLOORS],
   ['rmSize', 621, 'Cab Room Size', 0, 100, 50], ['rmW', 622, 'Cab Room Width', 0, 100, 50], ['rmH', 623, 'Cab Room Height', 0, 100, 50], ['rmL', 625, 'Cab Room Length', 0, 100, 50]].map(([key, id, name, lo, hi, def, choices]) => ({ key, id, name, lo, hi, def, choices: choices || null }));
 const cabSet = () => { const s = {}; for (const p of PARAMS) s[p.key] = p.def; return s; };
@@ -40,7 +40,7 @@ const MODELS = [      // in the app's list order; the fourth stands in for My IR
   M([[50,-14],[75,-2],[100,3.5],[150,2.5],[250,.5],[400,-2.5],[700,-2],[1100,0],[1800,3],[2700,5],[3600,4],[4500,1],[5300,-6],[7000,-17],[10000,-28],[16000,-46]], 2, false, 340),
   M([[50,-14],[75,-2],[105,4],[160,2],[300,0],[450,-2],[800,-1],[1300,2],[2000,4],[2800,5],[3800,2],[4600,-2],[5500,-10],[7500,-22],[10000,-32],[16000,-50]], 4, false, 41),
   M([[50,-12],[75,0],[110,4],[150,2],[250,-1],[400,-3],[700,-3],[1200,0],[1800,4],[2500,7],[3200,6],[4200,3],[5000,-1],[6000,-9],[8000,-22],[10000,-30],[16000,-48]], 4, false, 59)]; MODELS.push(MODELS[3]);
-const MICDB = [tab([[50,-6],[100,-3],[200,0],[1000,0],[2500,2],[4000,4],[6000,5],[8000,3],[10000,2],[12000,0],[15000,-8]]), tab([[30,0],[100,1],[200,1],[1000,0],[3000,0],[6000,-2],[8000,-4],[10000,-6],[15000,-12]]), tab([[20,0],[1000,0],[4000,.5],[8000,2],[11000,4],[15000,2],[20000,-1]])], PROX = [5, 8, 4];
+const MICDB = [tab([[50,-6],[100,-3],[200,0],[1000,0],[2500,2],[4000,4],[6000,5],[8000,3],[10000,2],[12000,0],[15000,-8]]), tab([[30,-1],[50,1.4],[60,2.5],[70,2.9],[100,1.3],[150,.6],[300,.6],[600,.4],[1000,0],[1500,-.5],[2000,-1.5],[2700,-2.4],[4000,-1],[5000,-.1],[6500,0],[7500,-2.2],[9000,-4.9],[10000,-4],[12000,-1.2],[13000,-.4],[15000,-6.3]]), tab([[20,-8],[30,-5],[50,-1.5],[70,0],[100,.3],[200,0],[1000,0],[5000,.2],[7000,1.5],[9000,2.6],[10000,2.4],[12500,.3],[15000,-3.2],[20000,-10]]), tab([[40,-3.5],[45,-2.5],[60,-.6],[80,.5],[160,1.2],[250,1.4],[400,.7],[1000,0],[1500,0],[2000,-1],[3000,.3],[4000,-1.4],[5000,-.4],[6500,1.4],[8500,2.2],[10500,2],[14000,1],[18000,-3],[20000,-4.8]]), tab([[40,-7],[60,-2.5],[80,.2],[120,.2],[500,-.2],[1000,0],[1500,2],[2000,3.2],[3000,6.2],[4000,9.6],[6000,9.6],[7500,6.8],[10000,6.4],[14000,6.2],[16000,.5],[20000,-10.8]]), tab([[40,-20],[60,-15],[100,-9],[150,-6.5],[250,-4],[400,-1],[700,2.5],[1000,4.5],[1500,5.5],[2200,4.5],[3000,1.5],[4000,-2.5],[5000,-6],[7000,-10],[10000,-14],[15000,-20]])], PROX = [5, 8, 4, .3, 7.5, .3];
 const FLOORSET = [[4500, 1, 1, 1, 0, 0], [4200, 1.3, 1.75, 2.2, 7, -3], [16000, 1.35, 1.35, 1.1, -11, 8], [2600, 2.1, 1.05, .4, 1, -3], [900, .4, .6, .8, 4, -4]];
 // Keith, Dec 27: the carpet has to be heard. More low end and a softer top on the whole sound, not only on the room: [lows in dB, highs in dB]. The page's curve (tt/live.js curve) draws the same two
 const RUG = [6, -9], RUGLO = 200, RUGHI = 2200;
@@ -102,7 +102,7 @@ class Builder {
   next() { this.ip++; this.k = 0; }
   // one step; gives back about how many nanoseconds of an M4 it took
   step(op, a) { switch (op) { case SYN: return this.sSYN(a); case REV: return this.sREV(a); case FLY: return this.sFLY(a); case FOLD: return this.sFOLD(a); case EXP: return this.sEXP(a); case ECHO: return this.sECHO(a); case LOUDIN: return this.sLOUDIN(a); case LOUDSUM: return this.sLOUDSUM(a); case LOUD: return this.sLOUD(a); case MIX: return this.sMIX(a); case RVSET: return this.sRVSET(a); case RV: return this.sRV(a); case RIN: return this.sRIN(a); case MUL: return this.sMUL(a); case RBACK: return this.sRBACK(a); case FULL: return this.sFULL(a); case HEAD: return this.sHEAD(a); case PARTS: return this.sPARTS(a); } return 0; }
-  sSYN(a) { const { sr, re, im } = this; let k = this.k; const n = this.nSyn, end = min(n / 2 + 1, k + 32), sd = this.key[a], m = MODELS[sd[0]], pk = PEAKS[sd[0]], mic = sd[1], pos = fr(sd[2] / 100), dist = sd[3], spk = 8 + 2 * sd[4], mag = sd[5], small = (12 - spk) / 4, lowS = pow(1.5, small), hiS = pow(1.22, small), lHi = log2(hiS), pr = PROX[mic] * (1 / (1 + dist / 2) - .5), LN = log(10);
+  sSYN(a) { const { sr, re, im } = this; let k = this.k; const n = this.nSyn, end = min(n / 2 + 1, k + 32), sd = this.key[a], m = MODELS[sd[0]], pk = PEAKS[sd[0]], mic = sd[1], pos = fr(sd[2] / 100), dist = sd[3], spk = 8 + 2 * sd[4], mag = sd[5], small = (12 - spk) / 4, lowS = pow(1.5, small), hiS = pow(1.22, small), lHi = log2(hiS), pr = PROX[mic] * (1 / (1 + dist / 2) - (mic === 1 ? 1 / 19 : .5)), LN = log(10);
         for (; k < end; k++) { const f = max(k * sr / n, 5), lf = log2(f), wt = clamp((lf - L_300) / (L_1500 - L_300), 0, 1); DB[0] = 0; interp(m.pts, small > 0 ? f / (pow(lowS, 1 - wt) * pow(hiS, wt)) : f); interp(MICDB[mic], f); magnetDb(mag, lf); let db = DB[0];
           if (small > 0) { db += small * (2.5 * exp(-sq((lf - L_650) / .8)) + 1.2 * (1 - small) * exp(-sq((lf - L_2600) / .6))); db += small * small * (4 * exp(-sq((lf - L_2500) / .42)) - 10 * log10(1 + pow(190 / f, 4))); }
           const keep = small > 0 ? 1 - .85 * small * small * exp(-sq((lf - L_2500) / .55)) : 1; for (let i = 0; i < 16; i++) { const u = (lf - pk.lf[i] - lHi) / pk.w[i]; if (abs(u) < 4) db += keep * pk.g[i] * exp(-u * u / 2); }
