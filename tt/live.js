@@ -2,9 +2,9 @@
 // by tools/webshots/live/ into live/*.webp, with live/data.json saying where each one goes. It shows; it makes no sound. The Pedals' Mixer is drawn here, like src/mixer_ui.mm.
 (() => {
 const els = [...document.querySelectorAll('[data-live]')]; if (!els.length || !document.createElement('canvas').getContext) return;
-const DIR = 'live/', VER = '?16', S = 1.5, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const DIR = 'live/', VER = '?17', S = 1.5, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let DATA = null, dataP = null, anyTouched = false;
-const getData = () => dataP || (dataP = fetch(DIR + 'data.json?17').then(r => r.json()).then(d => { for (const v of [0, 1]) d['eq' + v] = { ...d.eq2, c: d.eq2.c.filter(c => c.p === 55 || c.p === 56) }; return DATA = d; }));
+const getData = () => dataP || (dataP = fetch(DIR + 'data.json?18').then(r => r.json()).then(d => { for (const v of [0, 1]) d['eq' + v] = { ...d.eq2, c: d.eq2.c.filter(c => c.p === 55 || c.p === 56) }; return DATA = d; }));
 const pics = {}, pic = (n, then) => { let p = pics[n]; if (!p) { p = pics[n] = { im: new Image(), ok: false, w: [] }; p.im.onload = () => { p.ok = true; p.w.splice(0).forEach(f => f()); }; p.im.src = DIR + n + VER; } if (then && !p.ok) p.w.push(then); return p.ok ? p.im : null; };
 
 // ---- which modules there are. t: the type keys' id; map: what each key shows; go: a key that jumps to another part of the page instead
